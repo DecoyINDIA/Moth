@@ -1,0 +1,221 @@
+package com.moth.app
+
+import android.graphics.Bitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.lifecycle.Lifecycle
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.moth.app.data.EncryptedHistory
+import com.moth.app.data.HistorySnapshot
+import com.moth.app.data.PreferencesRepository
+import com.moth.app.data.SavedPreferences
+import com.moth.app.ui.AgeBand
+import com.moth.app.ui.ComparisonStatus
+import com.moth.app.ui.DefaultMothActivities
+import com.moth.app.ui.LabScenario
+import com.moth.app.ui.LabStatus
+import com.moth.app.ui.MothAction
+import com.moth.app.ui.MothPreferencesUi
+import com.moth.app.ui.MothUiState
+import com.moth.app.ui.TimerPhase
+import java.io.File
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Real UI/controller/transport integration, using only generated adult lab fixtures. */
+@RunWith(AndroidJUnit4::class)
+class MothComparisonLifecycleInstrumentedTest {
+    @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+    private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
+    private lateinit var application: MothApplication
+    private lateinit var model: MothViewModel
+    private var ownsFixture = false
+
+    @Before fun configureOnlyAFreshLabSandbox() {
+        assertTrue("Use a fresh synthetic lab debug installation", BuildConfig.DEBUG && BuildConfig.SYNTHETIC_LAB)
+        application = ui.activity.application as MothApplication
+        model = application.model
+        val initial = awaitState { !it.isLoading }
+        assertTrue("Refusing configured settings", initial.preferences == MothPreferencesUi())
+        assertTrue("Refusing configured activities", initial.activities == DefaultMothActivities)
+        assertTrue("Refusing existing sessions", initial.sessions.isEmpty())
+        assertTrue("Refusing an existing timer", initial.timer.phase == TimerPhase.IDLE)
+        assertTrue("Refusing existing persisted history", runBlocking { EncryptedHistory(application).read() } == HistorySnapshot())
+        assertTrue("Refusing existing persisted settings", runBlocking { PreferencesRepository(application).read() } == SavedPreferences())
+        ownsFixture = true
+        act(MothAction.SetAgeBand(AgeBand.ADULT_18_24)) { it.preferences.ageBand == AgeBand.ADULT_18_24 }
+        act(MothAction.SetReducedMotion(true)) { it.preferences.reducedMotion }
+        act(MothAction.SetHaptics(false)) { !it.preferences.haptics }
+        act(MothAction.CompleteOnboarding) { it.preferences.onboardingCompleted }
+        openCityScreen()
+    }
+
+    @After fun deleteOnlyOwnedFixtureData() {
+        if (ownsFixture) {
+            dispatch(MothAction.StopComparisonLab)
+            act(MothAction.SetHaptics(false)) { !it.preferences.haptics }
+            act(MothAction.DeleteAllData) {
+                it.preferences == MothPreferencesUi() && it.sessions.isEmpty() && it.timer.phase == TimerPhase.IDLE
+            }
+        }
+        // Two explicitly named own-app PNGs remain in cache for CI evidence collection only.
+        // No preferences, history, network credentials or arbitrary app files are exported.
+    }
+
+    @Test fun liveUiUpdatesStopAndLeavingTheScreenCannotRestoreTheBand() {
+        val ready = runFromUi()
+        assertEquals(18, ready.comparison.labCutoffMinutes)
+        ui.onNodeWithText(text(R.string.lab_increase)).performScrollTo().performClick()
+        val increased = awaitState {
+            it.comparison.labStatus == LabStatus.READY && it.comparison.labCutoffMinutes == 23
+        }
+        assertEquals(23, increased.comparison.labOwnMinutes)
+        assertTrue(requireNotNull(increased.comparison.labUpdatedEpochMillis) > requireNotNull(ready.comparison.labUpdatedEpochMillis))
+        ui.onNodeWithText(application.getString(R.string.lab_cutoff_minutes, 23)).performScrollTo()
+        captureOwnSurface("moth-lab-live.png")
+
+        ui.onNodeWithText(text(R.string.lab_stop)).performScrollTo().performClick()
+        awaitState { it.comparison.labStatus == LabStatus.IDLE }
+        awaitActorBarrier()
+        assertNoRestartAcrossOneCadence()
+
+        runFromUi()
+        ui.onNodeWithContentDescription(text(R.string.back_label)).performClick()
+        awaitState { it.comparison.labStatus == LabStatus.IDLE }
+        awaitActorBarrier()
+        assertNoBand(model.state.value)
+        openCityScreen()
+        assertEquals(LabStatus.IDLE, model.state.value.comparison.labStatus)
+        ui.onNodeWithText(text(R.string.lab_idle)).performScrollTo()
+        captureOwnSurface("moth-lab-stopped.png")
+        assertNoPersonalHistory()
+    }
+
+    @Test fun backgroundAndAgeRestrictionStopTheOwnerUntilAnExplicitNewRun() {
+        runFromUi()
+        ui.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        awaitState { it.comparison.labStatus == LabStatus.IDLE }
+        awaitActorBarrier()
+        assertNoBand(model.state.value)
+        ui.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        awaitActorBarrier()
+        assertNoRestartAcrossOneCadence()
+        runFromUi()
+
+        instrumentation.runOnMainSync {
+            model.dispatch(MothAction.SetAgeBand(AgeBand.UNDER_13))
+            assertNoBand(model.state.value) // Invalidation is synchronous, before queued disk cleanup.
+            assertEquals(LabStatus.IDLE, model.state.value.comparison.labStatus)
+        }
+        awaitState { it.preferences.ageBand == AgeBand.UNDER_13 }
+        awaitActorBarrier()
+        dispatch(MothAction.RunComparisonLab(LabScenario.LIVE))
+        awaitActorBarrier()
+        assertNoRestartAcrossOneCadence()
+        assertNoPersonalHistory()
+    }
+
+    @Test fun sameTurnRunAndStopCannotRestoreTheBand() {
+        runFromUi()
+        instrumentation.runOnMainSync {
+            // Consecutive intents in one main-thread turn; the actor may resume inline until
+            // it suspends. This checks intent ordering, not an injected slow-I/O queue race.
+            model.dispatch(MothAction.RunComparisonLab(LabScenario.LIVE))
+            assertNoBand(model.state.value)
+            model.dispatch(MothAction.StopComparisonLab)
+            assertEquals(LabStatus.IDLE, model.state.value.comparison.labStatus)
+            assertNoBand(model.state.value)
+        }
+        awaitActorBarrier()
+        assertNoRestartAcrossOneCadence()
+        assertNoPersonalHistory()
+    }
+
+    private fun runFromUi(): MothUiState {
+        ui.onNodeWithText(text(R.string.lab_run)).performScrollTo().performClick()
+        return awaitState { state ->
+            assertFalse("Loopback fixture transport failed", state.comparison.labStatus in setOf(LabStatus.ERROR, LabStatus.OFFLINE))
+            state.comparison.labStatus == LabStatus.READY
+        }.also {
+            assertEquals(ComparisonStatus.RELEASE_GATED, it.comparison.status)
+            assertTrue(it.comparison.labAvailable)
+            assertTrue(requireNotNull(it.comparison.labBandLower) in 0..100)
+            assertTrue(requireNotNull(it.comparison.labBandUpper) in 0..100)
+        }
+    }
+
+    private fun openCityScreen() {
+        ui.onNodeWithText(text(R.string.city_comparison)).performScrollTo().performClick()
+    }
+
+    private fun captureOwnSurface(name: String) {
+        require(name in setOf("moth-lab-live.png", "moth-lab-stopped.png"))
+        val directory = File(application.cacheDir, "moth-test-evidence")
+        assertTrue(directory.isDirectory || directory.mkdir())
+        val output = File(directory, name)
+        assertTrue("Refusing to replace prior fixture evidence", output.createNewFile())
+        val bitmap = ui.onRoot().captureToImage().asAndroidBitmap()
+        output.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+        assertTrue(output.length() > 0)
+    }
+
+    private fun assertNoRestartAcrossOneCadence() {
+        val restarted = runBlocking {
+            withTimeoutOrNull(6_000) {
+                model.state.first { it.comparison.labStatus != LabStatus.IDLE || it.comparison.labBandLower != null || it.comparison.labBandUpper != null }
+            }
+        }
+        assertNull("A stopped fixture must not return after the five-second lab cadence", restarted)
+        assertNoBand(model.state.value)
+    }
+
+    private fun assertNoBand(state: MothUiState) {
+        assertEquals(ComparisonStatus.RELEASE_GATED, state.comparison.status)
+        assertNull(state.comparison.labBandLower)
+        assertNull(state.comparison.labBandUpper)
+        assertNull(state.comparison.labCutoffMinutes)
+        assertNull(state.comparison.labExpiresAtElapsedMs)
+    }
+
+    private fun assertNoPersonalHistory() {
+        assertTrue(model.state.value.sessions.isEmpty())
+        assertEquals(TimerPhase.IDLE, model.state.value.timer.phase)
+        assertEquals(HistorySnapshot(), runBlocking { EncryptedHistory(application).read() })
+    }
+
+    private fun dispatch(action: MothAction) = instrumentation.runOnMainSync { model.dispatch(action) }
+
+    private fun act(action: MothAction, predicate: (MothUiState) -> Boolean): MothUiState {
+        dispatch(action)
+        return awaitState(predicate)
+    }
+
+    private fun awaitActorBarrier(): MothUiState {
+        val target = !model.state.value.preferences.haptics
+        return act(MothAction.SetHaptics(target)) { it.preferences.haptics == target }
+    }
+
+    private fun awaitState(predicate: (MothUiState) -> Boolean): MothUiState = runBlocking {
+        withTimeout(35_000) { model.state.first { predicate(it) } }
+    }
+
+    private fun text(id: Int): String = application.getString(id)
+}
