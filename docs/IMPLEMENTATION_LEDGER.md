@@ -1,0 +1,39 @@
+# Implementation ledger
+
+Updated: 1 December 2026. Authority: MOTH-MASTER-001 v2.0. Canonical repository: `DecoyINDIA/Moth`, branch `main`.
+
+## Starting evidence
+
+Authenticated repository read reports an empty public repository, default branch main, and push permission. Branch inventory is empty; commit listing returns GitHub 409 “Git Repository is empty.” A clean local clone confirms no commits. Git author identity is established from the authenticated DecoyINDIA profile; local configuration uses its account-linked address. No cryptographic verification is claimed.
+
+The entire attached 756-line consolidated report was read, including 225 draft copy entries. Only that consolidated attachment is available; its referenced original PDFs are not claimed separately inspected. Current mandate overrides report naming, feed priority, placement and cadence decisions. No real devices are attached at initial inspection. Toolchain installation is in progress.
+
+## Task register
+
+Each task closes only after implementation, proportional checks and an agent other than its implementer reviews it. A push is fast-forward only; the coordinator serializes all integration. Status is not a release verdict.
+
+| ID | Objective / scope / expected implementation | Dependencies | Acceptance / required checks | Implementer → reviewer | Status / evidence / limitations |
+|---|---|---|---|---|---|
+| MTH-001 | Repository/research audit; authority, traceability, privacy/legal matrix and ethical plan | None | Full brief read, conflict decisions, primary sources, accurate open gates, publication scrub | root + research_privacy → measurement_core | Verified documentation task; independent PASS WITH NON-BLOCKING FINDINGS in docs/reviews/MTH-001.md; full source/hash and 225 draft rows checked; external legal/safety approval unavailable |
+| MTH-002 | Kotlin/Compose foundation, version catalog, wrapper, variants and CI | 001 direction | Reproducible compile/test/lint commands; local manifest offline; no secrets; independent config review | root → research_privacy | In progress; dependencies being verified/installed |
+| MTH-003 | Pure measurement/session/eligibility/recap engine and fixtures | 002 | Forward/reverse/repeat/dwell, monotonic gaps, revocation, unknown layout, app/manual exclusion, day/cutoff tests | measurement_core → root | In progress; no real detector/device verification |
+| MTH-004 | Encrypted bounded storage, preferences, deletion/export, process recovery | 002,003 contracts | Migration, corruption, no plaintext history/backup, explicit export, no post-delete resurrection | root → research_privacy | Pending |
+| MTH-005 | Original design system and complete Compose product surfaces | 002,004 contract | Meaningful actions, all relevant states, large text/RTL/dark theme; actual rendering if available | design → measurement_core | In progress; Mobbin references inspected; device render pending |
+| MTH-006 | Permission education, Android detector adapter and floating window | 003,004,005 | Content-free APIs, deny/revoke paths, touch bounds, pause/hide/reposition, secure-window/keyboard handling | root → research_privacy | Pending; release detector approvals absent |
+| MTH-007 | Gated comparison API, synthetic cohort, contracts and abuse/deletion tests | 003,001 | End-to-end synthetic transport, expiry, replay, cohort isolation, sparse/stale/DST; real release disabled | research_privacy (after docs) → root | Pending |
+| MTH-008 | Android synthetic client, live session freshness and comparison controls | 005,007 | Explicit synthetic label, stop network when closed, matching cutoff, offline/stale; no personal upload | root → measurement_core | Pending |
+| MTH-009 | Typed research copy packs and fallback/age/tone validation | 001,005 | All 225 entries preserved as drafts, missing placeholders safe, neutral fallback, no unreviewed teen roast | root → design | Pending |
+| MTH-010 | Integrated security/accessibility/offline hardening and tests | 003–009 | Correct blocking findings, unit/API/UI checks; measure only available device budgets | all → independent integrated reviewer | Pending; hardware and expert review remain external |
+| MTH-011 | Reproducible test APK, dependency inventory, release evidence and final audit | 010 | Build, lint, tests, artifact hashes, remote SHAs, explicit disabled features and blockers | root → non-integrating reviewer | Pending; signing/store/deployment not authorized |
+
+## Integration log
+
+MTH-001: documentation acceptance verified; review PASS WITH NON-BLOCKING FINDINGS. Archive SHA-256 and complete draft-copy inventory confirmed. First commit/push confirmation follows in the next ledger update (a commit cannot contain its own SHA).
+
+## External gates
+
+Real-device feed validation; physical-device battery/OEM/overlay testing; qualified privacy mechanism review; behavioral research ethics and evidence; native language and age-specific review; region-specific legal/policy clearance; Play review; production signing and submission authorization. None is fulfilled by local synthetic tests.
+
+## Resume instructions
+
+Read this ledger, `git status`, recent commits and `docs/KNOWN_LIMITATIONS.md`. Preserve uncommitted work by named owners. Continue the first actionable task; do not regenerate completed research. Never publish or enable a blocked capability to make the milestone appear complete.
