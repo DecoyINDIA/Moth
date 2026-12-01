@@ -8,6 +8,8 @@ Assets include local session history, configuration, encryption keys, optional e
 
 The Android local build, Android lab build, and local synthetic server are separate trust boundaries. The local build must have no packaged INTERNET permission. The lab may contact approved loopback/emulator-host addresses for synthetic fixtures only. No bridge from personal history to the lab is authorized. Third-party app contents and OS-delivered content fields are outside Moth's allowed data boundary.
 
+The [inactive observation bridge](ANDROID_OBSERVATION.md) adds a disabled, binding-permission-protected service. It has an empty structural profile registry, no approved permit issuer and no direct storage writer. Exact package version/signers/build, policy and permit revisions must pass before its subscription code can run. Its external bar accepts only eligible qualified-feed frames and expires them independently. This is implemented source containment; its Android callback/window behavior has not been device-verified and requires independent review of the new implementation.
+
 ## Threats, controls and evidence
 
 | Threat | Control / implemented boundary | Evidence and residual risk |

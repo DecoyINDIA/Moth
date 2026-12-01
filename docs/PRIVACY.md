@@ -1,12 +1,16 @@
 # Moth privacy architecture and assessment
 
-Status: engineering design and review checklist; no privacy certification. Updated 2026-12-01. Implementation evidence belongs in the implementation ledger and tests; untested controls remain open. Real comparisons are disabled for all ages. User-selected city is not proof of residence.
+Status: implemented local boundaries plus gated observation/comparison design; no privacy certification. Updated 2026-12-01. Implementation evidence belongs in the implementation ledger and tests; untested controls remain open. Real comparisons are disabled for all ages. User-selected city is not proof of residence.
 
 ## Boundaries
 
 The local Android variant must function without an account, server, or app network permission. The separate lab variant may reach a local synthetic comparison service after an explicit test action. Synthetic data must be labeled at the point of display and must never merge with measured history or imply real participants. Lab configuration is not production eligibility.
 
 Production observation is disabled until both a detector's technical evidence and the applicable age/region permission are established. Under-13 and unknown age/region must not enter monitoring or cloud participation. A manually started awareness timer is not a measured feed session; its label and storage type must preserve this distinction.
+
+The current Android controller records explicitly started **Manual time** only, pauses it when Moth leaves the foreground, and recovers only saved checkpoints after interruption. The floating example uses an activity-owned application panel inside Moth, with an explicit synthetic label. It does not monitor another app or need draw-over-other-apps permission. Feed observation in the diagram below is an architectural contract; no real detector is approved or active.
+
+An inactive Android bridge and external measured-bar controller now exist in source, described in [ANDROID_OBSERVATION.md](ANDROID_OBSERVATION.md). The service component is disabled, its bundled profile list is empty, and the shared application owner has no permit issuer. It cannot subscribe to events or show the external bar in this revision. The application owner is the sole history writer and rejects unavailable or revoked observation permits; an independent review and device validation are still required before any activation.
 
 ```mermaid
 flowchart TD
@@ -26,14 +30,14 @@ No edge from local personal history to the synthetic service is permitted. Real 
 
 | Category | Purpose and location | Collection boundary | Retention / deletion |
 |---|---|---|---|
-| OS event metadata | In-memory feed classification prototype | Package, permitted event type/index, monotonic time only; no event serialization | Discard after state transition; never persist raw events |
-| Session aggregates | Local history and recap | Measurement kind, verified duration/count where available, detector/version/confidence, local start/end | Default 30 days proposed; configurable shorter/off; explicit wipe |
+| Structural signals | Pure Kotlin feed-classification fixtures; no active real observation | Exact compatibility identity, surface/layout/index and monotonic time only; no raw event serialization | Transient; never persist raw signals |
+| Session aggregates | Local history and recap; currently manual records | Local random record ID, metric kind, start/end, duration, unknown duration, termination reason and optional feed/count fields; no content | Implemented 30-day default, 7/14/30 days or off; explicit wipe; default remains a product hypothesis |
 | Unknown interval state | Explain interruptions without fabricating activity | Duration/termination reason only | Local session retention |
 | Age band and residence policy tier | Apply capability restrictions | Coarse choices; no exact DOB or identity document | Local until reset; do not use city/locale/IP as a substitute |
 | Preferences | Theme, tone, locale, selected metrics, activities | Local DataStore; no network token, encryption key, or credential stored there | Until changed/deleted |
 | Activity choices and duration assumptions | Personalized equivalents | User-selected local labels and estimates | Until changed/deleted |
 | Keystore key and encrypted history | Protect local behavioral records | AES-GCM key in Android Keystore; app-private atomic ciphertext file | Wipe history and remove relevant key; test failure recovery |
-| Synthetic cohort records | Lab contract verification | Generated fixture identifiers/totals only, visibly synthetic | In-memory/isolated lab store; TTL and reset tests |
+| Synthetic cohort records | Lab contract verification | Selected test city, fixed simulated adult cohort, generated own minutes/scenario, random scoped credentials; no personal history or configured user age | Client credentials in memory; server session at most one hour or city-day end, hashed deletion tombstone 24 hours |
 | Future real comparison record | Disabled design only | Bounded qualified time and reviewed minimal cohort/credential metadata | No collection until approved retention/legal/privacy design |
 
 Do not capture, retain, or transmit feed text, usernames/handles, private messages, URLs, screenshots, images/video, content fingerprints, credentials, raw gestures, advertising IDs, location coordinates, contacts, clipboard, broad app inventories, or notification contents. The absence of calls reading event text does not mean Android can never place content in an OS-delivered object. The implementation must avoid accessing, copying, serializing, or logging those fields.
@@ -45,7 +49,7 @@ Do not capture, retain, or transmit feed text, usernames/handles, private messag
 | Informational/manual tools | No sensitive permission | Clearly labeled manual or informational operation | Available subject to implemented state |
 | Feed observation | Approved narrow AccessibilityService | Separate in-app disclosure of accessed data, purpose, storage/sharing, affirmative choice, decline and revocation | Unverified detectors disabled |
 | App-time fallback | Usage Access only if implemented/verified | Explain app foreground time is not feed time | Cannot feed comparison |
-| Floating bar | Minimum justified overlay mechanism | Explain pause/dismiss/move; settings link only after informed action | Must respect system/security surfaces |
+| Floating bar | Current activity-owned synthetic panel; future external mechanism separately gated | Pause/dismiss/move within Moth; no sensitive permission prompt in this build | External overlay not active; device behavior still unverified |
 | Real comparison | Separate consent plus technical/legal/privacy/behavioral evidence | Optional; off by default; no preselected consent or privacy weakening pressure | Disabled for everyone |
 
 Consent to an OS permission is not legal authorization, measurement verification, or agreement to cloud processing. Opting out stops applicable work immediately; it must not require a network response. No prompts ask users to disable Advanced Protection or bypass restricted settings. No automatic input, scrolling, screen capture, or accessibility tool misclassification.
@@ -53,6 +57,8 @@ Consent to an OS permission is not legal authorization, measurement verification
 ## Local storage controls
 
 Use a versioned encrypted history envelope with authenticated ciphertext, a fresh GCM nonce per write, and a nonexportable Keystore key. Write to an atomic app-private file so interruption cannot silently truncate history. Keep plaintext buffers short-lived. Never recover corruption by presenting made-up data; report recovery state and permit reset. Ensure migration only applies to supported schema versions. Do not promise forensic erasure of flash storage.
+
+`EncryptedHistory`, `HistoryCodec`, `PreferencesRepository` and the serial `MothViewModel` actor implement these local boundaries. The history store uses Android Keystore AES-GCM and AtomicFile in `noBackupFilesDir`; the aggregate codec is bounded, rejects synthetic records and migrates its supported prior version. Retention prunes completed and interrupted records on load, foreground return, export and mutation. A storage-read or erase failure locks writes instead of replacing unverifiable history with fabricated records. The source review is recorded in [reviews/MTH-004.md](reviews/MTH-004.md); Keystore, backup, process-death and I/O-failure behavior still require device execution.
 
 Disable Android cloud backup and device-transfer extraction of private records and preferences; inspect merged manifests plus `dataExtractionRules`/backup rules. Device/OEM behavior needs a restore test. User-initiated export, if offered, is an explicit disclosure to a destination the user selects; preview scope, identify plaintext, and never automatically attach it to support requests. Deletion must address ciphertext, temporary files, local preferences that the chosen scope includes, keys, and any separately retained credentials. Do not claim server deletion when only local state was cleared.
 
@@ -81,7 +87,9 @@ Cadence must remain live during a session while satisfying a defensible disclosu
 
 ## Retention and deletion decisions
 
-Local history's proposed 30-day default is a product choice, not a statutory requirement. Shorter retention/off must be respected by writes and reads. Real-service TTLs in the archived report are proposals only. India Rules 6 and 8 include retention provisions whose scope, phasing, and relationship to Moth's data require legal review; do not promise a universal 26-hour deletion rule. No production data is currently authorized for collection. Approved regional exceptions must be specific, minimal, disclosed, access-restricted, and backed by a legal decision.
+Local history's implemented 30-day default is a product hypothesis, not a statutory requirement or validated retention preference. Shorter retention/off applies to writes and reads. Deleting local data invalidates records and the active manual timer; it also attempts synthetic-session cleanup and reports an unconfirmed lab cleanup separately. User-created export files remain wherever the user saved them. An under-13 correction takes effect in memory before fallible cleanup and disables behavioral actions; a failed preference write must not be represented as a successfully persisted correction.
+
+Real-service TTLs in the archived report are proposals only. India Rules 6 and 8 include retention provisions whose scope, phasing, and relationship to Moth's data require legal review; do not promise a universal 26-hour deletion rule. No real comparison data is currently authorized for collection. Approved regional exceptions must be specific, minimal, disclosed, access-restricted, and backed by a legal decision.
 
 ## Open privacy gates
 

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <bool name="moth_observation_service_enabled">false</bool>
+    <string name="observation_service_label">Moth feed measurement — unavailable</string>
+    <string name="observation_service_description">No feed detector is approved in this build. Moth keeps observation disabled. A future supported detector would use limited interface structure, without reading feed text, messages or media.</string>
+    <string name="observation_bar_label">Moth · measured feed</string>
+    <string name="observation_bar_time">%1$s min</string>
+    <plurals name="observation_bar_exposures">
+        <item quantity="one">%1$s exposure</item>
+        <item quantity="other">%1$s exposures</item>
+    </plurals>
+    <string name="observation_bar_paused">Paused</string>
+    <string name="observation_bar_pause">Pause</string>
+    <string name="observation_bar_resume">Resume</string>
+    <string name="observation_bar_hide">Hide and stop</string>
+    <string name="observation_bar_open">Open Moth</string>
+    <string name="observation_bar_controls">Show bar controls</string>
+    <string name="observation_move_left_label">Move bar left</string>
+    <string name="observation_move_right_label">Move bar right</string>
+    <string name="observation_move_up_label">Move bar up</string>
+    <string name="observation_move_down_label">Move bar down</string>
+    <item name="observation_move_left" type="id" />
+    <item name="observation_move_right" type="id" />
+    <item name="observation_move_up" type="id" />
+    <item name="observation_move_down" type="id" />
+    <color name="observation_bar_surface">#1D211C</color>
+    <color name="observation_bar_on_surface">#F5F4EB</color>
+    <color name="observation_bar_label_color">#D2DEAA</color>
+</resources>

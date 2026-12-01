@@ -8,6 +8,18 @@ The adapters consume explicitly classified structural signals. They do not conta
 
 Test source: `core/src/test/kotlin/com/moth/core/`. Run `./gradlew :core:test`. See the implementation ledger and CI for actual execution status; this document does not imply that tests or devices were run merely because their procedures exist.
 
+## Disabled Android integration
+
+The Android source now includes `ObservationContracts`, `StructuralEventMapper`, `MothObservationService` and `ExternalMeasuredBar` in `app/src/main/kotlin/com/moth/app/measurement/`. This is an implemented integration boundary, **not an enabled or device-verified detector**:
+
+- The service's manifest enablement resource is false. Its XML does not request content retrieval, gestures or screenshots; the service clears event subscriptions and flags before checking activation conditions. No permission flow in this build enables observation.
+- `BundledObservationProfiles.all` is empty, and the application owner's `currentPermit()` returns null. Both remain closed in every build flavor. Supplying a future profile requires exact package/app/detector/device compatibility, signing-certificate checks, explicit structural class/index contracts and current policy/privacy/security/integration evidence. There are no guessed Instagram or X class/selector entries.
+- The mapper accepts a bounded metadata contract and rejects stale events, unknown classes, wrong packages and unsupported layouts. Invalid indexes suppress counting; a separately trusted time-only feed interval may remain available. It does not read content text, descriptions, event source trees, media or screenshots. Synthetic mapper tests exercise those contracts; they do not establish how a real third-party app exposes a reliable feed boundary.
+- The service connects monotonic session handling to screen/keyguard, context expiry, interruptions, pause/resume and revocation. Finished sessions and periodic/transition checkpoints cross the application's serialized aggregate-persistence boundary with a permit revision; that boundary must re-check the current permit before accepting a record. No observed interval is reconstructed after restart.
+- `ExternalMeasuredBar` accepts only a gated, qualified-feed presentation state. The separately implemented in-Activity `FloatingBarWindow` is an explicitly synthetic preview that cannot appear over another application. Preview visibility does not enable the external measured bar or authorize real city comparison.
+
+Platform callbacks, OEM behavior, event ordering, background restrictions, external-window accessibility, encrypted checkpoint recovery and third-party compatibility still require Android/device verification. The application has no active monitoring permit or real detector profile with which to perform those trials. Do not treat successful compilation, structural fixtures or preview rendering as a passed measurement or platform-policy gate.
+
 ## Distinct metrics
 
 | Kind | Meaning | Count | Comparison eligibility |
@@ -64,6 +76,8 @@ App switch, screen off, lock, permission revocation and incompatible detector ch
 ## Manual fallback
 
 `ManualSessionTimer` starts only on an intentional user action and supports pause, resume, checkpoint and finish. It is useful offline without sensitive permissions, account or server. It always produces **Manual time**, no item count, and no city contribution. It is a separate capability, not verified automatic feed measurement.
+
+The app's manual timer runs while Moth is visible and pauses when the app leaves the foreground. User/lifecycle timestamps are captured before serialized persistence work so an I/O delay cannot move the observed pause or finish boundary. History identifies manual provenance and interrupted recovery explicitly. Device timing accuracy and lifecycle behavior remain separate verification gates.
 
 ## Real-device validation protocol — not yet executed
 

@@ -44,6 +44,10 @@ MTH-005 `b8c499c4db11e3739d5c0f1a07a6f58dd2822e10` is confirmed in remote main. 
 
 Final working-tree clean build: 81 JVM tests pass, lint has zero errors and 26 documented warnings, four APK artifacts build. The 75-file source fingerprint is `a1db36a6dbe19aebbca2a8562bbad735f2fbcf776986fb7b72fa79aa3f7b1f8b`; source stayed unchanged during the 4m14s build. Exact files/artifacts are in the final evidence manifest. Integration commits preserve those tested runtime bytes.
 
+MTH-004 `5d0798dedbb7876cd953f3e3b1fa7fd555d0e605` is confirmed in remote main. The shared serialized owner, encrypted bounded schema-v3 store, preference/deletion behavior and eight codec tests are included. Independent source review and integrated retention/lifecycle corrections do not substitute for the unexecuted device fault-injection cases.
+
+MTH-006 Android observation integration contains the default-disabled service, empty compatibility registry, privacy-safe mapper, qualified external bar and in-activity preview. All 12 mapper/gate tests pass. Independent bridge and preview reviews are included; no real detector or permit issuer is enabled.
+
 ## External gates
 
 Real-device feed validation; physical-device battery/OEM/overlay testing; qualified privacy mechanism review; behavioral research ethics and evidence; native language and age-specific review; region-specific legal/policy clearance; Play review; production signing and submission authorization. None is fulfilled by local synthetic tests.

@@ -11,7 +11,7 @@ Reviewed 2026-12-01. This is an engineering applicability register, not legal ad
 | Android protection | Android 17 Advanced Protection removes non-tool accessibility access [C3] | Treat loss as unavailable; stop affected observation/overlay | No bypass; device validation open |
 | 16 KB compatibility | Native dependencies need compatible layout; pure Java/Kotlin still should be tested [C4] | Inspect all transitive native artifacts | Artifact/device evidence required |
 | Age Signals | Beta; compliance/age-appropriate purposes only; no analytics or user profiling [C5] | No assumption of worldwide verification; no automatic optional SDK initialization | No production integration approved |
-| United States COPPA | Rule concerns services directed to under-13s or actual-knowledge collection; 2025 amendments generally required compliance by 2026-04-22 [C6] | Under-13 informational exit; no collection/monitoring or age-change encouragement | Mixed-audience applicability, state teen laws and assurance require counsel |
+| United States COPPA | Rule concerns services directed to under-13s or actual-knowledge collection; 2025 amendments generally required compliance by 2026-04-22 [C6] | Under-13 informational exit; no behavioral collection/monitoring or age-change encouragement | Mixed-audience applicability, state teen laws and assurance require counsel |
 | EU/EEA GDPR | Article 8 consent age is 16 by default, reducible by Member State to ≥13, where its consent-based service conditions apply [C7] | Country-specific lawful basis and parental-authority analysis; data minimization and rights | Do not treat every 13-year-old as consent-capable or every processing activity as consent-based |
 | UK Children's Code | Best interests, child DPIA, high privacy defaults, minimized data, profiling off absent compelling child-interest reason [C8] | Conservative defaults and separate optional choices | Scope, DPIA and proportional assurance need qualified review |
 | India DPDP Act | §9 child processing includes verifiable parental consent and restrictions on harmful processing/tracking, with prescribed exceptions [C9] | Under-18 monitoring/comparison disabled absent documented clearance | Consent or local-only architecture alone is not clearance |
@@ -51,6 +51,8 @@ Before public distribution, the release owner must obtain and archive:
 8. Explicit authorization for public deployment, production signing, and store submission.
 
 An independent agent's engineering PASS is not legal, platform, or ethics approval. A closed-track acceptance does not guarantee production approval. No field in a remote configuration may relax these constraints without a reviewed, versioned eligibility decision and applicable new consent.
+
+The current source includes a manifest-disabled AccessibilityService bridge with no approved profile or permit issuer. A disabled component is not assumed to exempt the final APK from Google Play accessibility declarations or review. Confirm the actual submitted manifest, declarations and disclosure scope with the current Play requirements before distribution; do not enable the component to make a review demo appear complete.
 
 ## Primary sources
 
