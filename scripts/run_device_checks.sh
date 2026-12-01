@@ -4,9 +4,43 @@ mkdir -p artifacts/device
 moth_lab_pid=''
 moth_test_key="$RUNNER_TEMP/moth-release-smoke-test.p12"
 moth_test_signed="$RUNNER_TEMP/moth-release-smoke-TEST-ONLY.apk"
+moth_appearance_changed=false
+moth_original_size_override=''
+moth_original_density_override=''
+moth_original_font_scale=''
+restore_appearance_configuration() {
+  if [ "$moth_appearance_changed" != true ]; then return 0; fi
+  if [ -n "$moth_original_size_override" ]; then
+    adb shell wm size "$moth_original_size_override" > /dev/null || return 1
+  else
+    adb shell wm size reset > /dev/null || return 1
+  fi
+  if [ -n "$moth_original_density_override" ]; then
+    adb shell wm density "$moth_original_density_override" > /dev/null || return 1
+  else
+    adb shell wm density reset > /dev/null || return 1
+  fi
+  if [ "$moth_original_font_scale" = null ]; then
+    adb shell settings delete system font_scale > /dev/null || return 1
+  else
+    adb shell settings put system font_scale "$moth_original_font_scale" > /dev/null || return 1
+  fi
+  adb shell wm size | tr -d '\r' > artifacts/device/appearance/size-restored.txt || return 1
+  adb shell wm density | tr -d '\r' > artifacts/device/appearance/density-restored.txt || return 1
+  adb shell settings get system font_scale | tr -d '\r' > artifacts/device/appearance/font-restored.txt || return 1
+  cmp artifacts/device/appearance/size-before.txt artifacts/device/appearance/size-restored.txt || return 1
+  cmp artifacts/device/appearance/density-before.txt artifacts/device/appearance/density-restored.txt || return 1
+  cmp artifacts/device/appearance/font-before.txt artifacts/device/appearance/font-restored.txt || return 1
+  moth_appearance_changed=false
+  printf 'PASS: original disposable AVD size, density and font settings restored.\n' > artifacts/device/appearance/restoration-result.txt
+}
 cleanup() {
   moth_exit_status=$?
   trap - EXIT
+  if ! restore_appearance_configuration; then
+    echo 'Failed to confirm restoration of the disposable AVD configuration.' >&2
+    moth_exit_status=1
+  fi
   adb logcat -d -t 1000 -v threadtime AndroidRuntime:E '*:S' > artifacts/device/android-runtime-tail.txt 2>&1 || true
   adb logcat -b crash -d -t 400 -v threadtime > artifacts/device/crash-buffer-tail.txt 2>&1 || true
   adb reverse --remove tcp:8765 > /dev/null 2>&1 || true
@@ -270,6 +304,64 @@ for fault in ('corrupt', 'missing', 'empty', 'io_directory'):
                     'scope': 'Generated aggregates; cold settings fault, closed retry and explicit reset'}
 (root / 'result.json').write_text(json.dumps(facts, indent=2) + '\n')
 PY
+
+# Exercise the previously reviewed large-text navigation in an actual native window.
+# This bounded configuration change is restricted to our recorded disposable API36 CI AVD.
+if [ "$MOTH_DEVICE_CASE" = target-api36 ]; then
+  test "${GITHUB_ACTIONS:-}" = true
+  test "${GITHUB_REPOSITORY:-}" = DecoyINDIA/Moth
+  test "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 36
+  adb shell getprop ro.build.fingerprint | grep -q 'sdk_gphone'
+  mkdir -p artifacts/device/appearance
+  adb shell wm size | tr -d '\r' > artifacts/device/appearance/size-before.txt
+  adb shell wm density | tr -d '\r' > artifacts/device/appearance/density-before.txt
+  adb shell settings get system font_scale | tr -d '\r' > artifacts/device/appearance/font-before.txt
+  moth_original_size_override="$(sed -n 's/^Override size: //p' artifacts/device/appearance/size-before.txt)"
+  moth_original_density_override="$(sed -n 's/^Override density: //p' artifacts/device/appearance/density-before.txt)"
+  moth_original_font_scale="$(cat artifacts/device/appearance/font-before.txt)"
+  [[ -z "$moth_original_size_override" || "$moth_original_size_override" =~ ^[0-9]+x[0-9]+$ ]]
+  [[ -z "$moth_original_density_override" || "$moth_original_density_override" =~ ^[0-9]+$ ]]
+  [[ "$moth_original_font_scale" = null || "$moth_original_font_scale" =~ ^[0-9]+([.][0-9]+)?$ ]]
+  # Mark before the first mutation so even a partially applied configuration is restored.
+  moth_appearance_changed=true
+  adb shell wm size 960x1920 > artifacts/device/appearance/set-size.txt
+  adb shell wm density 480 > artifacts/device/appearance/set-density.txt
+  adb shell settings put system font_scale 2.0 > artifacts/device/appearance/set-font.txt
+  stop_fixture_process artifacts/device/appearance/before
+  moth_appearance_nonce="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+  run_direct_case artifacts/device/appearance \
+    com.moth.app.MothAppearanceInstrumentedTest narrowLargeTextNavigationAndNativeAppearanceRemainUsable \
+    moth_appearance_result PASS moth_appearance_nonce "$moth_appearance_nonce" \
+    -e mothAppearanceFixture owned-cold-avd -e mothAppearanceNonce "$moth_appearance_nonce"
+  for moth_appearance_file in moth-appearance-dark.png moth-appearance-light.png appearance-metadata.json; do
+    adb exec-out run-as com.moth.app.debug cat "cache/moth-appearance-evidence/$moth_appearance_file" > "artifacts/device/appearance/$moth_appearance_file"
+  done
+  python3 - <<'PY'
+from pathlib import Path
+import json
+root = Path('artifacts/device/appearance')
+result = json.loads((root / 'result.json').read_text())
+facts = result['facts']
+assert result['passed'] is True
+assert facts['moth_appearance_api'] == '36' and facts['moth_appearance_width_dp'] == '320'
+assert float(facts['moth_appearance_font_scale']) == 2.0
+assert (root / 'appearance-metadata.json').stat().st_size <= 32_768
+metadata = json.loads((root / 'appearance-metadata.json').read_text())
+assert metadata['nonce'] == facts['moth_appearance_nonce'] and metadata['source_sha'] == facts['moth_source_sha']
+assert metadata['package'] == 'com.moth.app.debug' and metadata['api'] == 36
+assert len(metadata['captures']) == 2
+for frame, expected in zip(metadata['captures'], ('DARK', 'LIGHT')):
+    assert frame['appearance'] == expected and frame['width_dp'] == 320 and frame['font_scale'] == 2.0
+    assert frame['appearance_light_status_bars'] == (expected == 'LIGHT')
+    assert frame['appearance_light_navigation_bars'] == (expected == 'LIGHT')
+    assert frame['file'] == 'moth-appearance-' + expected.lower() + '.png'
+    image = root / frame['file']
+    assert 8 < image.stat().st_size < 8 * 1024 * 1024 and image.read_bytes()[:8] == b'\x89PNG\r\n\x1a\n'
+    assert len(frame['tabs']) == 4 and all(tab['width_dp'] >= 48 and tab['height_dp'] >= 48 for tab in frame['tabs'])
+PY
+  unset moth_appearance_nonce
+  restore_appearance_configuration
+fi
 
 # Exercise the real Application, controller and Activity after the Compose fixtures.
 # This is a fresh emulator containing only test installations, never user devices.

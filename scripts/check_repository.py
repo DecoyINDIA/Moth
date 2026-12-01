@@ -57,8 +57,26 @@ for base in ['app/src', 'core/src/main', 'server']:
         source = path.read_text()
         if re.search(r'\b(?:event|node|sourceNode)\.(?:text|contentDescription|getText|getContentDescription)\b', source):
             errors.append('Third-party content access: ' + str(path.relative_to(ROOT)))
-        if re.search(r'\b(?:dispatchGesture|performGlobalAction|takeScreenshot)\s*\(', source):
-            errors.append('Forbidden accessibility action: ' + str(path.relative_to(ROOT)))
+        reviewed_test_captures = 0
+        for action in re.finditer(r'\b(dispatchGesture|performGlobalAction|takeScreenshot)\s*\(', source):
+            # A single, independently reviewed Android-test call captures only the focused
+            # Moth window on an explicitly owned AVD. It is never in a consumer source set.
+            # Keep all content, gesture/global-action and credential checks active here too.
+            # The test's ownership/focus guards and absence from app APKs are separate checks;
+            # this narrow allowlist is not a general screenshot or privacy approval.
+            prefix = 'instrumentation.uiAutomation.'
+            own_window_test = (
+                path.relative_to(ROOT).as_posix() ==
+                'app/src/androidTest/kotlin/com/moth/app/MothAppearanceInstrumentedTest.kt'
+                and action.group(1) == 'takeScreenshot'
+                and source[max(0, action.start() - len(prefix)):action.start()] == prefix
+                and source[action.end():].startswith(')')
+                and reviewed_test_captures == 0
+            )
+            if own_window_test:
+                reviewed_test_captures += 1
+            else:
+                errors.append('Forbidden accessibility action: ' + str(path.relative_to(ROOT)))
         if re.search(r'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{30,}', source):
             errors.append('Potential committed credential: ' + str(path.relative_to(ROOT)))
 

@@ -136,6 +136,9 @@ jobs:
               for phase in ('prepare', 'lock', 'reset'):
                   path = Path('artifacts/device/settings-recovery') / fault / phase / 'result.json'
                   settings[fault][phase] = json.loads(path.read_text()) if path.is_file() else {'passed': False, 'missing': True}
+          appearance_required = os.environ['MOTH_DEVICE_CASE'] == 'target-api36'
+          appearance_path = Path('artifacts/device/appearance/result.json')
+          appearance = json.loads(appearance_path.read_text()) if appearance_path.is_file() else {'passed': False, 'missing': True}
           summary = {
               'commit': os.environ['GITHUB_SHA'],
               'case': os.environ['MOTH_DEVICE_CASE'],
@@ -145,6 +148,8 @@ jobs:
               'natural_retention_expiry': expiry,
               'settings_recovery_phases': settings,
               'settings_cross_phase_checks_passed': Path('artifacts/device/settings-recovery/result.json').is_file(),
+              'native_large_text_appearance': {'required': appearance_required, 'result': appearance if appearance_required else None,
+                  'configuration_restored': Path('artifacts/device/appearance/restoration-result.txt').is_file() if appearance_required else None},
               'launch_smoke_passed': Path('artifacts/device/launch-result.txt').exists(),
               'lab_transport_completed': Path('artifacts/device/lab-result.txt').exists(),
               'test_signed_minified_smoke_passed': Path('artifacts/device/minified-smoke/launch-result.txt').exists(),
@@ -165,6 +170,8 @@ jobs:
               raise SystemExit('The natural retention-expiry failure case must pass.')
           if not all(result.get('passed') is True for phases in settings.values() for result in phases.values()) or not summary['settings_cross_phase_checks_passed']:
               raise SystemExit('All twelve cold settings-recovery phases and cross-phase checks must pass.')
+          if appearance_required and (appearance.get('passed') is not True or not summary['native_large_text_appearance']['configuration_restored']):
+              raise SystemExit('The API36 native large-text/appearance check and configuration restoration must pass.')
           if not summary['launch_smoke_passed']:
               raise SystemExit('The real MainActivity launch smoke did not pass.')
           if not summary['lab_transport_completed']:

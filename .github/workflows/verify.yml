@@ -36,6 +36,7 @@ jobs:
           python3 scripts/check_repository.py
           python3 scripts/import_research_copy.py --check
           python3 -m unittest discover -s scripts -p 'test_copy_catalog.py' -v
+          python3 -m unittest discover -s scripts -p 'test_repository_guard.py' -v
       - name: Core tests, Android tests, lint and debug artifacts
         run: ./gradlew :core:test :app:testLocalDebugUnitTest :app:lintLocalDebug :app:processLocalReleaseManifest :app:assembleLocalDebug :app:assembleLabDebug :app:assembleLocalDebugAndroidTest --stacktrace
       - name: Verify packaged local permissions
