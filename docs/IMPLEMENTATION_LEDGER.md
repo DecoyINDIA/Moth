@@ -40,6 +40,10 @@ MTH-009 `189fb0c4203da1cb4b36bdb5aa362aa866192ceb` is confirmed in remote main. 
 
 Native source task integration follows source review, successful actual Compose compilation and JVM suites in the integration workspace. The final app-module activation and clean build evidence bind the combined runtime revision. MTH-004/005/006/008 source commits are recorded in the following updates; none closes an external/device release gate.
 
+MTH-005 `b8c499c4db11e3739d5c0f1a07a6f58dd2822e10` is confirmed in remote main. The 28-image review and six daily-recap tests pass in their stated scope. The foundation workflow also completed successfully for this SHA; it runs core/backend checks until the final Android integration step.
+
+Final working-tree clean build: 81 JVM tests pass, lint has zero errors and 26 documented warnings, four APK artifacts build. The 75-file source fingerprint is `a1db36a6dbe19aebbca2a8562bbad735f2fbcf776986fb7b72fa79aa3f7b1f8b`; source stayed unchanged during the 4m14s build. Exact files/artifacts are in the final evidence manifest. Integration commits preserve those tested runtime bytes.
+
 ## External gates
 
 Real-device feed validation; physical-device battery/OEM/overlay testing; qualified privacy mechanism review; behavioral research ethics and evidence; native language and age-specific review; region-specific legal/policy clearance; Play review; production signing and submission authorization. None is fulfilled by local synthetic tests.
