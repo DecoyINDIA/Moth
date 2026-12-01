@@ -56,6 +56,10 @@ MTH-010 retention hardening: independent final review found natural-expiry failu
 
 MTH-010 focused correction `4a0fdb8ca721d70c0e61e45b2e4996cd7daea0bb` is confirmed in remote main. MTH-002 final Android integration enables both app variants and CI after all source tasks are present; it includes 12 compiled instrumentation cases, actual Compose preview fixtures, bounded build defaults, packaged backup/transport guards, runtime inventory and offline dependency notices. Independent source/configuration/script reviews passed with documented device limitations. No production signing or deployment is added.
 
+Full runtime integration `faff6b772d4fc3aa980df0470440fb7a3ae66320` is confirmed in remote main. The independent auditor matched all 89 reviewed Git blobs, including all 75 Android build inputs. Refreshed clean build: 4m7s, 81 JVM tests passed, zero lint errors/26 warnings, all four APKs generated, packaging/static gates passed. The current source aggregate is `2a68e163e6c82fbe805521d501f48fe283fd47b12623b19b8a18a736471f2510`.
+
+CI finding INT-09: the full Android run `46689956395` failed before compilation because Ubuntu 26.04.1 did not provide `sdkmanager` on PATH (exit 127). Its backend job passed; skipped Android steps are not counted as passing. The workflow correction explicitly initializes pinned command-line tools using reviewed `android-actions/setup-android` v4.0.4 commit `be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd`, tools build `15859902`. `integrated_audit` independently reviewed the action source, inputs and workflow delta: PASS for source scope. Platform 37.1, Build Tools 36.0.0 and all 75 tested Android inputs remain unchanged. Corrected remote execution must pass before the CI gate closes.
+
 ## External gates
 
 Real-device feed validation; physical-device battery/OEM/overlay testing; qualified privacy mechanism review; behavioral research ethics and evidence; native language and age-specific review; region-specific legal/policy clearance; Play review; production signing and submission authorization. None is fulfilled by local synthetic tests.
