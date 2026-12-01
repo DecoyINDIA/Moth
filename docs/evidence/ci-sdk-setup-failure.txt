@@ -1,0 +1,25 @@
+Moth CI SDK setup failure — inspected evidence
+Repository: DecoyINDIA/Moth
+Workflow run: 46689956395
+Job: 142794286861 (android)
+Commit: faff6b772d4fc3aa980df0470440fb7a3ae66320
+Job URL: https://github.com/DecoyINDIA/Moth/actions/runs/46689956395/job/142794286861
+Retrieved with: mcp__codex_apps__github_fetch_workflow_job_logs
+Arguments: {"job_id":142794286861,"repo_full_name":"DecoyINDIA/Moth"}
+Underlying GitHub source: GET /repos/DecoyINDIA/Moth/actions/jobs/142794286861/logs
+Tool follows GitHub's temporary redirect and returns decoded logs.
+Evidence scope: noncontiguous exact log lines below; no credentials or full log copied.
+
+2026-12-01T16:20:32.3552952Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-01T16:20:41.8256198Z ##[group]Run sdkmanager 'platforms;android-37.1' 'build-tools;36.0.0'
+2026-12-01T16:20:41.8289262Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-01T16:20:41.8364536Z /home/runner/work/_temp/320bd01b-ea5a-4164-911e-1e307560990b.sh: line 1: sdkmanager: command not found
+2026-12-01T16:20:41.8371722Z ##[error]Process completed with exit code 127.
+2026-12-01T16:20:41.8458889Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+
+Conclusion: the Install Android platform shell could not find sdkmanager (exit 127).
+This run did not execute the Android Gradle build/test step.
+This does not establish incompatibility of platform37.1 or build-tools36.0.0.
+Remedy proposed: explicitly bootstrap a pinned Android SDK setup action and PATH.
+No runtime source, Android target, build-tools, JDK or Gradle change is needed for this error.
+

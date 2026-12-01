@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.moth.core.ComparisonTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-01T16:15:29.154Z" hostname="873666fe7138" time="0.087">
+  <properties/>
+  <testcase name="session comparison reports actual cutoff and synthetic provenance" classname="com.moth.core.ComparisonTest" time="0.072"/>
+  <testcase name="production cannot show synthetic data as real and real data is gated" classname="com.moth.core.ComparisonTest" time="0.0"/>
+  <testcase name="fresh self total cannot be compared with older peers" classname="com.moth.core.ComparisonTest" time="0.001"/>
+  <testcase name="cohort scope metric day and age cannot silently change" classname="com.moth.core.ComparisonTest" time="0.0"/>
+  <testcase name="city day boundaries follow daylight saving and can be 23 or 25 hours" classname="com.moth.core.ComparisonTest" time="0.004"/>
+  <testcase name="comparison is present only for an active opted-in session" classname="com.moth.core.ComparisonTest" time="0.0"/>
+  <testcase name="stale future sparse and privacy suppressed snapshots show no band" classname="com.moth.core.ComparisonTest" time="0.0"/>
+  <testcase name="comparison day uses selected city four am not phone zone or midnight" classname="com.moth.core.ComparisonTest" time="0.001"/>
+  <testcase name="synthetic tie reference is consistent and sparse cohort is suppressed" classname="com.moth.core.ComparisonTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

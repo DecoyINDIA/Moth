@@ -1,0 +1,291 @@
+{
+  "captured_at_utc": "2026-12-01T16:19:19.971643+00:00",
+  "build_result": "BUILD SUCCESSFUL in 4m 7s",
+  "tasks": "179 actionable tasks: 177 executed, 2 up-to-date",
+  "command": "python toolchain/run.py toolchain/gradle-9.6.0/bin/gradle -p Moth clean :core:test :app:testLocalDebugUnitTest :app:lintLocalDebug :app:processLocalReleaseManifest :app:assembleLocalDebug :app:assembleLabDebug :app:assembleLocalDebugAndroidTest :app:assembleLocalRelease --no-build-cache --no-daemon",
+  "source_aggregate_sha256": "2a68e163e6c82fbe805521d501f48fe283fd47b12623b19b8a18a736471f2510",
+  "source_file_count": 75,
+  "source_unchanged_during_build": true,
+  "base_commit_at_build_start": "1b3457126b1a9abe13aee0c2e3db8e23133a8ee6",
+  "base_commit_at_build_end": "4a0fdb8ca721d70c0e61e45b2e4996cd7daea0bb",
+  "base_commit_note": "Build used the recorded working-tree source; base commits alone do not identify all then-uncommitted integration files.",
+  "test_suites": [
+    {
+      "module": "core",
+      "name": "com.moth.core.ComparisonTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "name": "com.moth.core.MeasurementTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "name": "com.moth.core.PolicyTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "name": "com.moth.core.RecapTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "name": "com.moth.app.copy.CopyResolverTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "name": "com.moth.app.data.HistoryCodecTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "name": "com.moth.app.measurement.StructuralEventMapperTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "name": "com.moth.app.network.LabPresentationTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "name": "com.moth.app.ui.DailyRecapsTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "app/build/outputs/apk/androidTest/local/debug/app-local-debug-androidTest.apk",
+      "bytes": 2571864,
+      "sha256": "d8acb3cc307971db7fa72338cd038ff73daabb26f27485b1bda038efbf3e6af3",
+      "kind": "debug-signed test artifact",
+      "apk_signature_verified": true
+    },
+    {
+      "path": "app/build/outputs/apk/lab/debug/app-lab-debug.apk",
+      "bytes": 37018790,
+      "sha256": "5b527f20d5e07b6d954d9cd2548f8e1b8169a547eeca2fcaea11ce80f91d2ebe",
+      "kind": "debug-signed test artifact",
+      "apk_signature_verified": true,
+      "compiled_observation_enabled_false": true,
+      "packaged_observation_xml_capabilities_false": true
+    },
+    {
+      "path": "app/build/outputs/apk/local/debug/app-local-debug.apk",
+      "bytes": 37018188,
+      "sha256": "3e18584e89ace9e1697ebb76eec3e3e587299b47fadf8b6de6902135a5682220",
+      "kind": "debug-signed test artifact",
+      "apk_signature_verified": true,
+      "compiled_observation_enabled_false": true,
+      "packaged_observation_xml_capabilities_false": true
+    },
+    {
+      "path": "app/build/outputs/apk/local/release/app-local-release-unsigned.apk",
+      "bytes": 3014855,
+      "sha256": "4bfff1d1349080bb749b3310b2694eddf1f4d6127812fc020548533491509009",
+      "kind": "unsigned release build for shrinker/size verification",
+      "compiled_observation_enabled_false": true,
+      "packaged_observation_xml_capabilities_false": true
+    }
+  ],
+  "instrumentation": {
+    "authored_tests": 12,
+    "compiled_and_packaged": true,
+    "executed": 0,
+    "blocker": "No attached Android device; host lacks supported hardware virtualization for the available emulator."
+  },
+  "test_totals": {
+    "tests": 81,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 26,
+    "ids": {
+      "OldTargetApi": 1,
+      "UnusedAttribute": 1,
+      "NewerVersionAvailable": 1,
+      "PluralsCandidate": 4,
+      "UnusedResources": 11,
+      "UseKtx": 4,
+      "ClickableViewAccessibility": 2,
+      "RtlHardcoded": 2
+    }
+  },
+  "repository_guard": "PASS with generated local variant manifests",
+  "preview_manifest": "artifacts/previews/render-manifest.json",
+  "preview_count": 28,
+  "remote_integration": {
+    "runtime_commit": "faff6b772d4fc3aa980df0470440fb7a3ae66320",
+    "runtime_commit_url": "https://github.com/DecoyINDIA/Moth/commit/faff6b772d4fc3aa980df0470440fb7a3ae66320",
+    "source_file_count": 75,
+    "source_aggregate_sha256": "2a68e163e6c82fbe805521d501f48fe283fd47b12623b19b8a18a736471f2510",
+    "all_recorded_source_git_blobs_match": true,
+    "notes": [
+      "The recorded build used a working tree during serialized task integration. This remote commit contains every recorded build input byte.",
+      "Later documentation/evidence commits do not change the tested runtime revision.",
+      "This establishes source binding; it does not claim byte-identical APK reproducibility across hosts or signing keys."
+    ],
+    "ci_configuration_commit": "420ded5f49f6acba2d84136645a9c461614517a8",
+    "ci_change_scope": "Pinned Android SDK bootstrap only; all 75 recorded Android build inputs unchanged.",
+    "reviewed_integration_file_count": 89
+  },
+  "remote_ci": {
+    "id": 46691529061,
+    "head_sha": "420ded5f49f6acba2d84136645a9c461614517a8",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/DecoyINDIA/Moth/actions/runs/46691529061",
+    "created_at": "2026-12-01T16:28:11Z",
+    "updated_at": "2026-12-01T16:34:35Z",
+    "jobs": [
+      {
+        "id": 142799959563,
+        "name": "android",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-01T16:28:14Z",
+        "completed_at": "2026-12-01T16:34:34Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run gradle/actions/setup-gradle@0b6dd653ba04f4f93bf581ec31e66cbd7dcb644d",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Set up Android command-line tools",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install Android platform",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify repository boundaries",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Core tests, Android tests, lint and debug artifacts",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify packaged local permissions",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run gradle/actions/setup-gradle@0b6dd653ba04f4f93bf581ec31e66cbd7dcb644d",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 142799960326,
+        "name": "comparison",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-01T16:28:14Z",
+        "completed_at": "2026-12-01T16:28:20Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Comparison and privacy regression tests",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "checked_at_utc": "2026-12-01T16:19:33.105346+00:00",
+  "scope": "Consumer-rule and emitted R8 report inspection for the final unsigned local release. Does not execute factory creation on Android.",
+  "release_apk": "app/build/outputs/apk/local/release/app-local-release-unsigned.apk",
+  "release_apk_sha256": "4bfff1d1349080bb749b3310b2694eddf1f4d6127812fc020548533491509009",
+  "factory_source": "app/src/main/kotlin/com/moth/app/MothApplication.kt",
+  "factory_source_sha256": "f6e0d0c85afe4e85d49c6f3aca6289825b71813f38577e89ecee4d77c2feab50",
+  "factory": "ViewModelProvider.AndroidViewModelFactory.getInstance(Application)",
+  "consumer_rule_dependency": "androidx.lifecycle:lifecycle-viewmodel-android:2.11.1",
+  "matched_consumer_rule": "-keepclassmembers,allowobfuscation class * extends androidx.lifecycle.AndroidViewModel {\n    <init>(android.app.Application);\n}",
+  "constructor_in_seeds": "com.moth.app.MothViewModel: MothViewModel(android.app.Application)",
+  "obfuscated_class": "zt0",
+  "retained_constructor_mapping": [
+    "    4:6:void <init>(android.app.Application):44:44 -> <init>",
+    "    7:15:void <init>(android.app.Application):45:45 -> <init>",
+    "    16:22:void <init>(android.app.Application):46:46 -> <init>",
+    "    23:40:void <init>(android.app.Application):47:47 -> <init>",
+    "    41:45:void <init>(android.app.Application):48 -> <init>",
+    "    46:52:void <init>(android.app.Application):48:48 -> <init>",
+    "    53:58:void <init>(android.app.Application):49:49 -> <init>",
+    "    59:67:void <init>(android.app.Application):50:50 -> <init>",
+    "    68:69:void <init>(android.app.Application):51:51 -> <init>",
+    "    70:76:void <init>(android.app.Application):64:64 -> <init>",
+    "    77:88:void <init>(android.app.Application):78:78 -> <init>",
+    "    89:92:void <init>(android.app.Application):78 -> <init>"
+  ],
+  "constructor_listed_removed": false,
+  "r8_reports_sha256": {
+    "configuration.txt": "b731a0419acffcedad7d90feffe7147d43b155d7ff80b43f1804e7844e4597de",
+    "seeds.txt": "335219e562dd20e718017c56d6e0ac5bedfde9a4a06607073f5081ae6cd3a4ad",
+    "mapping.txt": "dca442bb39a76f73c924df7dbebb9e475aa393ea280b9d4dab0cee99ffec14eb",
+    "usage.txt": "a043145c8be48ec4f83a07ce237bb7fd1216cc27a2760201164f7fb6aaa41dea"
+  },
+  "static_retention_verdict": "PASS",
+  "runtime_factory_creation": "NOT EXECUTED: no Android device."
+}

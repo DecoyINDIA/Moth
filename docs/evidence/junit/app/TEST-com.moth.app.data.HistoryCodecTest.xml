@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.moth.app.data.HistoryCodecTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-01T16:15:47.669Z" hostname="873666fe7138" time="0.015">
+  <properties/>
+  <testcase name="recoveryKeepsOnlyDurableManualAndObservedIntervalsWithoutBackfilling" classname="com.moth.app.data.HistoryCodecTest" time="0.005"/>
+  <testcase name="rejectsSyntheticHistoryAndTrailingOrTruncatedBytes" classname="com.moth.app.data.HistoryCodecTest" time="0.003"/>
+  <testcase name="retentionOffDiscardsActiveAndCompletedRecords" classname="com.moth.app.data.HistoryCodecTest" time="0.0"/>
+  <testcase name="observedCheckpointCannotContainManualOrSyntheticData" classname="com.moth.app.data.HistoryCodecTest" time="0.001"/>
+  <testcase name="versionTwoMigrationPreservesManualCheckpointWithoutInventingObservation" classname="com.moth.app.data.HistoryCodecTest" time="0.001"/>
+  <testcase name="roundTripPreservesProvenanceAndUsefulness" classname="com.moth.app.data.HistoryCodecTest" time="0.003"/>
+  <testcase name="migrationFromVersionOneDoesNotInventUsefulness" classname="com.moth.app.data.HistoryCodecTest" time="0.001"/>
+  <testcase name="rejectsDuplicateIdentifiersAndHugeEntryDeclaration" classname="com.moth.app.data.HistoryCodecTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

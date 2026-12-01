@@ -18,6 +18,8 @@ The Android source now includes `ObservationContracts`, `StructuralEventMapper`,
 - The service connects monotonic session handling to screen/keyguard, context expiry, interruptions, pause/resume and revocation. Finished sessions and periodic/transition checkpoints cross the application's serialized aggregate-persistence boundary with a permit revision; that boundary must re-check the current permit before accepting a record. No observed interval is reconstructed after restart.
 - `ExternalMeasuredBar` accepts only a gated, qualified-feed presentation state. The separately implemented in-Activity `FloatingBarWindow` is an explicitly synthetic preview that cannot appear over another application. Preview visibility does not enable the external measured bar or authorize real city comparison.
 
+The current bridge's initial positive window event has no verified item index. That unknown initial exposure makes the whole session's count incomplete; later indexes cannot silently restore count completeness. Consequently this bridge cannot currently provide an approved complete Reel/post count, even if a hypothetical profile supplies later indexes. A real counted route requires independently validated initial-item signals and a reviewed integration change. The short positive-context lease may also undercount quiet/autoplay interfaces; actual device evidence must resolve that limitation before activation.
+
 Platform callbacks, OEM behavior, event ordering, background restrictions, external-window accessibility, encrypted checkpoint recovery and third-party compatibility still require Android/device verification. The application has no active monitoring permit or real detector profile with which to perform those trials. Do not treat successful compilation, structural fixtures or preview rendering as a passed measurement or platform-policy gate.
 
 ## Distinct metrics
@@ -80,6 +82,8 @@ App switch, screen off, lock, permission revocation and incompatible detector ch
 The app's manual timer runs while Moth is visible and pauses when the app leaves the foreground. User/lifecycle timestamps are captured before serialized persistence work so an I/O delay cannot move the observed pause or finish boundary. History identifies manual provenance and interrupted recovery explicitly. Device timing accuracy and lifecycle behavior remain separate verification gates.
 
 ## Real-device validation protocol — not yet executed
+
+Validation report for this revision: **zero device/feed configurations and zero real-feed scenarios were executed**. There are no measured item-count agreement percentages or duration-error results. Instagram Reels and X remain disabled, with no supported-version or OEM compatibility claim. The synthetic regression results below do not fill these empty measurement fields.
 
 Use synthetic feeds or consenting adult testers. Do not recruit minors or capture private third-party content for test logs. Record aggregate manual references only. Test Instagram Reels and X independently for each proposed version/configuration.
 

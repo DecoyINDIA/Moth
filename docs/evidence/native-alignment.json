@@ -1,0 +1,1877 @@
+{
+  "checked_at_utc": "2026-12-01T16:19:32.876152+00:00",
+  "scope": "Read-only APK ELF/program-header and ZIP packaging inspection; not runtime compatibility verification.",
+  "primary_reference": "https://developer.android.com/guide/practices/page-sizes",
+  "primary_reference_checked": "2026-12-01",
+  "current_documented_play_update_restriction_date": "2027-02-01",
+  "method": "GNU readelf -W -l for LOAD/GNU_RELRO; Android SDK Build Tools 36.0.0 zipalign -c -P 16 4; APK local file headers for .so data offsets.",
+  "criteria": {
+    "load": "Each LOAD alignment is at least 0x4000, a power of two, and file/virtual addresses are congruent modulo 0x4000.",
+    "relro": "GNU_RELRO end is 0x4000-aligned or equals the end of its containing LOAD. Absence of RELRO is alignment-compatible but recorded separately.",
+    "applicability": "The stated Android 16 KiB native requirement applies to 64-bit libraries; 32-bit results are recorded separately."
+  },
+  "artifacts": [
+    {
+      "path": "app/build/outputs/apk/local/debug/app-local-debug.apk",
+      "apk_sha256": "3e18584e89ace9e1697ebb76eec3e3e587299b47fadf8b6de6902135a5682220",
+      "zipalign": {
+        "command": "zipalign -c -P 16 4 app/build/outputs/apk/local/debug/app-local-debug.apk",
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "pass": true
+      },
+      "libraries": [
+        {
+          "entry": "lib/arm64-v8a/libandroidx.graphics.path.so",
+          "abi": "arm64-v8a",
+          "elf_bits": 64,
+          "bytes": 9952,
+          "sha256": "17ee8d0a8f3c2a7b7b2f0b4e1a93c09e4fbdd1c9bfb335fee238c2767c2c03c1",
+          "compression": "stored",
+          "zip_data_offset": 36143104,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 6976,
+              "memory_size": 6976,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 6976
+            },
+            {
+              "type": "LOAD",
+              "offset": 6976,
+              "virtual_address": 23360,
+              "physical_address": 23360,
+              "file_size": 920,
+              "memory_size": 1216,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 24576
+            },
+            {
+              "type": "LOAD",
+              "offset": 7896,
+              "virtual_address": 40664,
+              "physical_address": 40664,
+              "file_size": 0,
+              "memory_size": 16,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 40680
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 6976,
+              "virtual_address": 23360,
+              "physical_address": 23360,
+              "file_size": 920,
+              "memory_size": 1216,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 24576
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 24576,
+              "end_address_hex": "0x6000",
+              "end_aligned_16k": false,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                24576
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        },
+        {
+          "entry": "lib/arm64-v8a/libdatastore_shared_counter.so",
+          "abi": "arm64-v8a",
+          "elf_bits": 64,
+          "bytes": 10376,
+          "sha256": "11bd2537cc881528f7a249a74e42b87ff779ef99617b7cb93146ae9c1866a2d6",
+          "compression": "stored",
+          "zip_data_offset": 36159488,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 4060,
+              "memory_size": 4060,
+              "flags": "R",
+              "alignment": 16384,
+              "end_address": 4060
+            },
+            {
+              "type": "LOAD",
+              "offset": 4064,
+              "virtual_address": 20448,
+              "physical_address": 20448,
+              "file_size": 3696,
+              "memory_size": 3696,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 24144
+            },
+            {
+              "type": "LOAD",
+              "offset": 7760,
+              "virtual_address": 40528,
+              "physical_address": 40528,
+              "file_size": 624,
+              "memory_size": 8624,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 49152
+            },
+            {
+              "type": "LOAD",
+              "offset": 8384,
+              "virtual_address": 57536,
+              "physical_address": 57536,
+              "file_size": 0,
+              "memory_size": 16,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 57552
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 7760,
+              "virtual_address": 40528,
+              "physical_address": 40528,
+              "file_size": 624,
+              "memory_size": 8624,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 49152
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 49152,
+              "end_address_hex": "0xc000",
+              "end_aligned_16k": true,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                49152
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        },
+        {
+          "entry": "lib/armeabi-v7a/libandroidx.graphics.path.so",
+          "abi": "armeabi-v7a",
+          "elf_bits": 32,
+          "bytes": 7224,
+          "sha256": "fb5c883968299dda07f2c8552f506aa69a7fff988f8f56285744e08797c4f7cc",
+          "compression": "stored",
+          "zip_data_offset": 36175872,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 5200,
+              "memory_size": 5200,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 5200
+            },
+            {
+              "type": "LOAD",
+              "offset": 5200,
+              "virtual_address": 21584,
+              "physical_address": 21584,
+              "file_size": 464,
+              "memory_size": 2992,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 24576
+            },
+            {
+              "type": "LOAD",
+              "offset": 5664,
+              "virtual_address": 38432,
+              "physical_address": 38432,
+              "file_size": 0,
+              "memory_size": 8,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 38440
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 5200,
+              "virtual_address": 21584,
+              "physical_address": 21584,
+              "file_size": 464,
+              "memory_size": 2992,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 24576
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 24576,
+              "end_address_hex": "0x6000",
+              "end_aligned_16k": false,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                24576
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        },
+        {
+          "entry": "lib/armeabi-v7a/libdatastore_shared_counter.so",
+          "abi": "armeabi-v7a",
+          "elf_bits": 32,
+          "bytes": 5864,
+          "sha256": "59a012cc84a626d52786eb91d12c94fc0be3088dc3bf3ca3ef2b1f4c63e7ef46",
+          "compression": "stored",
+          "zip_data_offset": 36192256,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 2016,
+              "memory_size": 2016,
+              "flags": "R",
+              "alignment": 16384,
+              "end_address": 2016
+            },
+            {
+              "type": "LOAD",
+              "offset": 2016,
+              "virtual_address": 18400,
+              "physical_address": 18400,
+              "file_size": 2144,
+              "memory_size": 2144,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 20544
+            },
+            {
+              "type": "LOAD",
+              "offset": 4160,
+              "virtual_address": 36928,
+              "physical_address": 36928,
+              "file_size": 280,
+              "memory_size": 12224,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 49152
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 4160,
+              "virtual_address": 36928,
+              "physical_address": 36928,
+              "file_size": 280,
+              "memory_size": 12224,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 49152
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 49152,
+              "end_address_hex": "0xc000",
+              "end_aligned_16k": true,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                49152
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        },
+        {
+          "entry": "lib/x86/libandroidx.graphics.path.so",
+          "abi": "x86",
+          "elf_bits": 32,
+          "bytes": 8312,
+          "sha256": "eec49b40872d5cde5f5156c22c94eee46beaa2d03f603eafc7700c1e7ab7070c",
+          "compression": "stored",
+          "zip_data_offset": 36208640,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 6400,
+              "memory_size": 6400,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 6400
+            },
+            {
+              "type": "LOAD",
+              "offset": 6400,
+              "virtual_address": 22784,
+              "physical_address": 22784,
+              "file_size": 460,
+              "memory_size": 1792,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 24576
+            },
+            {
+              "type": "LOAD",
+              "offset": 6860,
+              "virtual_address": 39628,
+              "physical_address": 39628,
+              "file_size": 0,
+              "memory_size": 8,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 39636
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 6400,
+              "virtual_address": 22784,
+              "physical_address": 22784,
+              "file_size": 460,
+              "memory_size": 1792,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 24576
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 24576,
+              "end_address_hex": "0x6000",
+              "end_aligned_16k": false,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                24576
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        },
+        {
+          "entry": "lib/x86/libdatastore_shared_counter.so",
+          "abi": "x86",
+          "elf_bits": 32,
+          "bytes": 6424,
+          "sha256": "0c89f3452dc26e63d5cb0ca583857ff05a8c00584f89c3fe3ced94461f14e87e",
+          "compression": "stored",
+          "zip_data_offset": 36225024,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 2852,
+              "memory_size": 2852,
+              "flags": "R",
+              "alignment": 16384,
+              "end_address": 2852
+            },
+            {
+              "type": "LOAD",
+              "offset": 2864,
+              "virtual_address": 19248,
+              "physical_address": 19248,
+              "file_size": 1968,
+              "memory_size": 1968,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 21216
+            },
+            {
+              "type": "LOAD",
+              "offset": 4832,
+              "virtual_address": 37600,
+              "physical_address": 37600,
+              "file_size": 276,
+              "memory_size": 11552,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 49152
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 4832,
+              "virtual_address": 37600,
+              "physical_address": 37600,
+              "file_size": 276,
+              "memory_size": 11552,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 49152
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 49152,
+              "end_address_hex": "0xc000",
+              "end_aligned_16k": true,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                49152
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        },
+        {
+          "entry": "lib/x86_64/libandroidx.graphics.path.so",
+          "abi": "x86_64",
+          "elf_bits": 64,
+          "bytes": 10104,
+          "sha256": "c48fe70862aae15ba6fdb173d31a0285b3ae7ae2588f5d724f8d502a2208364c",
+          "compression": "stored",
+          "zip_data_offset": 36241408,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 7104,
+              "memory_size": 7104,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 7104
+            },
+            {
+              "type": "LOAD",
+              "offset": 7104,
+              "virtual_address": 23488,
+              "physical_address": 23488,
+              "file_size": 944,
+              "memory_size": 1088,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 24576
+            },
+            {
+              "type": "LOAD",
+              "offset": 8048,
+              "virtual_address": 40816,
+              "physical_address": 40816,
+              "file_size": 0,
+              "memory_size": 16,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 40832
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 7104,
+              "virtual_address": 23488,
+              "physical_address": 23488,
+              "file_size": 944,
+              "memory_size": 1088,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 24576
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 24576,
+              "end_address_hex": "0x6000",
+              "end_aligned_16k": false,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                24576
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        },
+        {
+          "entry": "lib/x86_64/libdatastore_shared_counter.so",
+          "abi": "x86_64",
+          "elf_bits": 64,
+          "bytes": 7424,
+          "sha256": "e52c438933dd5b7347199cedd14d4c2fb552d300e190282405d5f022dc4d73d9",
+          "compression": "stored",
+          "zip_data_offset": 36257792,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 3412,
+              "memory_size": 3412,
+              "flags": "R",
+              "alignment": 16384,
+              "end_address": 3412
+            },
+            {
+              "type": "LOAD",
+              "offset": 3424,
+              "virtual_address": 19808,
+              "physical_address": 19808,
+              "file_size": 1600,
+              "memory_size": 1600,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 21408
+            },
+            {
+              "type": "LOAD",
+              "offset": 5024,
+              "virtual_address": 37792,
+              "physical_address": 37792,
+              "file_size": 552,
+              "memory_size": 11360,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 49152
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 5024,
+              "virtual_address": 37792,
+              "physical_address": 37792,
+              "file_size": 552,
+              "memory_size": 11360,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 49152
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 49152,
+              "end_address_hex": "0xc000",
+              "end_aligned_16k": true,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                49152
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        }
+      ],
+      "native_library_count": 8,
+      "all_64bit_elf_checks_pass": true,
+      "all_stored_native_zip_offsets_16k_aligned": true,
+      "apk_unchanged": true
+    },
+    {
+      "path": "app/build/outputs/apk/lab/debug/app-lab-debug.apk",
+      "apk_sha256": "5b527f20d5e07b6d954d9cd2548f8e1b8169a547eeca2fcaea11ce80f91d2ebe",
+      "zipalign": {
+        "command": "zipalign -c -P 16 4 app/build/outputs/apk/lab/debug/app-lab-debug.apk",
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "pass": true
+      },
+      "libraries": [
+        {
+          "entry": "lib/arm64-v8a/libandroidx.graphics.path.so",
+          "abi": "arm64-v8a",
+          "elf_bits": 64,
+          "bytes": 9952,
+          "sha256": "17ee8d0a8f3c2a7b7b2f0b4e1a93c09e4fbdd1c9bfb335fee238c2767c2c03c1",
+          "compression": "stored",
+          "zip_data_offset": 36143104,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 6976,
+              "memory_size": 6976,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 6976
+            },
+            {
+              "type": "LOAD",
+              "offset": 6976,
+              "virtual_address": 23360,
+              "physical_address": 23360,
+              "file_size": 920,
+              "memory_size": 1216,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 24576
+            },
+            {
+              "type": "LOAD",
+              "offset": 7896,
+              "virtual_address": 40664,
+              "physical_address": 40664,
+              "file_size": 0,
+              "memory_size": 16,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 40680
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 6976,
+              "virtual_address": 23360,
+              "physical_address": 23360,
+              "file_size": 920,
+              "memory_size": 1216,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 24576
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 24576,
+              "end_address_hex": "0x6000",
+              "end_aligned_16k": false,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                24576
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        },
+        {
+          "entry": "lib/arm64-v8a/libdatastore_shared_counter.so",
+          "abi": "arm64-v8a",
+          "elf_bits": 64,
+          "bytes": 10376,
+          "sha256": "11bd2537cc881528f7a249a74e42b87ff779ef99617b7cb93146ae9c1866a2d6",
+          "compression": "stored",
+          "zip_data_offset": 36159488,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 4060,
+              "memory_size": 4060,
+              "flags": "R",
+              "alignment": 16384,
+              "end_address": 4060
+            },
+            {
+              "type": "LOAD",
+              "offset": 4064,
+              "virtual_address": 20448,
+              "physical_address": 20448,
+              "file_size": 3696,
+              "memory_size": 3696,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 24144
+            },
+            {
+              "type": "LOAD",
+              "offset": 7760,
+              "virtual_address": 40528,
+              "physical_address": 40528,
+              "file_size": 624,
+              "memory_size": 8624,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 49152
+            },
+            {
+              "type": "LOAD",
+              "offset": 8384,
+              "virtual_address": 57536,
+              "physical_address": 57536,
+              "file_size": 0,
+              "memory_size": 16,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 57552
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 7760,
+              "virtual_address": 40528,
+              "physical_address": 40528,
+              "file_size": 624,
+              "memory_size": 8624,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 49152
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 49152,
+              "end_address_hex": "0xc000",
+              "end_aligned_16k": true,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                49152
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        },
+        {
+          "entry": "lib/armeabi-v7a/libandroidx.graphics.path.so",
+          "abi": "armeabi-v7a",
+          "elf_bits": 32,
+          "bytes": 7224,
+          "sha256": "fb5c883968299dda07f2c8552f506aa69a7fff988f8f56285744e08797c4f7cc",
+          "compression": "stored",
+          "zip_data_offset": 36175872,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 5200,
+              "memory_size": 5200,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 5200
+            },
+            {
+              "type": "LOAD",
+              "offset": 5200,
+              "virtual_address": 21584,
+              "physical_address": 21584,
+              "file_size": 464,
+              "memory_size": 2992,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 24576
+            },
+            {
+              "type": "LOAD",
+              "offset": 5664,
+              "virtual_address": 38432,
+              "physical_address": 38432,
+              "file_size": 0,
+              "memory_size": 8,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 38440
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 5200,
+              "virtual_address": 21584,
+              "physical_address": 21584,
+              "file_size": 464,
+              "memory_size": 2992,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 24576
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 24576,
+              "end_address_hex": "0x6000",
+              "end_aligned_16k": false,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                24576
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        },
+        {
+          "entry": "lib/armeabi-v7a/libdatastore_shared_counter.so",
+          "abi": "armeabi-v7a",
+          "elf_bits": 32,
+          "bytes": 5864,
+          "sha256": "59a012cc84a626d52786eb91d12c94fc0be3088dc3bf3ca3ef2b1f4c63e7ef46",
+          "compression": "stored",
+          "zip_data_offset": 36192256,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 2016,
+              "memory_size": 2016,
+              "flags": "R",
+              "alignment": 16384,
+              "end_address": 2016
+            },
+            {
+              "type": "LOAD",
+              "offset": 2016,
+              "virtual_address": 18400,
+              "physical_address": 18400,
+              "file_size": 2144,
+              "memory_size": 2144,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 20544
+            },
+            {
+              "type": "LOAD",
+              "offset": 4160,
+              "virtual_address": 36928,
+              "physical_address": 36928,
+              "file_size": 280,
+              "memory_size": 12224,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 49152
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 4160,
+              "virtual_address": 36928,
+              "physical_address": 36928,
+              "file_size": 280,
+              "memory_size": 12224,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 49152
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 49152,
+              "end_address_hex": "0xc000",
+              "end_aligned_16k": true,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                49152
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        },
+        {
+          "entry": "lib/x86/libandroidx.graphics.path.so",
+          "abi": "x86",
+          "elf_bits": 32,
+          "bytes": 8312,
+          "sha256": "eec49b40872d5cde5f5156c22c94eee46beaa2d03f603eafc7700c1e7ab7070c",
+          "compression": "stored",
+          "zip_data_offset": 36208640,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 6400,
+              "memory_size": 6400,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 6400
+            },
+            {
+              "type": "LOAD",
+              "offset": 6400,
+              "virtual_address": 22784,
+              "physical_address": 22784,
+              "file_size": 460,
+              "memory_size": 1792,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 24576
+            },
+            {
+              "type": "LOAD",
+              "offset": 6860,
+              "virtual_address": 39628,
+              "physical_address": 39628,
+              "file_size": 0,
+              "memory_size": 8,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 39636
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 6400,
+              "virtual_address": 22784,
+              "physical_address": 22784,
+              "file_size": 460,
+              "memory_size": 1792,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 24576
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 24576,
+              "end_address_hex": "0x6000",
+              "end_aligned_16k": false,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                24576
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        },
+        {
+          "entry": "lib/x86/libdatastore_shared_counter.so",
+          "abi": "x86",
+          "elf_bits": 32,
+          "bytes": 6424,
+          "sha256": "0c89f3452dc26e63d5cb0ca583857ff05a8c00584f89c3fe3ced94461f14e87e",
+          "compression": "stored",
+          "zip_data_offset": 36225024,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 2852,
+              "memory_size": 2852,
+              "flags": "R",
+              "alignment": 16384,
+              "end_address": 2852
+            },
+            {
+              "type": "LOAD",
+              "offset": 2864,
+              "virtual_address": 19248,
+              "physical_address": 19248,
+              "file_size": 1968,
+              "memory_size": 1968,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 21216
+            },
+            {
+              "type": "LOAD",
+              "offset": 4832,
+              "virtual_address": 37600,
+              "physical_address": 37600,
+              "file_size": 276,
+              "memory_size": 11552,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 49152
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 4832,
+              "virtual_address": 37600,
+              "physical_address": 37600,
+              "file_size": 276,
+              "memory_size": 11552,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 49152
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 49152,
+              "end_address_hex": "0xc000",
+              "end_aligned_16k": true,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                49152
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        },
+        {
+          "entry": "lib/x86_64/libandroidx.graphics.path.so",
+          "abi": "x86_64",
+          "elf_bits": 64,
+          "bytes": 10104,
+          "sha256": "c48fe70862aae15ba6fdb173d31a0285b3ae7ae2588f5d724f8d502a2208364c",
+          "compression": "stored",
+          "zip_data_offset": 36241408,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 7104,
+              "memory_size": 7104,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 7104
+            },
+            {
+              "type": "LOAD",
+              "offset": 7104,
+              "virtual_address": 23488,
+              "physical_address": 23488,
+              "file_size": 944,
+              "memory_size": 1088,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 24576
+            },
+            {
+              "type": "LOAD",
+              "offset": 8048,
+              "virtual_address": 40816,
+              "physical_address": 40816,
+              "file_size": 0,
+              "memory_size": 16,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 40832
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 7104,
+              "virtual_address": 23488,
+              "physical_address": 23488,
+              "file_size": 944,
+              "memory_size": 1088,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 24576
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 24576,
+              "end_address_hex": "0x6000",
+              "end_aligned_16k": false,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                24576
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        },
+        {
+          "entry": "lib/x86_64/libdatastore_shared_counter.so",
+          "abi": "x86_64",
+          "elf_bits": 64,
+          "bytes": 7424,
+          "sha256": "e52c438933dd5b7347199cedd14d4c2fb552d300e190282405d5f022dc4d73d9",
+          "compression": "stored",
+          "zip_data_offset": 36257792,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 3412,
+              "memory_size": 3412,
+              "flags": "R",
+              "alignment": 16384,
+              "end_address": 3412
+            },
+            {
+              "type": "LOAD",
+              "offset": 3424,
+              "virtual_address": 19808,
+              "physical_address": 19808,
+              "file_size": 1600,
+              "memory_size": 1600,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 21408
+            },
+            {
+              "type": "LOAD",
+              "offset": 5024,
+              "virtual_address": 37792,
+              "physical_address": 37792,
+              "file_size": 552,
+              "memory_size": 11360,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 49152
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 5024,
+              "virtual_address": 37792,
+              "physical_address": 37792,
+              "file_size": 552,
+              "memory_size": 11360,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 49152
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 49152,
+              "end_address_hex": "0xc000",
+              "end_aligned_16k": true,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                49152
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        }
+      ],
+      "native_library_count": 8,
+      "all_64bit_elf_checks_pass": true,
+      "all_stored_native_zip_offsets_16k_aligned": true,
+      "apk_unchanged": true
+    },
+    {
+      "path": "app/build/outputs/apk/local/release/app-local-release-unsigned.apk",
+      "apk_sha256": "4bfff1d1349080bb749b3310b2694eddf1f4d6127812fc020548533491509009",
+      "zipalign": {
+        "command": "zipalign -c -P 16 4 app/build/outputs/apk/local/release/app-local-release-unsigned.apk",
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "pass": true
+      },
+      "libraries": [
+        {
+          "entry": "lib/arm64-v8a/libandroidx.graphics.path.so",
+          "abi": "arm64-v8a",
+          "elf_bits": 64,
+          "bytes": 9952,
+          "sha256": "17ee8d0a8f3c2a7b7b2f0b4e1a93c09e4fbdd1c9bfb335fee238c2767c2c03c1",
+          "compression": "stored",
+          "zip_data_offset": 2555904,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 6976,
+              "memory_size": 6976,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 6976
+            },
+            {
+              "type": "LOAD",
+              "offset": 6976,
+              "virtual_address": 23360,
+              "physical_address": 23360,
+              "file_size": 920,
+              "memory_size": 1216,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 24576
+            },
+            {
+              "type": "LOAD",
+              "offset": 7896,
+              "virtual_address": 40664,
+              "physical_address": 40664,
+              "file_size": 0,
+              "memory_size": 16,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 40680
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 6976,
+              "virtual_address": 23360,
+              "physical_address": 23360,
+              "file_size": 920,
+              "memory_size": 1216,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 24576
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 24576,
+              "end_address_hex": "0x6000",
+              "end_aligned_16k": false,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                24576
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        },
+        {
+          "entry": "lib/arm64-v8a/libdatastore_shared_counter.so",
+          "abi": "arm64-v8a",
+          "elf_bits": 64,
+          "bytes": 10376,
+          "sha256": "11bd2537cc881528f7a249a74e42b87ff779ef99617b7cb93146ae9c1866a2d6",
+          "compression": "stored",
+          "zip_data_offset": 2572288,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 4060,
+              "memory_size": 4060,
+              "flags": "R",
+              "alignment": 16384,
+              "end_address": 4060
+            },
+            {
+              "type": "LOAD",
+              "offset": 4064,
+              "virtual_address": 20448,
+              "physical_address": 20448,
+              "file_size": 3696,
+              "memory_size": 3696,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 24144
+            },
+            {
+              "type": "LOAD",
+              "offset": 7760,
+              "virtual_address": 40528,
+              "physical_address": 40528,
+              "file_size": 624,
+              "memory_size": 8624,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 49152
+            },
+            {
+              "type": "LOAD",
+              "offset": 8384,
+              "virtual_address": 57536,
+              "physical_address": 57536,
+              "file_size": 0,
+              "memory_size": 16,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 57552
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 7760,
+              "virtual_address": 40528,
+              "physical_address": 40528,
+              "file_size": 624,
+              "memory_size": 8624,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 49152
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 49152,
+              "end_address_hex": "0xc000",
+              "end_aligned_16k": true,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                49152
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        },
+        {
+          "entry": "lib/armeabi-v7a/libandroidx.graphics.path.so",
+          "abi": "armeabi-v7a",
+          "elf_bits": 32,
+          "bytes": 7224,
+          "sha256": "fb5c883968299dda07f2c8552f506aa69a7fff988f8f56285744e08797c4f7cc",
+          "compression": "stored",
+          "zip_data_offset": 2588672,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 5200,
+              "memory_size": 5200,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 5200
+            },
+            {
+              "type": "LOAD",
+              "offset": 5200,
+              "virtual_address": 21584,
+              "physical_address": 21584,
+              "file_size": 464,
+              "memory_size": 2992,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 24576
+            },
+            {
+              "type": "LOAD",
+              "offset": 5664,
+              "virtual_address": 38432,
+              "physical_address": 38432,
+              "file_size": 0,
+              "memory_size": 8,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 38440
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 5200,
+              "virtual_address": 21584,
+              "physical_address": 21584,
+              "file_size": 464,
+              "memory_size": 2992,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 24576
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 24576,
+              "end_address_hex": "0x6000",
+              "end_aligned_16k": false,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                24576
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        },
+        {
+          "entry": "lib/armeabi-v7a/libdatastore_shared_counter.so",
+          "abi": "armeabi-v7a",
+          "elf_bits": 32,
+          "bytes": 5864,
+          "sha256": "59a012cc84a626d52786eb91d12c94fc0be3088dc3bf3ca3ef2b1f4c63e7ef46",
+          "compression": "stored",
+          "zip_data_offset": 2605056,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 2016,
+              "memory_size": 2016,
+              "flags": "R",
+              "alignment": 16384,
+              "end_address": 2016
+            },
+            {
+              "type": "LOAD",
+              "offset": 2016,
+              "virtual_address": 18400,
+              "physical_address": 18400,
+              "file_size": 2144,
+              "memory_size": 2144,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 20544
+            },
+            {
+              "type": "LOAD",
+              "offset": 4160,
+              "virtual_address": 36928,
+              "physical_address": 36928,
+              "file_size": 280,
+              "memory_size": 12224,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 49152
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 4160,
+              "virtual_address": 36928,
+              "physical_address": 36928,
+              "file_size": 280,
+              "memory_size": 12224,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 49152
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 49152,
+              "end_address_hex": "0xc000",
+              "end_aligned_16k": true,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                49152
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        },
+        {
+          "entry": "lib/x86/libandroidx.graphics.path.so",
+          "abi": "x86",
+          "elf_bits": 32,
+          "bytes": 8312,
+          "sha256": "eec49b40872d5cde5f5156c22c94eee46beaa2d03f603eafc7700c1e7ab7070c",
+          "compression": "stored",
+          "zip_data_offset": 2621440,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 6400,
+              "memory_size": 6400,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 6400
+            },
+            {
+              "type": "LOAD",
+              "offset": 6400,
+              "virtual_address": 22784,
+              "physical_address": 22784,
+              "file_size": 460,
+              "memory_size": 1792,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 24576
+            },
+            {
+              "type": "LOAD",
+              "offset": 6860,
+              "virtual_address": 39628,
+              "physical_address": 39628,
+              "file_size": 0,
+              "memory_size": 8,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 39636
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 6400,
+              "virtual_address": 22784,
+              "physical_address": 22784,
+              "file_size": 460,
+              "memory_size": 1792,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 24576
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 24576,
+              "end_address_hex": "0x6000",
+              "end_aligned_16k": false,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                24576
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        },
+        {
+          "entry": "lib/x86/libdatastore_shared_counter.so",
+          "abi": "x86",
+          "elf_bits": 32,
+          "bytes": 6424,
+          "sha256": "0c89f3452dc26e63d5cb0ca583857ff05a8c00584f89c3fe3ced94461f14e87e",
+          "compression": "stored",
+          "zip_data_offset": 2637824,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 2852,
+              "memory_size": 2852,
+              "flags": "R",
+              "alignment": 16384,
+              "end_address": 2852
+            },
+            {
+              "type": "LOAD",
+              "offset": 2864,
+              "virtual_address": 19248,
+              "physical_address": 19248,
+              "file_size": 1968,
+              "memory_size": 1968,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 21216
+            },
+            {
+              "type": "LOAD",
+              "offset": 4832,
+              "virtual_address": 37600,
+              "physical_address": 37600,
+              "file_size": 276,
+              "memory_size": 11552,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 49152
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 4832,
+              "virtual_address": 37600,
+              "physical_address": 37600,
+              "file_size": 276,
+              "memory_size": 11552,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 49152
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 49152,
+              "end_address_hex": "0xc000",
+              "end_aligned_16k": true,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                49152
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        },
+        {
+          "entry": "lib/x86_64/libandroidx.graphics.path.so",
+          "abi": "x86_64",
+          "elf_bits": 64,
+          "bytes": 10104,
+          "sha256": "c48fe70862aae15ba6fdb173d31a0285b3ae7ae2588f5d724f8d502a2208364c",
+          "compression": "stored",
+          "zip_data_offset": 2654208,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 7104,
+              "memory_size": 7104,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 7104
+            },
+            {
+              "type": "LOAD",
+              "offset": 7104,
+              "virtual_address": 23488,
+              "physical_address": 23488,
+              "file_size": 944,
+              "memory_size": 1088,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 24576
+            },
+            {
+              "type": "LOAD",
+              "offset": 8048,
+              "virtual_address": 40816,
+              "physical_address": 40816,
+              "file_size": 0,
+              "memory_size": 16,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 40832
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 7104,
+              "virtual_address": 23488,
+              "physical_address": 23488,
+              "file_size": 944,
+              "memory_size": 1088,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 24576
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 24576,
+              "end_address_hex": "0x6000",
+              "end_aligned_16k": false,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                24576
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        },
+        {
+          "entry": "lib/x86_64/libdatastore_shared_counter.so",
+          "abi": "x86_64",
+          "elf_bits": 64,
+          "bytes": 7424,
+          "sha256": "e52c438933dd5b7347199cedd14d4c2fb552d300e190282405d5f022dc4d73d9",
+          "compression": "stored",
+          "zip_data_offset": 2670592,
+          "zip_data_offset_mod_16k": 0,
+          "load_segments": [
+            {
+              "type": "LOAD",
+              "offset": 0,
+              "virtual_address": 0,
+              "physical_address": 0,
+              "file_size": 3412,
+              "memory_size": 3412,
+              "flags": "R",
+              "alignment": 16384,
+              "end_address": 3412
+            },
+            {
+              "type": "LOAD",
+              "offset": 3424,
+              "virtual_address": 19808,
+              "physical_address": 19808,
+              "file_size": 1600,
+              "memory_size": 1600,
+              "flags": "RE",
+              "alignment": 16384,
+              "end_address": 21408
+            },
+            {
+              "type": "LOAD",
+              "offset": 5024,
+              "virtual_address": 37792,
+              "physical_address": 37792,
+              "file_size": 552,
+              "memory_size": 11360,
+              "flags": "RW",
+              "alignment": 16384,
+              "end_address": 49152
+            }
+          ],
+          "load_alignment_16k_pass": true,
+          "relro_present": true,
+          "relro_segments": [
+            {
+              "type": "GNU_RELRO",
+              "offset": 5024,
+              "virtual_address": 37792,
+              "physical_address": 37792,
+              "file_size": 552,
+              "memory_size": 11360,
+              "flags": "R",
+              "alignment": 1,
+              "end_address": 49152
+            }
+          ],
+          "relro_checks": [
+            {
+              "end_address": 49152,
+              "end_address_hex": "0xc000",
+              "end_aligned_16k": true,
+              "ends_containing_load": true,
+              "containing_load_end_addresses": [
+                49152
+              ],
+              "later_writable_load_in_trailing_page": false,
+              "pass": true
+            }
+          ],
+          "relro_alignment_16k_pass": true
+        }
+      ],
+      "native_library_count": 8,
+      "all_64bit_elf_checks_pass": true,
+      "all_stored_native_zip_offsets_16k_aligned": true,
+      "apk_unchanged": true
+    }
+  ],
+  "all_app_apks_pass_packaging_checks": true,
+  "runtime_16k_verification": "NOT EXECUTED: no available Android device or supported accelerated emulator."
+}

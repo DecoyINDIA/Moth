@@ -14,7 +14,7 @@ Unverified Reels and X compatibility entries are disabled. App foreground time a
 
 ## ADR-003: Bounded encrypted local history
 
-Use Android Keystore-backed AES-GCM and an atomic versioned file for a small, bounded session aggregate history. No raw accessibility events are stored. Preferences use DataStore. This avoids a native database dependency and its page-size/key-management burden until relational queries justify it. All history and preferences are excluded from cloud backup and device transfer. Corruption is surfaced; unreadable data is not silently overwritten. Schema migration and delete races need tests.
+Android Keystore-backed AES-GCM protects an atomic aggregate history file. Schema v3 has completed records and separate manual/observed checkpoints, with v1/v2 migration. It is bounded to 10,000 completed records and 4 MiB encoded bytes. No raw accessibility event is stored. Preferences use DataStore in OS-private storage, without an additional application encryption claim. Both stores are excluded from cloud backup and device transfer. Corruption locks writes; it is not silently replaced with empty history. This avoids a database dependency until measured relational requirements justify one.
 
 ## ADR-004: Explicit time and provenance
 
@@ -22,12 +22,36 @@ Monotonic elapsed time determines duration. UTC instants and an IANA city zone d
 
 ## ADR-005: Comparison backend is gated
 
-The planned service must implement authenticated bounded contributions, monotonic updates, fixed snapshots, typed suppression, expiry and deletion. Synthetic cohorts will validate transport and state changes. Real intake and releases remain off until an approved eligibility issuer, measurement route, privacy mechanism and deployment controls exist. A percentile band and a cohort floor are not a privacy guarantee. Exact ranks stay disabled.
+The implemented loopback-only ASGI/SQLite service accepts synthetic fixtures, scopes tokens to one record, validates bounded monotonic updates, returns fixed-cutoff snapshots with matching own receipts, and implements suppression, expiry and deletion. Real routes reject unconditionally. The lab Android variant is a separate application ID and never receives personal history as input. Real intake remains off until an approved eligibility issuer, measurement route, privacy mechanism and deployment controls exist. A percentile band and a cohort floor are not a privacy guarantee. Exact ranks stay disabled.
 
 ## ADR-006: Toolchain selection
 
-Use pinned stable versions checked against official release notes and package metadata on 1 December 2026. Choose a compatible toolchain rather than automatically selecting the newest alpha. `gradle/libs.versions.toml` records selected versions; `docs/RELEASE.md` will record actual resolution and build evidence. Dependency resolution and the first complete build are still in progress.
+Pinned stable versions were checked against official release notes/package metadata and compiled together. The selected Compose artifacts require compile SDK 37.1; min SDK is 30 and target SDK is 36. The Gradle wrapper has a checked distribution checksum. One worker, no parallel project tasks and a 1536 MiB Gradle heap reproduce the successful constrained build configuration. `gradle/libs.versions.toml`, `docs/DEPENDENCIES.md` and `docs/RELEASE.md` record versions and actual verification. Installation eligibility on API 30+ is not a claim of tested device compatibility.
 
 ## State ownership
 
-Compose consumes an immutable presentation state and emits typed actions. Android integration handles permission Settings intents, process/lifecycle events, encrypted persistence, explicit exports and overlay windows. The domain engine is deterministic and UI-independent. All optional network work is canceled when participation ends and never runs merely because the app launched.
+Compose consumes immutable state and emits typed actions. One application-scoped controller owns the storage actor for Activity and observation service. There is no independent service file writer. Input and lifecycle timestamps are captured before enqueueing; delayed I/O cannot move manual timing boundaries. History-off and history-on transitions reset the timer so erased or unsaved prefixes cannot return. Deletion invalidates in-memory data before storage failure can resurrect it.
+
+Automatic retention pruning removes expired records from memory and presentation before attempting persistence. A failure locks further history mutations. While cleanup remains locked, positive retention changes and departure from the restricted under-13 state cannot overwrite the persisted restriction; explicit cleanup can be retried. These are source-reviewed boundaries, with device fault injection still required.
+
+Synthetic stop/background intent invalidates response generations, clears comparison presentation and cancels/disconnects transport synchronously. A separate intent revision rejects queued starts, including starts interrupted during awaited credential cleanup. Snapshot expiry changes presentation independently of the persistence queue. Cleanup is serialized; failed remote cleanup is reported as pending and relies on the documented synthetic expiry.
+
+The native observation service and external measured bar are implemented but inactive. An empty exact-version/signer/device registry, a disabled component resource and an absent permit issuer independently prevent observation. The mapper retains no event objects/content; qualified aggregates pass to the shared owner, which rechecks permit revision and profile evidence when persisting. The external bar accepts only qualified measurement frames. The separately labeled in-Activity preview accepts synthetic fixtures and cannot appear over another app.
+
+Permission education reflects these gates and does not solicit unnecessary grants. The Activity reads relevant OS permission state but cannot turn it into detector approval. There is no automatic scroll, gesture injection, content capture, analytics or foreground-time substitution.
+
+## Data flow
+
+```mermaid
+flowchart TD
+    UI["Compose actions"] --> Owner["Application controller"]
+    Owner --> Local["Encrypted aggregates and private preferences"]
+    UI --> Lab["Explicit synthetic lab"]
+    Lab --> Loopback["Loopback ASGI service"]
+    Gate["Disabled observation gates"] --> Mapper["Structural mapper"]
+    Mapper --> Core["Qualified session engine"]
+    Core --> Owner
+    Core --> Bar["Measured external bar"]
+```
+
+The lab receives selected fixture parameters, not the local aggregate store. The diagram shows implemented boundaries; it does not imply that the gated observation branch can activate in this revision.

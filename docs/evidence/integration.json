@@ -1,0 +1,15 @@
+{
+  "runtime_commit": "faff6b772d4fc3aa980df0470440fb7a3ae66320",
+  "runtime_commit_url": "https://github.com/DecoyINDIA/Moth/commit/faff6b772d4fc3aa980df0470440fb7a3ae66320",
+  "source_file_count": 75,
+  "source_aggregate_sha256": "2a68e163e6c82fbe805521d501f48fe283fd47b12623b19b8a18a736471f2510",
+  "all_recorded_source_git_blobs_match": true,
+  "notes": [
+    "The recorded build used a working tree during serialized task integration. This remote commit contains every recorded build input byte.",
+    "Later documentation/evidence commits do not change the tested runtime revision.",
+    "This establishes source binding; it does not claim byte-identical APK reproducibility across hosts or signing keys."
+  ],
+  "ci_configuration_commit": "420ded5f49f6acba2d84136645a9c461614517a8",
+  "ci_change_scope": "Pinned Android SDK bootstrap only; all 75 recorded Android build inputs unchanged.",
+  "reviewed_integration_file_count": 89
+}
