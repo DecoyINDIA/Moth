@@ -3,12 +3,15 @@ package com.moth.app
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.printToString
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -58,12 +61,17 @@ class MothComparisonLifecycleInstrumentedTest {
         assertTrue("Refusing configured activities", initial.activities == DefaultMothActivities)
         assertTrue("Refusing existing sessions", initial.sessions.isEmpty())
         assertTrue("Refusing an existing timer", initial.timer.phase == TimerPhase.IDLE)
+        assertTrue("The lab flavor must expose its explicitly synthetic controls", initial.comparison.labAvailable)
         assertTrue("Refusing existing persisted history", runBlocking { EncryptedHistory(application).read() } == HistorySnapshot())
         assertTrue("Refusing existing persisted settings", runBlocking { PreferencesRepository(application).read() } == SavedPreferences())
         ownsFixture = true
         act(MothAction.SetAgeBand(AgeBand.ADULT_18_24)) { it.preferences.ageBand == AgeBand.ADULT_18_24 }
         act(MothAction.SetReducedMotion(true)) { it.preferences.reducedMotion }
         act(MothAction.SetHaptics(false)) { !it.preferences.haptics }
+        // DeleteAll from a preceding owned case leaves a cleanup notice in the process owner.
+        // Clear it before mounting navigation, so its transient Snackbar cannot cover our tap.
+        dispatch(MothAction.DismissNotice)
+        awaitActorBarrier()
         act(MothAction.CompleteOnboarding) { it.preferences.onboardingCompleted }
         openCityScreen()
     }
@@ -164,6 +172,21 @@ class MothComparisonLifecycleInstrumentedTest {
 
     private fun openCityScreen() {
         ui.onNodeWithText(text(R.string.city_comparison)).performScrollTo().performClick()
+        try {
+            ui.waitUntil(5_000) {
+                ui.onAllNodesWithText(text(R.string.lab_run)).fetchSemanticsNodes().size == 1
+            }
+            ui.onNodeWithText(text(R.string.city_title)).assertExists()
+        } catch (failure: ComposeTimeoutException) { cityNavigationFailed(failure) }
+        catch (failure: AssertionError) { cityNavigationFailed(failure) }
+    }
+
+    private fun cityNavigationFailed(failure: Throwable): Nothing {
+        // Ownership was established before this helper can run. The bounded tree contains
+        // only generated UI fixtures, never feed content, network tokens or user history.
+        val tree = runCatching { ui.onRoot().printToString().take(16_384) }
+            .getOrElse { "Own-root semantics could not be captured: ${it.javaClass.simpleName}" }
+        throw AssertionError("City destination was not reached after the real pointer click.\n$tree", failure)
     }
 
     private fun captureOwnSurface(name: String) {
