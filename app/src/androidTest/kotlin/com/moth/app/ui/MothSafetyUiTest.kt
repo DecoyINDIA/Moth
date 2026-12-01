@@ -1,0 +1,111 @@
+package com.moth.app.ui
+
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.moth.app.R
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Synthetic presentation states only. No permission is granted and no feed is observed. */
+@RunWith(AndroidJUnit4::class)
+class MothSafetyUiTest {
+    @get:Rule val compose = createComposeRule()
+    private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
+    private fun text(id: Int) = context.getString(id)
+    private val configured = MothUiState(preferences = MothPreferencesUi(
+        onboardingCompleted = true, ageBand = AgeBand.ADULT_18_24,
+        reducedMotion = true, haptics = false,
+    ))
+
+    @Test fun onboardingRequiresAnIntentionalStepBeforeAgeConfiguration() {
+        val actions = mutableListOf<MothAction>()
+        compose.setContent { MothApp(MothUiState(), actions::add) }
+        compose.onNodeWithText(text(R.string.start_setup)).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.age_region_title)).assertExists()
+        compose.runOnIdle { assertTrue(actions.isEmpty()) }
+    }
+
+    @Test fun underThirteenHasNoTimerOrComparisonAffordance() {
+        compose.setContent {
+            MothApp(configured.copy(preferences = configured.preferences.copy(ageBand = AgeBand.UNDER_13),
+                comparison = MothComparisonUi(labAvailable = true)), {})
+        }
+        compose.onNodeWithText(text(R.string.restricted_title)).assertExists()
+        compose.onNodeWithText(text(R.string.timer_start)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.city_comparison)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.manual_timer_title)).assertDoesNotExist()
+    }
+
+    @Test fun manualTimerHasExplicitAccessibleProvenance() {
+        compose.setContent {
+            MothApp(configured.copy(timer = MothTimerUi(TimerPhase.RUNNING, 65, MetricKind.MANUAL_TIME)), {})
+        }
+        val duration = context.getString(R.string.duration_minutes_seconds, 1, 5)
+        val description = context.getString(R.string.timer_accessible, duration, text(R.string.metric_manual))
+        compose.onNodeWithContentDescription(description).assertExists()
+        compose.onNodeWithText(text(R.string.manual_timer_description)).assertExists()
+        compose.onNodeWithText(text(R.string.metric_feed)).assertDoesNotExist()
+    }
+
+    @Test fun deletingLocalDataRequiresConfirmationAndEmitsOnlyAfterConfirming() {
+        val actions = mutableListOf<MothAction>()
+        compose.setContent { MothTheme(MothTheme.LIGHT) { PrivacyScreen(configured, actions::add) } }
+        compose.onNodeWithText(text(R.string.privacy_delete)).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.privacy_delete_title)).assertExists()
+        compose.runOnIdle { assertTrue(actions.isEmpty()) }
+        compose.onNodeWithText(text(R.string.cancel_label)).performClick()
+        compose.runOnIdle { assertTrue(actions.isEmpty()) }
+        compose.onNodeWithText(text(R.string.privacy_delete)).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.delete_label)).performClick()
+        compose.runOnIdle { assertEquals(listOf(MothAction.DeleteAllData), actions) }
+    }
+
+    @Test fun retentionChoiceUsesTheSameSupportedBoundaryAsPersistence() {
+        val actions = mutableListOf<MothAction>()
+        compose.setContent { MothTheme(MothTheme.LIGHT) { PrivacyScreen(configured, actions::add) } }
+        compose.onNodeWithText(text(R.string.privacy_retention)).performScrollTo().performClick()
+        val fourteen = context.resources.getQuantityString(R.plurals.retention_days, 14, 14)
+        compose.onNodeWithText(fourteen).performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(listOf(MothAction.SetRetentionDays(14)), actions) }
+    }
+
+    @Test fun dailyRecapOpensItsSessionAndDoneReturnsToThatDay() {
+        val actions = mutableListOf<MothAction>()
+        val session = MothSessionUi("synthetic-navigation-fixture", 1_796_118_000_000,
+            65, MetricKind.MANUAL_TIME)
+        compose.setContent { MothApp(configured.copy(sessions = listOf(session)), actions::add) }
+        compose.onNodeWithText(text(R.string.history_tab)).performClick()
+        compose.onNodeWithText(text(R.string.daily_recap_title)).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.daily_day_rule)).assertExists()
+        compose.onNodeWithText(timeLabel(session.startedAtEpochMillis)).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.done_label)).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.daily_day_rule)).assertExists()
+        compose.runOnIdle { assertTrue("Reading recaps must not mutate history", actions.isEmpty()) }
+    }
+
+    @Test fun staleSyntheticSnapshotDoesNotExposeItsOldBand() = assertSuppressed(
+        LabStatus.STALE, LabScenario.STALE, R.string.city_stale,
+    )
+
+    @Test fun sparseSyntheticCohortDoesNotExposeAnAttachedBand() = assertSuppressed(
+        LabStatus.SPARSE, LabScenario.SPARSE, R.string.city_sparse,
+    )
+
+    private fun assertSuppressed(status: LabStatus, scenario: LabScenario, message: Int) {
+        val state = configured.copy(comparison = MothComparisonUi(
+            labAvailable = true, labStatus = status, labScenario = scenario,
+            labBandLower = 60, labBandUpper = 70,
+        ))
+        compose.setContent { MothTheme(MothTheme.LIGHT) { ComparisonScreen(state, {}) } }
+        compose.onNodeWithText(text(message)).assertExists()
+        compose.onNodeWithText(context.getString(R.string.city_band, 60, 70)).assertDoesNotExist()
+    }
+}
