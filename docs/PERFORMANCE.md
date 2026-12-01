@@ -1,6 +1,6 @@
 # Performance budgets and evidence
 
-These are provisional engineering budgets, not research findings or measured Android performance. Real-feed activation requires measurements on representative physical devices. No physical device or supported emulator was available in this environment.
+These are provisional engineering budgets, not research findings or measured physical-device performance. Standard public CI runners now execute Android emulators, including an actual 16 KiB image. Their functional checks and individual launch timings do not establish representative phone performance. Real-feed activation requires measurements on physical devices.
 
 ## Proposed device budgets
 
@@ -30,9 +30,25 @@ History is a bounded aggregate file; no raw event stream is retained. Its whole-
 
 ## Actual evidence and limitations
 
-JVM tests verify bounded storage, monotonic intervals and suppression logic. Headless Compose renders verify specific visible layouts, not frame timing, battery, touch response or system overlays. The corrected-source clean build took 4 min 7 sec. Its local debug APK is 37,018,188 bytes (35.30 MiB), lab debug is 37,018,790 bytes (35.30 MiB), and unsigned minified local APK is 3,014,855 bytes (2.88 MiB). The proposed artifact-size budgets pass; no other Android performance budget has a measured result. Exact hashes and source binding are in [verification.json](evidence/verification.json).
+JVM tests verify bounded storage, monotonic intervals and suppression logic. Headless Compose renders verify specific visible layouts, not frame timing, battery, touch response or system overlays. Actual build duration, artifact bytes and source binding belong in [verification.json](evidence/verification.json). The artifact-size gate is evaluated from those bytes; no repeated physical-device performance budget has a measured result.
 
-All eight native libraries in each app APK passed recorded ELF LOAD/RELRO and stored-library ZIP alignment checks; `zipalign -c -P 16 4` passed for local debug, lab debug and unsigned local release. This is packaging evidence only. Actual startup and operation on a 16 KiB page-size device remain unexecuted.
+The corrected host build at source aggregate `f927a9dc77c431ce062c78916acd74f3a8e03d8da76677efbd8e8d65c6141b21` produced the following application packages. Both explicit artifact-size budgets pass; APK size is not installed size or process memory.
+
+| Application artifact | Actual bytes | MiB | Applicable size budget |
+|---|---:|---:|---|
+| Local debug | 37,056,692 | 35.34 | PASS, ≤ 40 MiB |
+| Synthetic lab debug | 37,057,298 | 35.34 | PASS, ≤ 40 MiB |
+| Local unsigned minified | 3,020,591 | 2.88 | PASS, ≤ 15 MiB |
+
+All eight native libraries in each app APK passed recorded ELF LOAD/RELRO and stored-library ZIP alignment checks; `zipalign -c -P 16 4` passed for local debug, lab debug and unsigned local release. These static checks are distinct from execution. Run `46704463819` at `51d5145` confirmed 16,384-byte pages on the API 35 emulator and passed 20 local cases, three process-recovery phases and debug startup there. Its lab UI failures stopped that run before minified startup; its gate must not be represented as fully passed. Updated matrix results are recorded separately in [TESTING.md](TESTING.md).
+
+The earlier passing API 30/36 launch smokes at `9415c800` recorded one `am start -W` TotalTime sample per build: API 30 debug 1,090 ms/minified 805 ms; API 36 debug 1,483 ms/minified 942 ms. These are N=1 emulator launch observations from an older revision, not p95 results, a regression baseline or a physical-device budget assessment. They establish that the exercised processes launched; repeated controlled measurements remain necessary for performance claims.
+
+## Bounded emulator observation procedure
+
+MTH-017 adds a separate procedure after successful TEST-signed minified startup. On each owned API 30, API 36 and API 35/16 KiB image, it requests 30 returning process-cold launches while preserving application data. Each sample must prove no Moth process after force-stop, a successful `am start -W`, the correct resumed activity, a stable process ID and an unambiguous total PSS from that process after a fixed two-second idle interval. The installed APK hash, source SHA, image fingerprint, page size, AVD and display/font settings are recorded. No page-cache flush, app-data reset or production signing occurs in this procedure.
+
+The collector retains every raw command result, including failures. It reports median, range and the descriptive nearest-rank sample p95 for `TotalTime`, plus median and range for idle total PSS. Invalid or incomplete samples fail the procedure; there is no new latency or memory pass threshold for a shared CI runner. `TotalTime` is not the Macrobenchmark first-useful-frame metric. Two seconds of idle time does not establish steady-state memory, and these samples cannot satisfy the proposed phone, active-history, battery, overlay or frame-rendering budgets. Actual corrected-source observations are pending; compilation and parser controls alone are not measurements.
 
 An initial concurrent Gradle/R8/lint run lost its daemon without a reported cause. The daemon log did not identify an out-of-memory or fatal JVM failure, and cgroup memory telemetry was unavailable. A clean serialized retry succeeded in 4m17s with one worker and a 1536 MiB Gradle heap. Those empirically working bounds became the checked-in defaults. Build-host duration is not Android startup performance.
 

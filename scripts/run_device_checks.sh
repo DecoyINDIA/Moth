@@ -444,3 +444,13 @@ if grep -q '^application-debuggable' artifacts/device/minified-smoke/badging.txt
 fi
 printf '{"purpose":"TEST-only minified startup smoke","variant":"localRelease","production_signing":false,"store_submission":false,"disposable_key":true,"key_uploaded":false,"apk_uploaded":false,"original_unsigned_preserved":true,"debuggable":false,"signature_verification_report":"test-signature.txt"}\n' > artifacts/device/minified-smoke/signing-status.json
 smoke_launch "$moth_test_signed" com.moth.app artifacts/device/minified-smoke
+
+# Returning process-cold observations retain this owned installation's app data.
+# TotalTime and idle PSS are descriptive emulator samples, not phone-budget approval.
+python3 scripts/collect_emulator_observations.py \
+  --owned-ci-fixture moth-disposable-avd \
+  --apk "$moth_test_signed" \
+  --source-sha "$GITHUB_SHA" \
+  --expected-api "$MOTH_DEVICE_API" \
+  --expected-image "$MOTH_DEVICE_TARGET" \
+  --expected-page-size "${MOTH_REQUIRED_PAGE_SIZE:-4096}"
