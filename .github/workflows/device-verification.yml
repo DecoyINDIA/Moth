@@ -1,0 +1,307 @@
+name: Verify Moth on Android emulators
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/device-verification.yml
+      - app/**
+      - core/**
+      - server/**
+      - gradle/**
+      - build.gradle.kts
+      - settings.gradle.kts
+      - gradle.properties
+      - gradlew
+      - gradlew.bat
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: device-verification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  instrumented:
+    # Standard public-repository runner compute is free. Never select a paid runner.
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: minimum-api30
+            api: 30
+            target: google_apis
+            required-page-size: ''
+          - label: target-api36
+            api: 36
+            target: google_apis
+            required-page-size: ''
+          - label: pages16k-api35
+            api: 35
+            target: google_apis_ps16k
+            required-page-size: '16384'
+    name: Instrumentation and launch (${{ matrix.label }})
+    env:
+      MOTH_DEVICE_CASE: ${{ matrix.label }}
+      MOTH_DEVICE_API: ${{ matrix.api }}
+      MOTH_DEVICE_TARGET: ${{ matrix.target }}
+      MOTH_REQUIRED_PAGE_SIZE: ${{ matrix.required-page-size }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@0b6dd653ba04f4f93bf581ec31e66cbd7dcb644d
+        with:
+          cache-read-only: true
+      - name: Set up Android command-line tools
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          cmdline-tools-version: '15859902'
+          packages: ''
+          log-accepted-android-sdk-licenses: 'false'
+      - name: Install the unchanged application compile SDK
+        run: sdkmanager 'platforms;android-37.1' 'build-tools;36.0.0'
+      - name: Enable and verify KVM access
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -r /dev/kvm
+          test -w /dev/kvm
+          ls -l /dev/kvm
+      - name: Prepare bounded device checks
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/moth-device-check.sh" <<'BASH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          mkdir -p artifacts/device
+          moth_lab_pid=''
+          moth_test_key="$RUNNER_TEMP/moth-release-smoke-test.p12"
+          moth_test_signed="$RUNNER_TEMP/moth-release-smoke-TEST-ONLY.apk"
+          cleanup() {
+            moth_exit_status=$?
+            trap - EXIT
+            adb logcat -d -t 1000 -v threadtime AndroidRuntime:E '*:S' > artifacts/device/android-runtime-tail.txt 2>&1 || true
+            adb reverse --remove tcp:8765 > /dev/null 2>&1 || true
+            if [ -n "$moth_lab_pid" ]; then
+              kill "$moth_lab_pid" 2> /dev/null || true
+              wait "$moth_lab_pid" 2> /dev/null || true
+            fi
+            rm -f -- "$moth_test_key" "$moth_test_signed"
+            unset MOTH_TEST_KEY_PASSWORD
+            exit "$moth_exit_status"
+          }
+          trap cleanup EXIT
+
+          run_suite() {
+            local moth_variant="$1"
+            shift
+            local moth_test_status=0
+            # Previous results have already been copied; clear only generated report roots.
+            rm -rf app/build/outputs/androidTest-results/connected app/build/reports/androidTests/connected
+            ./gradlew "$@" --stacktrace --no-build-cache || moth_test_status=$?
+            MOTH_RESULT_VARIANT="$moth_variant" python3 - <<'PY'
+          from pathlib import Path
+          import os, shutil
+          destination = Path('artifacts/device') / os.environ['MOTH_RESULT_VARIANT']
+          source = Path('app/build/outputs/androidTest-results/connected')
+          for path in source.rglob('*.xml'):
+              target = destination / 'xml' / path.relative_to(source)
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(path, target)
+          reports = Path('app/build/reports/androidTests/connected')
+          if reports.exists():
+              shutil.copytree(reports, destination / 'reports', dirs_exist_ok=True)
+          PY
+            return "$moth_test_status"
+          }
+
+          smoke_launch() {
+            local moth_apk="$1"
+            local moth_package="$2"
+            local moth_output="$3"
+            mkdir -p "$moth_output"
+            # Fresh, owned test installation only; capture after confirming Moth is resumed.
+            adb install -r "$moth_apk" > "$moth_output/install.txt"
+            adb shell pm clear "$moth_package" > "$moth_output/reset.txt"
+            adb shell am force-stop "$moth_package"
+            adb logcat -c
+            adb shell am start -W -n "$moth_package/com.moth.app.MainActivity" > "$moth_output/launch.txt"
+            cat "$moth_output/launch.txt"
+            grep -q '^Status: ok' "$moth_output/launch.txt"
+            sleep 3
+            adb shell pidof "$moth_package" > "$moth_output/process.txt"
+            test -s "$moth_output/process.txt"
+            adb shell dumpsys activity activities | sed -n '/mResumedActivity:/p;/topResumedActivity=/p' > "$moth_output/resumed-activity.txt"
+            grep -F "$moth_package/" "$moth_output/resumed-activity.txt" | grep -Eq '(/|\.)MainActivity[ } ]'
+            adb exec-out screencap -p > "$moth_output/moth-onboarding.png"
+            test -s "$moth_output/moth-onboarding.png"
+            adb logcat -d -t 1000 -v threadtime AndroidRuntime:E '*:S' > "$moth_output/launch-runtime.txt"
+            if grep -Eq 'FATAL EXCEPTION|FATAL SIGNAL' "$moth_output/launch-runtime.txt"; then
+              cat "$moth_output/launch-runtime.txt"
+              return 1
+            fi
+            printf 'PASS: real MainActivity remained alive and resumed; no fatal AndroidRuntime entry in the bounded launch window.\n' > "$moth_output/launch-result.txt"
+          }
+
+          "$ANDROID_HOME/emulator/emulator" -accel-check > artifacts/device/acceleration.txt 2>&1
+          "$ANDROID_HOME/emulator/emulator" -version > artifacts/device/emulator-version.txt 2>&1
+          moth_page_size="$(adb shell getconf PAGE_SIZE | tr -d '\r')"
+          moth_actual_api="$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
+          {
+            printf 'commit=%s\ncase=%s\nexpected_api=%s\nactual_api=%s\ntarget=%s\npage_size=%s\n' "$GITHUB_SHA" "$MOTH_DEVICE_CASE" "$MOTH_DEVICE_API" "$moth_actual_api" "$MOTH_DEVICE_TARGET" "$moth_page_size"
+            adb shell getprop ro.build.fingerprint
+            adb shell getprop ro.product.cpu.abi
+          } > artifacts/device/environment.txt
+          test "$moth_actual_api" = "$MOTH_DEVICE_API"
+          if [ -n "$MOTH_REQUIRED_PAGE_SIZE" ]; then
+            test "$moth_page_size" = "$MOTH_REQUIRED_PAGE_SIZE"
+          fi
+
+          # Fifteen local cases cover synthetic UI, isolated storage and real Activity/controller flows.
+          run_suite local :app:connectedLocalDebugAndroidTest
+
+          # Exercise the real Application, controller and Activity after the Compose fixtures.
+          # This is a fresh emulator containing only test installations, never user devices.
+          smoke_launch app/build/outputs/apk/local/debug/app-local-debug.apk com.moth.app.debug artifacts/device
+
+          # Start the synthetic, in-memory service only for this test process on loopback.
+          # No request/access logs, production intake, public bind, AVD data or keys are retained.
+          python3 -m venv "$RUNNER_TEMP/moth-lab-venv"
+          "$RUNNER_TEMP/moth-lab-venv/bin/python" -m pip install --disable-pip-version-check -r server/requirements-run.txt > artifacts/device/lab-runner-install.txt 2>&1
+          "$RUNNER_TEMP/moth-lab-venv/bin/python" -m pip list --format=json > artifacts/device/lab-runner-versions.json
+          "$RUNNER_TEMP/moth-lab-venv/bin/python" -m uvicorn server.moth_compare:app --host 127.0.0.1 --port 8765 --workers 1 --no-access-log --no-proxy-headers --http h11 --ws none > artifacts/device/lab-server.txt 2>&1 &
+          moth_lab_pid=$!
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, time, urllib.request
+          for attempt in range(30):
+              try:
+                  with urllib.request.urlopen('http://127.0.0.1:8765/health', timeout=1) as response:
+                      health = json.load(response)
+                  if health != {'status': 'ok', 'environment': 'synthetic', 'real_intake': 'disabled'}:
+                      raise SystemExit('The loopback service did not report the closed real-intake boundary.')
+                  Path('artifacts/device/lab-health.json').write_text(json.dumps(health) + '\n')
+                  break
+              except OSError:
+                  time.sleep(0.2)
+          else:
+              raise SystemExit('The loopback synthetic service did not become ready.')
+          PY
+          adb reverse tcp:8765 tcp:8765 > artifacts/device/lab-reverse.txt
+          # Filter out common local-only manifest tests from the deliberately networked lab variant.
+          run_suite lab :app:connectedLabDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.moth.app.network.ComparisonLabInstrumentedTest
+          sha256sum app/build/outputs/apk/local/debug/app-local-debug.apk app/build/outputs/apk/androidTest/local/debug/app-local-debug-androidTest.apk app/build/outputs/apk/lab/debug/app-lab-debug.apk app/build/outputs/apk/androidTest/lab/debug/app-lab-debug-androidTest.apk > artifacts/device/tested-apks.sha256
+          printf 'PASS: three filtered lab transport cases completed against the loopback synthetic service.\n' > artifacts/device/lab-result.txt
+
+          # Verify R8/native startup using a disposable TEST signature, never production signing.
+          ./gradlew :app:assembleLocalRelease --stacktrace --no-build-cache
+          moth_unsigned_apk=app/build/outputs/apk/local/release/app-local-release-unsigned.apk
+          moth_build_tools="$ANDROID_HOME/build-tools/36.0.0"
+          mkdir -p artifacts/device/minified-smoke
+          test -s app/build/outputs/mapping/localRelease/mapping.txt
+          sha256sum "$moth_unsigned_apk" > artifacts/device/minified-smoke/unsigned-before.sha256
+          if "$moth_build_tools/apksigner" verify "$moth_unsigned_apk" > artifacts/device/minified-smoke/unsigned-signature-check.txt 2>&1; then
+            echo 'Expected the original release APK to remain unsigned.' >&2
+            exit 1
+          fi
+          "$moth_build_tools/zipalign" -c -P 16 4 "$moth_unsigned_apk" > artifacts/device/minified-smoke/unsigned-alignment.txt
+          umask 077
+          export MOTH_TEST_KEY_PASSWORD="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+          keytool -genkeypair -noprompt -storetype PKCS12 -keystore "$moth_test_key" -alias moth-test-only -dname 'CN=Moth TEST ONLY ephemeral CI key' -keyalg RSA -keysize 2048 -validity 1 -storepass:env MOTH_TEST_KEY_PASSWORD -keypass:env MOTH_TEST_KEY_PASSWORD > artifacts/device/minified-smoke/test-key-generation.txt 2>&1
+          "$moth_build_tools/apksigner" sign --ks "$moth_test_key" --ks-key-alias moth-test-only --ks-pass env:MOTH_TEST_KEY_PASSWORD --key-pass env:MOTH_TEST_KEY_PASSWORD --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out "$moth_test_signed" "$moth_unsigned_apk"
+          rm -f -- "$moth_test_key"
+          unset MOTH_TEST_KEY_PASSWORD
+          "$moth_build_tools/apksigner" verify --verbose --print-certs "$moth_test_signed" > artifacts/device/minified-smoke/test-signature.txt
+          "$moth_build_tools/zipalign" -c -P 16 4 "$moth_test_signed" > artifacts/device/minified-smoke/test-signed-alignment.txt
+          sha256sum --check artifacts/device/minified-smoke/unsigned-before.sha256 > artifacts/device/minified-smoke/unsigned-preserved.txt
+          sha256sum "$moth_unsigned_apk" "$moth_test_signed" app/build/outputs/mapping/localRelease/mapping.txt > artifacts/device/minified-smoke/hashes.sha256
+          "$moth_build_tools/aapt2" dump badging "$moth_test_signed" > artifacts/device/minified-smoke/badging.txt
+          if grep -q '^application-debuggable' artifacts/device/minified-smoke/badging.txt; then
+            echo 'Expected a non-debuggable minified build.' >&2
+            exit 1
+          fi
+          printf '{"purpose":"TEST-only minified startup smoke","variant":"localRelease","production_signing":false,"store_submission":false,"disposable_key":true,"key_uploaded":false,"apk_uploaded":false,"original_unsigned_preserved":true,"debuggable":false,"v1":false,"v2":true,"v3":true,"v4":false}\n' > artifacts/device/minified-smoke/signing-status.json
+          smoke_launch "$moth_test_signed" com.moth.app artifacts/device/minified-smoke
+          BASH
+          bash -n "$RUNNER_TEMP/moth-device-check.sh"
+      - name: Run instrumentation and actual application launch
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_2
+          cores: 2
+          ram-size: 2048M
+          emulator-boot-timeout: 600
+          emulator-build: '16970787' # Android Emulator 37.3.10, Google stable package.
+          disable-linux-hw-accel: false
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim -accel on
+          script: bash "$RUNNER_TEMP/moth-device-check.sh"
+      - name: Record executed instrumentation totals
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, os, xml.etree.ElementTree as ET
+          variants = {}
+          for variant, expected in (('local', 15), ('lab', 3)):
+              files = sorted((Path('artifacts/device') / variant / 'xml').rglob('TEST-*.xml'))
+              cases = []
+              for path in files:
+                  cases.extend(ET.parse(path).getroot().iter('testcase'))
+              variants[variant] = {
+                  'expected': expected,
+                  'xml_files': [str(path) for path in files],
+                  'tests': len(cases),
+                  'failures': sum(case.find('failure') is not None for case in cases),
+                  'errors': sum(case.find('error') is not None for case in cases),
+                  'skipped': sum(case.find('skipped') is not None for case in cases),
+              }
+          summary = {
+              'commit': os.environ['GITHUB_SHA'],
+              'case': os.environ['MOTH_DEVICE_CASE'],
+              'scope': 'Android emulator; no physical-device, feed-accuracy or performance certification',
+              'variants': variants,
+              'launch_smoke_passed': Path('artifacts/device/launch-result.txt').exists(),
+              'lab_transport_completed': Path('artifacts/device/lab-result.txt').exists(),
+              'test_signed_minified_smoke_passed': Path('artifacts/device/minified-smoke/launch-result.txt').exists(),
+              'production_signing': False,
+          }
+          output = json.dumps(summary, indent=2)
+          Path('artifacts/device').mkdir(parents=True, exist_ok=True)
+          Path('artifacts/device/test-summary.json').write_text(output + '\n')
+          print(output)
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as report:
+              report.write('## Moth emulator verification\n\n```json\n' + output + '\n```\n')
+          for variant, result in variants.items():
+              if result['tests'] != result['expected'] or any(result[key] for key in ('failures', 'errors', 'skipped')):
+                  raise SystemExit(f'The complete {variant} instrumentation suite did not pass.')
+          if not summary['launch_smoke_passed']:
+              raise SystemExit('The real MainActivity launch smoke did not pass.')
+          if not summary['lab_transport_completed']:
+              raise SystemExit('The loopback lab transport suite did not complete.')
+          if not summary['test_signed_minified_smoke_passed']:
+              raise SystemExit('The disposable test-signed minified startup smoke did not pass.')
+          PY
+      - name: Preserve bounded emulator verification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: moth-device-${{ matrix.label }}-${{ github.sha }}
+          path: artifacts/device/
+          retention-days: 7
+          if-no-files-found: warn
