@@ -268,7 +268,7 @@ unset moth_expiry_nonce
 
 # Each mode starts from saved seven-day policy and generated encrypted history, then
 # injects its own fault in a different cold process. No reinstall or clear between phases.
-for moth_fault in corrupt missing empty io_directory; do
+for moth_fault in corrupt missing empty io_directory history_parent_denied; do
   moth_settings_nonce="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
   for moth_phase_spec in \
     'prepare preparePolicyAndEncryptedHistory PREPARED' \
@@ -288,7 +288,7 @@ from pathlib import Path
 import json
 root = Path('artifacts/device/settings-recovery')
 facts = {}
-for fault in ('corrupt', 'missing', 'empty', 'io_directory'):
+for fault in ('corrupt', 'missing', 'empty', 'io_directory', 'history_parent_denied'):
     phases = [json.loads((root / fault / phase / 'result.json').read_text()) for phase in ('prepare', 'lock', 'reset')]
     assert all(phase['passed'] is True for phase in phases)
     rows = [phase['facts'] for phase in phases]
@@ -300,6 +300,11 @@ for fault in ('corrupt', 'missing', 'empty', 'io_directory'):
     starts = [int(row['moth_process_started_elapsed_ms']) for row in rows]
     assert starts[0] < starts[1] < starts[2], (fault, starts)
     assert rows[-1]['moth_final_storage_empty'] == 'true'
+    if fault == 'history_parent_denied':
+        for key in ('moth_history_eacces_verified', 'moth_history_metadata_errors_propagated',
+                    'moth_history_parent_permissions_restored', 'moth_missing_policy_not_rewritten'):
+            assert rows[1][key] == 'true', key
+        assert rows[2]['moth_restored_access_cold_lock_verified'] == 'true'
     facts[fault] = {'passed': True, 'process_start_elapsed_ms': starts, 'phases': 3,
                     'scope': 'Generated aggregates; cold settings fault, closed retry and explicit reset'}
 (root / 'result.json').write_text(json.dumps(facts, indent=2) + '\n')

@@ -4,6 +4,9 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Process
 import android.os.SystemClock
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -25,6 +28,7 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
+import java.security.KeyStore
 import java.security.MessageDigest
 import java.time.Instant
 import kotlinx.coroutines.CoroutineStart
@@ -46,7 +50,8 @@ import org.junit.runner.RunWith
 
 /**
  * Explicit, isolated invocations only; never include this class in the ordinary suite.
- * For each mothSettingsFault=corrupt|missing|empty|io_directory, select these methods in order:
+ * For each mothSettingsFault=corrupt|missing|empty|io_directory|history_parent_denied,
+ * select these methods in order:
  * preparePolicyAndEncryptedHistory (mothSettingsPhase=prepare),
  * verifyUnreadableSettingsKeepHistoryClosed (phase=lock),
  * verifyColdLockAndExplicitReset (phase=reset).
@@ -61,6 +66,8 @@ import org.junit.runner.RunWith
  * The authenticated ciphertext and its Keystore key must remain intact throughout both failed
  * startups. Fault injection happens only before this cold process first accesses DataStore or
  * the lazy Application controller, avoiding a cached-preferences false positive.
+ * The denied-parent case restores the exact owned directory permissions in finally, before
+ * reporting LOCKED; the next cold process must remain locked with accessible old ciphertext.
  *
  * Each raw file mutation requires the exact prior phase's nonce, revision, process replacement,
  * settings hash, ciphertext hash and generated records. No clock, owner, production hook or
@@ -110,17 +117,23 @@ class MothSettingsRecoveryInstrumentedTest {
         assertOriginalHistory(prepared)
         // Do not call PreferencesRepository here: its process-wide delegate must still be cold.
         installOwnedFault(prepared)
-        val scenario = launchOwner()
-        try {
-            assertLocked(awaitState { !it.isLoading })
-            assertOriginalHistory(prepared)
-            verifyBlockedActionsAndRetry(prepared)
-        } finally {
-            scenario.close()
+        val deniedParent = request.fault == Fault.HISTORY_PARENT_DENIED
+        val verifyOwner = {
+            val scenario = launchOwner()
+            try {
+                assertLocked(awaitState { !it.isLoading })
+                if (!deniedParent) assertOriginalHistory(prepared)
+                else assertMissingPolicy()
+                verifyBlockedActionsAndRetry(prepared, historyAccessDenied = deniedParent)
+            } finally {
+                scenario.close()
+            }
+            // An observable rejection also drains lifecycle commands from close().
+            assertLocked(expectNotice(MothAction.StartTimer, R.string.notice_settings_unreadable))
         }
-        // An observable rejection also drains lifecycle commands from close().
-        assertLocked(expectNotice(MothAction.StartTimer, R.string.notice_settings_unreadable))
+        if (deniedParent) withDeniedOwnedHistoryParent(prepared, verifyOwner) else verifyOwner()
         assertOriginalHistory(prepared)
+        if (deniedParent) assertMissingPolicy()
         val artifact = preferenceArtifact(prepared)
         if (request.fault == Fault.CORRUPT) {
             assertEquals("file", artifact.kind)
@@ -146,6 +159,7 @@ class MothSettingsRecoveryInstrumentedTest {
             assertLocked(awaitState { !it.isLoading })
             assertOriginalHistory(locked)
             verifyBlockedActionsAndRetry(locked)
+            if (request.fault == Fault.HISTORY_PARENT_DENIED) assertMissingPolicy()
 
             if (request.fault == Fault.IO_DIRECTORY) {
                 // An explicit reset may erase history but must not publish default success
@@ -168,7 +182,7 @@ class MothSettingsRecoveryInstrumentedTest {
         }
     }
 
-    private fun verifyBlockedActionsAndRetry(marker: Marker) {
+    private fun verifyBlockedActionsAndRetry(marker: Marker, historyAccessDenied: Boolean = false) {
         val originalUi = model.state.value.preferences
         listOf(
             MothAction.SetRetentionDays(30), MothAction.CompleteOnboarding,
@@ -178,6 +192,7 @@ class MothSettingsRecoveryInstrumentedTest {
             val denied = expectNotice(action, R.string.notice_settings_unreadable)
             assertLocked(denied)
             assertEquals("Unverified settings cannot be rewritten through ordinary actions", originalUi, denied.preferences)
+            if (historyAccessDenied) assertMissingPolicy()
         }
 
         val outputDirectory = File(application.cacheDir, "moth-settings-output-${marker.request.nonce}")
@@ -203,7 +218,7 @@ class MothSettingsRecoveryInstrumentedTest {
         val retry = expectNotice(MothAction.RetrySettings, R.string.notice_settings_unreadable)
         assertLocked(retry)
         assertEquals(originalUi, retry.preferences)
-        assertOriginalHistory(marker)
+        if (historyAccessDenied) assertMissingPolicy() else assertOriginalHistory(marker)
     }
 
     private fun verifyNewManualTimerHasNoOldPrefix(marker: Marker) {
@@ -237,7 +252,7 @@ class MothSettingsRecoveryInstrumentedTest {
         when (marker.request.fault) {
             Fault.CORRUPT -> writeSynced(preferencesFile, CORRUPT_BYTES)
             Fault.EMPTY -> writeSynced(preferencesFile, byteArrayOf())
-            Fault.MISSING -> assertTrue(preferencesFile.delete())
+            Fault.MISSING, Fault.HISTORY_PARENT_DENIED -> assertTrue(preferencesFile.delete())
             Fault.IO_DIRECTORY -> {
                 assertTrue(preferencesFile.delete())
                 assertTrue(preferencesFile.mkdir())
@@ -251,6 +266,94 @@ class MothSettingsRecoveryInstrumentedTest {
             }
         }
         assertOriginalHistory(marker)
+    }
+
+    private fun withDeniedOwnedHistoryParent(marker: Marker, verifyOwner: () -> Unit) {
+        assertEquals(Fault.HISTORY_PARENT_DENIED, marker.request.fault)
+        assertOriginalHistory(marker)
+        assertMissingPolicy()
+        val directory = requireNotNull(historyFile.parentFile)
+        assertEquals(application.noBackupFilesDir.canonicalFile, directory.canonicalFile)
+        assertEquals(setOf(historyFile.name, phaseFile.name), requireNotNull(directory.list()).toSet())
+        val original = Os.lstat(directory.path)
+        assertTrue("Refusing a non-directory history parent", OsConstants.S_ISDIR(original.st_mode))
+        assertEquals("Refusing another UID's storage", Process.myUid(), original.st_uid)
+        val originalPermissions = original.st_mode and 0xFFF
+
+        // A separate, generated .new-only sidecar exercises missing-base reads and failed
+        // deletion. Its unique alias is never the original fixture's surviving history key.
+        val name = "moth-settings-metadata-${marker.request.nonce.take(32)}.bin"
+        val alias = "moth.settings.metadata.${marker.request.nonce}"
+        val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        assertFalse("Refusing an existing metadata-probe key", store.containsAlias(alias))
+        val probe = EncryptedHistory(application, name, alias)
+        val base = File(directory, name)
+        val sidecar = File(base.path + ".new")
+        listOf(base, File(base.path + ".bak"), sidecar).forEach(::assertPathAbsent)
+        val sentinel = "MOTH OWNED METADATA ${marker.request.nonce} ${marker.request.sourceSha}".toByteArray(Charsets.UTF_8)
+        assertTrue(sidecar.createNewFile())
+        writeSynced(sidecar, sentinel)
+        try {
+            assertTrue("A surviving .new file is not empty history", runBlocking { probe.hasStoredData() })
+            expectStorageIoFailure { probe.read() }
+            Os.chmod(directory.path, 0)
+            listOf(historyFile, File(historyFile.path + ".bak"), File(historyFile.path + ".new"))
+                .forEach { target ->
+                    try {
+                        Os.lstat(target.path)
+                        throw AssertionError("The owned history-child probe must be inaccessible")
+                    } catch (failure: ErrnoException) {
+                        assertEquals("Require actual permission denial, not an assumed fault", OsConstants.EACCES, failure.errno)
+                    }
+                }
+            assertFalse("Demonstrate the ambiguous File.exists result under EACCES", historyFile.exists())
+            val history = EncryptedHistory(application)
+            listOf<suspend () -> Unit>(
+                { history.hasStoredData() }, { history.read() }, { probe.delete() },
+            ).forEach { operation ->
+                val failure = expectStorageIoFailure(operation)
+                assertEquals("Metadata errors must propagate instead of becoming absence",
+                    OsConstants.EACCES, (failure.cause as? ErrnoException)?.errno)
+            }
+            verifyOwner()
+            // Check the actual accessible preferences path before restoring history access.
+            assertMissingPolicy()
+        } finally {
+            val current = Os.lstat(directory.path)
+            assertEquals("Restore only the same owned directory", original.st_dev, current.st_dev)
+            assertEquals(original.st_ino, current.st_ino)
+            assertEquals(original.st_uid, current.st_uid)
+            Os.chmod(directory.path, originalPermissions)
+            assertEquals("Restore the exact original parent mode", original.st_mode, Os.lstat(directory.path).st_mode)
+            assertArrayEquals("Remove only the unchanged generated sidecar", sentinel, sidecar.readBytes())
+            runBlocking { probe.delete() }
+            listOf(base, File(base.path + ".bak"), sidecar).forEach(::assertPathAbsent)
+            assertEquals(setOf(historyFile.name, phaseFile.name), requireNotNull(directory.list()).toSet())
+        }
+        assertOriginalHistory(marker)
+        assertMissingPolicy()
+    }
+
+    private fun expectStorageIoFailure(operation: suspend () -> Unit): IOException {
+        var failure: IOException? = null
+        try { runBlocking { operation() } } catch (caught: IOException) { failure = caught }
+        assertTrue("Storage uncertainty must fail instead of returning an empty/default success", failure != null)
+        return requireNotNull(failure)
+    }
+
+    private fun assertMissingPolicy() {
+        listOf("", ".tmp", ".bak", ".new").forEach { suffix ->
+            assertPathAbsent(File(preferencesFile.path + suffix))
+        }
+    }
+
+    private fun assertPathAbsent(target: File) {
+        try {
+            Os.lstat(target.path)
+            throw AssertionError("Refusing an unexpected fixture artifact: ${target.name}")
+        } catch (failure: ErrnoException) {
+            assertEquals("Only ENOENT proves that a fixture artifact is absent", OsConstants.ENOENT, failure.errno)
+        }
     }
 
     private fun assertLocked(state: MothUiState) {
@@ -432,6 +535,15 @@ class MothSettingsRecoveryInstrumentedTest {
             putString("moth_generated_expired_id", expectedHistory(marker).entries[0].record.id)
             putString("moth_generated_retained_id", expectedHistory(marker).entries[1].record.id)
             putBoolean("moth_generated_fixture_only", true)
+            if (marker.request.fault == Fault.HISTORY_PARENT_DENIED && stage == "LOCKED") {
+                putBoolean("moth_history_eacces_verified", true)
+                putBoolean("moth_history_metadata_errors_propagated", true)
+                putBoolean("moth_history_parent_permissions_restored", true)
+                putBoolean("moth_missing_policy_not_rewritten", true)
+            }
+            if (marker.request.fault == Fault.HISTORY_PARENT_DENIED && stage == "CLEANED") {
+                putBoolean("moth_restored_access_cold_lock_verified", true)
+            }
             if (stage == "CLEANED") putBoolean("moth_final_storage_empty", true)
         })
     }
@@ -483,7 +595,8 @@ class MothSettingsRecoveryInstrumentedTest {
     }
 
     private enum class Fault(val argument: String) {
-        CORRUPT("corrupt"), MISSING("missing"), EMPTY("empty"), IO_DIRECTORY("io_directory")
+        CORRUPT("corrupt"), MISSING("missing"), EMPTY("empty"), IO_DIRECTORY("io_directory"),
+        HISTORY_PARENT_DENIED("history_parent_denied")
     }
     private data class Request(val nonce: String, val sourceSha: String, val fault: Fault)
     private data class PolicyArtifact(val kind: String, val sha256: String?)

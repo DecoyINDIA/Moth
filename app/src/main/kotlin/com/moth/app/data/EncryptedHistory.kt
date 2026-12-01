@@ -3,10 +3,14 @@ package com.moth.app.data
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import android.util.AtomicFile
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileNotFoundException
+import java.io.IOException
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -32,16 +36,13 @@ class EncryptedHistory(
 
     /** Presence only: privacy settings must be trusted before any history is decrypted. */
     suspend fun hasStoredData(): Boolean = withContext(Dispatchers.IO) {
-        lock.withLock {
-            file.baseFile.exists() || File(file.baseFile.path + ".bak").exists() ||
-                File(file.baseFile.path + ".new").exists()
-        }
+        lock.withLock { hasArtifacts() }
     }
 
     suspend fun read(): HistorySnapshot = withContext(Dispatchers.IO) {
         lock.withLock {
             val source = try { file.openRead() } catch (missing: FileNotFoundException) {
-                if (!file.baseFile.exists() && !File(file.baseFile.path + ".bak").exists()) return@withLock HistorySnapshot()
+                if (!hasArtifacts()) return@withLock HistorySnapshot()
                 throw missing
             }
             val encoded = source.use { input ->
@@ -94,8 +95,20 @@ class EncryptedHistory(
             file.delete()
             val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
             if (store.containsAlias(keyAlias)) store.deleteEntry(keyAlias)
-            check(!file.baseFile.exists() && !File(file.baseFile.path + ".bak").exists() && !File(file.baseFile.path + ".new").exists())
+            check(!hasArtifacts())
         }
+    }
+
+    private fun hasArtifacts(): Boolean = existsOrThrow(file.baseFile) ||
+        existsOrThrow(File(file.baseFile.path + ".bak")) || existsOrThrow(File(file.baseFile.path + ".new"))
+
+    /** File.exists() also returns false on inaccessible storage; only ENOENT proves absence. */
+    private fun existsOrThrow(target: File): Boolean = try {
+        Os.lstat(target.path)
+        true
+    } catch (failure: ErrnoException) {
+        if (failure.errno == OsConstants.ENOENT) false
+        else throw IOException("Cannot inspect encrypted history storage", failure)
     }
 
     private fun key(create: Boolean): SecretKey {

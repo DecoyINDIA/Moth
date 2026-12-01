@@ -131,7 +131,7 @@ jobs:
           expiry_path = Path('artifacts/device/retention-expiry/result.json')
           expiry = json.loads(expiry_path.read_text()) if expiry_path.is_file() else {'passed': False, 'missing': True}
           settings = {}
-          for fault in ('corrupt', 'missing', 'empty', 'io_directory'):
+          for fault in ('corrupt', 'missing', 'empty', 'io_directory', 'history_parent_denied'):
               settings[fault] = {}
               for phase in ('prepare', 'lock', 'reset'):
                   path = Path('artifacts/device/settings-recovery') / fault / phase / 'result.json'

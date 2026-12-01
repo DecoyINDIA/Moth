@@ -34,6 +34,8 @@ Each task closes only after implementation, proportional checks and an agent oth
 
 ## Integration log
 
+MTH-013 synchronization correction `fce352d04343f8c6f683e042f9952f6a757e552e` is confirmed in remote main with DecoyINDIA-linked author and committer. The reviewed source and new host build pass; the complete corrected Android run follows integration of the independent metadata and UI fixes.
+
 Corrected working-tree host verification: clean build **4m20s**, 212 tasks, 81 JVM tests with no failures/errors/skips and lint zero errors/26 warnings. All 85 Android inputs stayed unchanged at aggregate `f927a9dc77c431ce062c78916acd74f3a8e03d8da76677efbd8e8d65c6141b21`; all five APKs were regenerated. The MTH-016 metadata correction, MTH-015 label allocation and MTH-013 lab disposal fixture have independent source reviews. Thirty-two refreshed previews include three changed frames; host previews do not close native execution gates. Focused source integration and the full corrected matrix follow.
 
 MTH-013 lab synchronization correction: after the real Back click, the fixture now drives pending Compose work and verifies the Today destination before waiting for controller disposal. The existing 35-second limit, no-band and no-restart assertions remain. Bounded synthetic-state timeout diagnostics identify a future failed stage without logging history or credentials. Independent source verdict PASS is recorded in [MTH-014 review](reviews/MTH-014.md); the prior generic timeout does not prove its precise cause. Corrected-source Android execution remains required.
