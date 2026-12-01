@@ -30,6 +30,7 @@ import com.moth.app.ui.MothUiState
 import com.moth.app.ui.TimerPhase
 import java.io.File
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
@@ -92,7 +93,7 @@ class MothComparisonLifecycleInstrumentedTest {
         val ready = runFromUi()
         assertEquals(18, ready.comparison.labCutoffMinutes)
         ui.onNodeWithText(text(R.string.lab_increase)).performScrollTo().performClick()
-        val increased = awaitState {
+        val increased = awaitState("A live snapshot must include the increased fixture contribution") {
             it.comparison.labStatus == LabStatus.READY && it.comparison.labCutoffMinutes == 23
         }
         assertEquals(23, increased.comparison.labOwnMinutes)
@@ -101,13 +102,18 @@ class MothComparisonLifecycleInstrumentedTest {
         captureOwnSurface("moth-lab-live.png")
 
         ui.onNodeWithText(text(R.string.lab_stop)).performScrollTo().performClick()
-        awaitState { it.comparison.labStatus == LabStatus.IDLE }
+        awaitState("The Stop control must clear the live fixture") { it.comparison.labStatus == LabStatus.IDLE }
         awaitActorBarrier()
         assertNoRestartAcrossOneCadence()
 
         runFromUi()
         ui.onNodeWithContentDescription(text(R.string.back_label)).performClick()
-        awaitState { it.comparison.labStatus == LabStatus.IDLE }
+        // Back changes Compose-owned navigation. Drive its pending frame/disposal before
+        // waiting on the controller Flow; the Compose test clock is not driven by runBlocking.
+        ui.waitForIdle()
+        ui.onNodeWithText(text(R.string.manual_timer_title)).assertExists()
+        ui.onNodeWithText(text(R.string.lab_run)).assertDoesNotExist()
+        awaitState("Leaving City must stop its live fixture") { it.comparison.labStatus == LabStatus.IDLE }
         awaitActorBarrier()
         assertNoBand(model.state.value)
         openCityScreen()
@@ -159,7 +165,7 @@ class MothComparisonLifecycleInstrumentedTest {
 
     private fun runFromUi(): MothUiState {
         ui.onNodeWithText(text(R.string.lab_run)).performScrollTo().performClick()
-        return awaitState { state ->
+        return awaitState("The Run control must start the explicitly requested live fixture") { state ->
             assertFalse("Loopback fixture transport failed", state.comparison.labStatus in setOf(LabStatus.ERROR, LabStatus.OFFLINE))
             state.comparison.labStatus == LabStatus.READY
         }.also {
@@ -236,8 +242,20 @@ class MothComparisonLifecycleInstrumentedTest {
         return act(MothAction.SetHaptics(target)) { it.preferences.haptics == target }
     }
 
-    private fun awaitState(predicate: (MothUiState) -> Boolean): MothUiState = runBlocking {
-        withTimeout(35_000) { model.state.first { predicate(it) } }
+    private fun awaitState(predicate: (MothUiState) -> Boolean): MothUiState =
+        awaitState("The owned fixture must reach the requested state", predicate)
+
+    private fun awaitState(stage: String, predicate: (MothUiState) -> Boolean): MothUiState = runBlocking {
+        try {
+            withTimeout(35_000) { model.state.first { predicate(it) } }
+        } catch (failure: TimeoutCancellationException) {
+            // This test owns a generated adult fixture. Report only its bounded public
+            // presentation state; never serialize the controller, history or credentials.
+            val comparison = model.state.value.comparison
+            throw AssertionError("$stage. Last synthetic state: status=${comparison.labStatus}, " +
+                "inputMinutes=${comparison.labOwnMinutes}, cutoffMinutes=${comparison.labCutoffMinutes}, " +
+                "band=${comparison.labBandLower}..${comparison.labBandUpper}.", failure)
+        }
     }
 
     private fun text(id: Int): String = application.getString(id)
