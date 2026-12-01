@@ -75,9 +75,16 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+          # Wait for queued device events before checking the runner user's access.
+          sudo udevadm settle --timeout=10
+          id
+          ls -l /dev/kvm
           test -r /dev/kvm
           test -w /dev/kvm
-          ls -l /dev/kvm
+      - name: Install emulator version-check runtime dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y libpulse0
       - name: Prepare bounded device checks
         shell: bash
         run: |
