@@ -16,7 +16,7 @@ Each task closes only after implementation, proportional checks and an agent oth
 |---|---|---|---|---|---|
 | MTH-001 | Repository/research audit; authority, traceability, privacy/legal matrix and ethical plan | None | Full brief read, conflict decisions, primary sources, accurate open gates, publication scrub | root + research_privacy → measurement_core | Verified documentation task; independent PASS WITH NON-BLOCKING FINDINGS in docs/reviews/MTH-001.md; full source/hash and 225 draft rows checked; external legal/safety approval unavailable |
 | MTH-002 | Kotlin/Compose foundation, version catalog, wrapper, variants and CI | 001 direction | Reproducible compile/test/lint commands; local manifest offline; no secrets; independent config review | root → research_privacy | In progress; dependencies being verified/installed |
-| MTH-003 | Pure measurement/session/eligibility/recap engine and fixtures | 002 | Forward/reverse/repeat/dwell, monotonic gaps, revocation, unknown layout, app/manual exclusion, day/cutoff tests | measurement_core → root | In progress; no real detector/device verification |
+| MTH-003 | Pure measurement/session/eligibility/recap engine and fixtures | 002 | Forward/reverse/repeat/dwell, monotonic gaps, revocation, unknown layout, app/manual exclusion, day/cutoff tests | measurement_core → root | Verified: 37 JVM behavioral tests pass, 0 failures/errors/skips; root independent source review in docs/reviews/MTH-003.md. Real device/feed verification remains open |
 | MTH-004 | Encrypted bounded storage, preferences, deletion/export, process recovery | 002,003 contracts | Migration, corruption, no plaintext history/backup, explicit export, no post-delete resurrection | root → research_privacy | Pending |
 | MTH-005 | Original design system and complete Compose product surfaces | 002,004 contract | Meaningful actions, all relevant states, large text/RTL/dark theme; actual rendering if available | design → measurement_core | In progress; Mobbin references inspected; device render pending |
 | MTH-006 | Permission education, Android detector adapter and floating window | 003,004,005 | Content-free APIs, deny/revoke paths, touch bounds, pause/hide/reposition, secure-window/keyboard handling | root → research_privacy | Pending; release detector approvals absent |
@@ -28,7 +28,9 @@ Each task closes only after implementation, proportional checks and an agent oth
 
 ## Integration log
 
-MTH-001: documentation acceptance verified; review PASS WITH NON-BLOCKING FINDINGS. Archive SHA-256 and complete draft-copy inventory confirmed. First commit/push confirmation follows in the next ledger update (a commit cannot contain its own SHA).
+MTH-001 bootstrap `d366d9228e9d9d8844ece6afb1af69a773156293`; audited research/ledger `920f64033141c480ebf0f4951a8499f9be3bd167`. Both confirmed in remote main. Shell Git push lacked credentials; the authenticated GitHub connection created commits directly on main using DecoyINDIA’s verified account-linked identity. Remote author and committer resolve to DecoyINDIA; commits are unsigned. Ref updates use expected-head checking and force=false. Local checkout was safely aligned after preserving its unpushed initial audit object. No shared history was rewritten.
+
+MTH-003: 37 JVM tests executed successfully (3m21s first toolchain build), no failures/errors/skips. Root independently reviewed core source and semantics. Integration SHA follows in next ledger update.
 
 ## External gates
 
