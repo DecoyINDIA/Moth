@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -202,8 +201,8 @@ private fun LargeTextNavigation(tabs: List<MothRoute>, selected: MothRoute, onSe
     val labelLayouts = labels.mapValues { (_, label) ->
         measurer.measure(AnnotatedString(label), style = labelStyle, softWrap = false, maxLines = 1)
     }
-    // Reserve whole pixels for both axes of the actual font metrics. The Text layout
-    // must have room for fractional glyph/line dimensions at the user's font scale.
+    // Use whole font-metric pixels for column selection and line-height reservation
+    // without reducing the user's text scale.
     val labelWidthsPx = labelLayouts.mapValues { (_, layout) -> ceil(layout.multiParagraph.maxIntrinsicWidth).toInt() }
     val labelHeightPx = labelLayouts.values.maxOf { ceil(it.multiParagraph.height).toInt() }
     val density = LocalDensity.current
@@ -230,7 +229,8 @@ private fun LargeTextNavigation(tabs: List<MothRoute>, selected: MothRoute, onSe
                             MothGlyph(routeGlyph(destination), tint = foreground)
                             Text(
                                 labels.getValue(destination), style = labelStyle, color = foreground,
-                                modifier = Modifier.widthIn(min = with(density) { labelWidthsPx.getValue(destination).toDp() })
+                                // Keep centered drawing and text semantics under the same bounded width.
+                                modifier = Modifier.fillMaxWidth()
                                     .heightIn(min = with(density) { labelHeightPx.toDp() }),
                             )
                         }
