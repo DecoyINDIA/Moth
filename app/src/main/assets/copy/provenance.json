@@ -1,0 +1,29 @@
+{
+  "source_path": "docs/research/SOURCE_BRIEF.md",
+  "source_document": "PULSEBAR-MASTER-002",
+  "source_sha256": "f96ba99754577a1611e2e07721bf3b3ff3365ef7fa20d3cacac949784faf62df",
+  "research_cutoff_as_supplied": "2026-12-01",
+  "importer": "scripts/import_research_copy.py",
+  "schema_version": "1.0.0",
+  "entry_count": 225,
+  "locale_counts": {
+    "en-001": 100,
+    "hi-Latn-IN": 25,
+    "pt-BR": 25,
+    "fil-PH": 25,
+    "en-GB": 25,
+    "es-MX": 25
+  },
+  "status_counts": {
+    "draft": 216,
+    "draft_research_only": 9
+  },
+  "approval": null,
+  "notes": [
+    "The consolidated supplied report is the source; original PDFs were not independently supplied.",
+    "Text, identifiers, age floors, triggers, and draft status are preserved exactly.",
+    "Import validation does not establish language authenticity, safety, efficacy, or legal approval.",
+    "Runtime selection uses a compiled typed catalog generated from these same rows; JSON is retained for review and localization.",
+    "Only explicitly requested, labeled recap-copy previews may use eligible draft playful rows."
+  ]
+}

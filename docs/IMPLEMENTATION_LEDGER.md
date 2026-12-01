@@ -34,7 +34,7 @@ MTH-003: `24055038a76eb510740488f21a5355224b039a9d`, confirmed in remote main. 3
 
 MTH-007: `15b816bc783b727ba9ca7aa10d83873de48246a7`, confirmed in remote main. The coordinator independently reran all 34 backend tests and reviewed source/contracts. Actual loopback HTTP and response-schema evidence was supplied by the implementer and distinguished from the coordinator's checks.
 
-MTH-002 integration order: root Gradle files, checked wrapper and a core/backend CI job land first. The app module is enabled on main once its reviewed source tasks are present, preventing intermediate commits from advertising an incomplete Android build. The integration workspace already contains the complete app module for compilation and review; final app CI and artifact evidence are recorded separately.
+MTH-002 foundation `660de7f667186f2b4357eeb9ae852aeb6e6def8f` is confirmed in remote main. Integration order: root Gradle files, checked wrapper and a core/backend CI job land first. The app module is enabled on main once its reviewed source tasks are present, preventing intermediate commits from advertising an incomplete Android build. The integration workspace already contains the complete app module for compilation and review; final app CI and artifact evidence are recorded separately.
 
 ## External gates
 

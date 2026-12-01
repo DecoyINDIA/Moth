@@ -1,0 +1,382 @@
+{
+  "schema_version": "1.0.0",
+  "pack_version": "2026.12.01-draft",
+  "locale": "hi-Latn-IN",
+  "source_document": "PULSEBAR-MASTER-002",
+  "source_sha256": "f96ba99754577a1611e2e07721bf3b3ff3365ef7fa20d3cacac949784faf62df",
+  "production_approved": false,
+  "entries": [
+    {
+      "id": "hi-Latn-IN-001",
+      "locale": "hi-Latn-IN",
+      "surface": "live",
+      "trigger": "time_only",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Is app mein {minutes} min hue.",
+      "placeholders": [
+        "minutes"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 602
+    },
+    {
+      "id": "hi-Latn-IN-002",
+      "locale": "hi-Latn-IN",
+      "surface": "live",
+      "trigger": "threshold",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Bas ek check-in, phir tumhari marzi.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 603
+    },
+    {
+      "id": "hi-Latn-IN-003",
+      "locale": "hi-Latn-IN",
+      "surface": "live",
+      "trigger": "threshold",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Interval ka option hai, compulsory nahi.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 604
+    },
+    {
+      "id": "hi-Latn-IN-004",
+      "locale": "hi-Latn-IN",
+      "surface": "live",
+      "trigger": "threshold",
+      "tone": "roast",
+      "minimum_age": 18,
+      "review_status": "draft",
+      "text": "Ye scroll toh daily soap ka maha-episode ban gaya.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 605
+    },
+    {
+      "id": "hi-Latn-IN-005",
+      "locale": "hi-Latn-IN",
+      "surface": "recap",
+      "trigger": "session_end",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Is session ka time: {minutes} min.",
+      "placeholders": [
+        "minutes"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 606
+    },
+    {
+      "id": "hi-Latn-IN-006",
+      "locale": "hi-Latn-IN",
+      "surface": "recap",
+      "trigger": "session_end",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Picture abhi baaki hai, par feed zaroori nahi.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 607
+    },
+    {
+      "id": "hi-Latn-IN-007",
+      "locale": "hi-Latn-IN",
+      "surface": "recap",
+      "trigger": "session_end",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Chalo, ab agla scene apni marzi ka.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 608
+    },
+    {
+      "id": "hi-Latn-IN-008",
+      "locale": "hi-Latn-IN",
+      "surface": "recap",
+      "trigger": "session_end",
+      "tone": "roast",
+      "minimum_age": 18,
+      "review_status": "draft",
+      "text": "Is scroll ki editing table pe kaafi kaam tha.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 609
+    },
+    {
+      "id": "hi-Latn-IN-009",
+      "locale": "hi-Latn-IN",
+      "surface": "city",
+      "trigger": "rank_available",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "{city} ka comparison sirf tumhare liye hai.",
+      "placeholders": [
+        "city"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 610
+    },
+    {
+      "id": "hi-Latn-IN-010",
+      "locale": "hi-Latn-IN",
+      "surface": "city",
+      "trigger": "rank_available",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Yeh mohalla match nahi, bas ek idea hai.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 611
+    },
+    {
+      "id": "hi-Latn-IN-011",
+      "locale": "hi-Latn-IN",
+      "surface": "city",
+      "trigger": "rank_sparse",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Local data abhi kam hai. Scroll badhane ki zaroorat nahi.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 612
+    },
+    {
+      "id": "hi-Latn-IN-012",
+      "locale": "hi-Latn-IN",
+      "surface": "city",
+      "trigger": "rank_available",
+      "tone": "roast",
+      "minimum_age": 18,
+      "review_status": "draft_research_only",
+      "text": "Is session ka scorecard gali cricket wala nahi hai.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 613
+    },
+    {
+      "id": "hi-Latn-IN-013",
+      "locale": "hi-Latn-IN",
+      "surface": "equivalent",
+      "trigger": "activity_fits",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Itne time mein {activity} bhi ho sakta tha.",
+      "placeholders": [
+        "activity"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 614
+    },
+    {
+      "id": "hi-Latn-IN-014",
+      "locale": "hi-Latn-IN",
+      "surface": "equivalent",
+      "trigger": "activity_fits",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Time ka alternate scene: {activity}.",
+      "placeholders": [
+        "activity"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 615
+    },
+    {
+      "id": "hi-Latn-IN-015",
+      "locale": "hi-Latn-IN",
+      "surface": "equivalent",
+      "trigger": "activity_short",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Chhota sa break idea: {activity}.",
+      "placeholders": [
+        "activity"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 616
+    },
+    {
+      "id": "hi-Latn-IN-016",
+      "locale": "hi-Latn-IN",
+      "surface": "equivalent",
+      "trigger": "activity_fits",
+      "tone": "roast",
+      "minimum_age": 18,
+      "review_status": "draft",
+      "text": "Feed ne poora slot le liya; {activity} bhi line mein tha.",
+      "placeholders": [
+        "activity"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 617
+    },
+    {
+      "id": "hi-Latn-IN-017",
+      "locale": "hi-Latn-IN",
+      "surface": "win",
+      "trigger": "goal_met",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Apna chuna hua goal poora hua.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 618
+    },
+    {
+      "id": "hi-Latn-IN-018",
+      "locale": "hi-Latn-IN",
+      "surface": "win",
+      "trigger": "break_chosen",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Apni marzi ka interval.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 619
+    },
+    {
+      "id": "hi-Latn-IN-019",
+      "locale": "hi-Latn-IN",
+      "surface": "win",
+      "trigger": "activity_done",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Kaam ho gaya, ab jo mann kare.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 620
+    },
+    {
+      "id": "hi-Latn-IN-020",
+      "locale": "hi-Latn-IN",
+      "surface": "win",
+      "trigger": "break_chosen",
+      "tone": "roast",
+      "minimum_age": 18,
+      "review_status": "draft",
+      "text": "Maha-episode ka extension cancel.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 621
+    },
+    {
+      "id": "hi-Latn-IN-021",
+      "locale": "hi-Latn-IN",
+      "surface": "live",
+      "trigger": "count_estimated",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Lagbhag {count} feed items · {minutes} min.",
+      "placeholders": [
+        "count",
+        "minutes"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 622
+    },
+    {
+      "id": "hi-Latn-IN-022",
+      "locale": "hi-Latn-IN",
+      "surface": "recap",
+      "trigger": "session_end_time_only",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Sirf app ka time measure hua, feed ka count nahi.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 623
+    },
+    {
+      "id": "hi-Latn-IN-023",
+      "locale": "hi-Latn-IN",
+      "surface": "city",
+      "trigger": "rank_available",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "{city} ke participating users mein approximate band: {band}.",
+      "placeholders": [
+        "band",
+        "city"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 624
+    },
+    {
+      "id": "hi-Latn-IN-024",
+      "locale": "hi-Latn-IN",
+      "surface": "equivalent",
+      "trigger": "activity_fits",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Same time ka doosra plan: {activity}. Interval apni marzi ka.",
+      "placeholders": [
+        "activity"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 625
+    },
+    {
+      "id": "hi-Latn-IN-025",
+      "locale": "hi-Latn-IN",
+      "surface": "win",
+      "trigger": "goal_changed",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Naya plan set. Koi extra innings compulsory nahi.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 626
+    }
+  ]
+}

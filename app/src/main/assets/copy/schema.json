@@ -1,0 +1,38 @@
+{
+  "title": "Moth research copy pack",
+  "description": "Authoring schema. A valid file is not approval for runtime use.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "pack_version", "locale", "source_document", "source_sha256", "production_approved", "entries"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "pack_version": {"type": "string", "minLength": 1},
+    "locale": {"enum": ["en-001", "hi-Latn-IN", "pt-BR", "fil-PH", "en-GB", "es-MX"]},
+    "source_document": {"const": "PULSEBAR-MASTER-002"},
+    "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "production_approved": {"const": false},
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "locale", "surface", "trigger", "tone", "minimum_age", "review_status", "text", "placeholders", "max_rendered_lines", "approval", "source_line"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^(en-001|hi-Latn-IN|pt-BR|fil-PH|en-GB|es-MX)-[0-9]{3}$"},
+          "locale": {"enum": ["en-001", "hi-Latn-IN", "pt-BR", "fil-PH", "en-GB", "es-MX"]},
+          "surface": {"enum": ["live", "recap", "city", "equivalent", "win"]},
+          "trigger": {"enum": ["activity_done", "activity_fits", "activity_none", "activity_short", "break_chosen", "checkin_done", "count_estimated", "count_valid", "feed_time_valid", "goal_changed", "goal_met", "paused", "rank_available", "rank_off", "rank_sparse", "rank_stale", "return_after_gap", "session_end", "session_end_count_valid", "session_end_time_only", "threshold", "time_only"]},
+          "tone": {"enum": ["plain", "playful", "roast"]},
+          "minimum_age": {"type": "integer", "enum": [13, 18]},
+          "review_status": {"enum": ["draft", "draft_research_only"]},
+          "text": {"type": "string", "minLength": 1, "maxLength": 280},
+          "placeholders": {"type": "array", "uniqueItems": true, "items": {"enum": ["count", "minutes", "city", "band", "activity", "units"]}},
+          "max_rendered_lines": {"const": 2},
+          "approval": {"type": "null"},
+          "source_line": {"type": "integer", "minimum": 1}
+        }
+      }
+    }
+  }
+}

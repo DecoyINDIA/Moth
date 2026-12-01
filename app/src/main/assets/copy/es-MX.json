@@ -1,0 +1,382 @@
+{
+  "schema_version": "1.0.0",
+  "pack_version": "2026.12.01-draft",
+  "locale": "es-MX",
+  "source_document": "PULSEBAR-MASTER-002",
+  "source_sha256": "f96ba99754577a1611e2e07721bf3b3ff3365ef7fa20d3cacac949784faf62df",
+  "production_approved": false,
+  "entries": [
+    {
+      "id": "es-MX-001",
+      "locale": "es-MX",
+      "surface": "live",
+      "trigger": "time_only",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "{minutes} min en esta app.",
+      "placeholders": [
+        "minutes"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 722
+    },
+    {
+      "id": "es-MX-002",
+      "locale": "es-MX",
+      "surface": "live",
+      "trigger": "threshold",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Nomás un chequeo del tiempo.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 723
+    },
+    {
+      "id": "es-MX-003",
+      "locale": "es-MX",
+      "surface": "live",
+      "trigger": "threshold",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Si se antoja, toca una pausa.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 724
+    },
+    {
+      "id": "es-MX-004",
+      "locale": "es-MX",
+      "surface": "live",
+      "trigger": "threshold",
+      "tone": "roast",
+      "minimum_age": 18,
+      "review_status": "draft",
+      "text": "Este scroll ya parece maratón de capítulos.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 725
+    },
+    {
+      "id": "es-MX-005",
+      "locale": "es-MX",
+      "surface": "recap",
+      "trigger": "session_end",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Esta sesión duró {minutes} min.",
+      "placeholders": [
+        "minutes"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 726
+    },
+    {
+      "id": "es-MX-006",
+      "locale": "es-MX",
+      "surface": "recap",
+      "trigger": "session_end",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Se acabó el rato de feed. ¿Qué sigue?",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 727
+    },
+    {
+      "id": "es-MX-007",
+      "locale": "es-MX",
+      "surface": "recap",
+      "trigger": "session_end",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Va, el siguiente plan lo eliges tú.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 728
+    },
+    {
+      "id": "es-MX-008",
+      "locale": "es-MX",
+      "surface": "recap",
+      "trigger": "session_end",
+      "tone": "roast",
+      "minimum_age": 18,
+      "review_status": "draft",
+      "text": "La trama del feed tuvo demasiado relleno.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 729
+    },
+    {
+      "id": "es-MX-009",
+      "locale": "es-MX",
+      "surface": "city",
+      "trigger": "rank_available",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Comparación privada de {city}.",
+      "placeholders": [
+        "city"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 730
+    },
+    {
+      "id": "es-MX-010",
+      "locale": "es-MX",
+      "surface": "city",
+      "trigger": "rank_available",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Es una referencia, no una reta.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 731
+    },
+    {
+      "id": "es-MX-011",
+      "locale": "es-MX",
+      "surface": "city",
+      "trigger": "rank_sparse",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Todavía faltan datos locales. No hace falta scrollear más.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 732
+    },
+    {
+      "id": "es-MX-012",
+      "locale": "es-MX",
+      "surface": "city",
+      "trigger": "rank_available",
+      "tone": "roast",
+      "minimum_age": 18,
+      "review_status": "draft_research_only",
+      "text": "Este scroll no necesita narrador de partido.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 733
+    },
+    {
+      "id": "es-MX-013",
+      "locale": "es-MX",
+      "surface": "equivalent",
+      "trigger": "activity_fits",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "En ese rato cabía {activity}.",
+      "placeholders": [
+        "activity"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 734
+    },
+    {
+      "id": "es-MX-014",
+      "locale": "es-MX",
+      "surface": "equivalent",
+      "trigger": "activity_fits",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Otro plan para esos minutos: {activity}.",
+      "placeholders": [
+        "activity"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 735
+    },
+    {
+      "id": "es-MX-015",
+      "locale": "es-MX",
+      "surface": "equivalent",
+      "trigger": "activity_short",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Un ratito para {activity}, si te late.",
+      "placeholders": [
+        "activity"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 736
+    },
+    {
+      "id": "es-MX-016",
+      "locale": "es-MX",
+      "surface": "equivalent",
+      "trigger": "activity_fits",
+      "tone": "roast",
+      "minimum_age": 18,
+      "review_status": "draft",
+      "text": "El feed apartó todo el horario; {activity} también cabía.",
+      "placeholders": [
+        "activity"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 737
+    },
+    {
+      "id": "es-MX-017",
+      "locale": "es-MX",
+      "surface": "win",
+      "trigger": "goal_met",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Cumpliste la meta que elegiste.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 738
+    },
+    {
+      "id": "es-MX-018",
+      "locale": "es-MX",
+      "surface": "win",
+      "trigger": "break_chosen",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Pausa a tu modo. Va.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 739
+    },
+    {
+      "id": "es-MX-019",
+      "locale": "es-MX",
+      "surface": "win",
+      "trigger": "activity_done",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Misión hecha, sin hacer tanto ruido.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 740
+    },
+    {
+      "id": "es-MX-020",
+      "locale": "es-MX",
+      "surface": "win",
+      "trigger": "break_chosen",
+      "tone": "roast",
+      "minimum_age": 18,
+      "review_status": "draft",
+      "text": "El feed se quedó sin tiempo extra.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 741
+    },
+    {
+      "id": "es-MX-021",
+      "locale": "es-MX",
+      "surface": "live",
+      "trigger": "count_estimated",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Unos {count} elementos del feed · {minutes} min.",
+      "placeholders": [
+        "count",
+        "minutes"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 742
+    },
+    {
+      "id": "es-MX-022",
+      "locale": "es-MX",
+      "surface": "recap",
+      "trigger": "session_end_time_only",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Solo se pudo medir el tiempo en la app.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 743
+    },
+    {
+      "id": "es-MX-023",
+      "locale": "es-MX",
+      "surface": "city",
+      "trigger": "rank_available",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Rango aproximado entre participantes de {city}: {band}.",
+      "placeholders": [
+        "band",
+        "city"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 744
+    },
+    {
+      "id": "es-MX-024",
+      "locale": "es-MX",
+      "surface": "equivalent",
+      "trigger": "activity_fits",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Entre plan y plan, también cabía {activity}.",
+      "placeholders": [
+        "activity"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 745
+    },
+    {
+      "id": "es-MX-025",
+      "locale": "es-MX",
+      "surface": "win",
+      "trigger": "goal_changed",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Cambio de plan, sin bronca.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 746
+    }
+  ]
+}

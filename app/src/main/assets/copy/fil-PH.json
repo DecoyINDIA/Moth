@@ -1,0 +1,382 @@
+{
+  "schema_version": "1.0.0",
+  "pack_version": "2026.12.01-draft",
+  "locale": "fil-PH",
+  "source_document": "PULSEBAR-MASTER-002",
+  "source_sha256": "f96ba99754577a1611e2e07721bf3b3ff3365ef7fa20d3cacac949784faf62df",
+  "production_approved": false,
+  "entries": [
+    {
+      "id": "fil-PH-001",
+      "locale": "fil-PH",
+      "surface": "live",
+      "trigger": "time_only",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "{minutes} min sa app na ito.",
+      "placeholders": [
+        "minutes"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 662
+    },
+    {
+      "id": "fil-PH-002",
+      "locale": "fil-PH",
+      "surface": "live",
+      "trigger": "count_estimated",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Mga {count} feed items · {minutes} min.",
+      "placeholders": [
+        "count",
+        "minutes"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 663
+    },
+    {
+      "id": "fil-PH-003",
+      "locale": "fil-PH",
+      "surface": "live",
+      "trigger": "threshold",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Time check lang. Ikaw pa rin ang masusunod.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 664
+    },
+    {
+      "id": "fil-PH-004",
+      "locale": "fil-PH",
+      "surface": "live",
+      "trigger": "threshold",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Pahinga muna, kung trip mo.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 665
+    },
+    {
+      "id": "fil-PH-005",
+      "locale": "fil-PH",
+      "surface": "live",
+      "trigger": "threshold",
+      "tone": "roast",
+      "minimum_age": 18,
+      "review_status": "draft",
+      "text": "Parang may season two na agad ang feed.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 666
+    },
+    {
+      "id": "fil-PH-006",
+      "locale": "fil-PH",
+      "surface": "recap",
+      "trigger": "session_end",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Tapos ang session: {minutes} min.",
+      "placeholders": [
+        "minutes"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 667
+    },
+    {
+      "id": "fil-PH-007",
+      "locale": "fil-PH",
+      "surface": "recap",
+      "trigger": "session_end_time_only",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "App time lang ang nasukat.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 668
+    },
+    {
+      "id": "fil-PH-008",
+      "locale": "fil-PH",
+      "surface": "recap",
+      "trigger": "session_end",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Tapos na ang scroll. Ano ang next na ganap?",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 669
+    },
+    {
+      "id": "fil-PH-009",
+      "locale": "fil-PH",
+      "surface": "recap",
+      "trigger": "session_end",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Commercial break, ikaw ang director.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 670
+    },
+    {
+      "id": "fil-PH-010",
+      "locale": "fil-PH",
+      "surface": "recap",
+      "trigger": "session_end",
+      "tone": "roast",
+      "minimum_age": 18,
+      "review_status": "draft",
+      "text": "May pa-extended edition itong feed, ah.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 671
+    },
+    {
+      "id": "fil-PH-011",
+      "locale": "fil-PH",
+      "surface": "city",
+      "trigger": "rank_available",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Tinatayang band sa mga kasali sa {city}: {band}.",
+      "placeholders": [
+        "band",
+        "city"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 672
+    },
+    {
+      "id": "fil-PH-012",
+      "locale": "fil-PH",
+      "surface": "city",
+      "trigger": "rank_available",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Private comparison ito, hindi lahat ng taga-{city}.",
+      "placeholders": [
+        "city"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 673
+    },
+    {
+      "id": "fil-PH-013",
+      "locale": "fil-PH",
+      "surface": "city",
+      "trigger": "rank_available",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Reference lang, hindi paligsahan.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 674
+    },
+    {
+      "id": "fil-PH-014",
+      "locale": "fil-PH",
+      "surface": "city",
+      "trigger": "rank_sparse",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Kulang pa ang kasaling local users.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 675
+    },
+    {
+      "id": "fil-PH-015",
+      "locale": "fil-PH",
+      "surface": "city",
+      "trigger": "rank_available",
+      "tone": "roast",
+      "minimum_age": 18,
+      "review_status": "draft_research_only",
+      "text": "Hindi kailangan ng trophy ceremony itong feed.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 676
+    },
+    {
+      "id": "fil-PH-016",
+      "locale": "fil-PH",
+      "surface": "equivalent",
+      "trigger": "activity_fits",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Kasya sana ang {activity} sa parehong oras.",
+      "placeholders": [
+        "activity"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 677
+    },
+    {
+      "id": "fil-PH-017",
+      "locale": "fil-PH",
+      "surface": "equivalent",
+      "trigger": "activity_fits",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Ibang ganap para sa oras na iyon: {activity}.",
+      "placeholders": [
+        "activity"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 678
+    },
+    {
+      "id": "fil-PH-018",
+      "locale": "fil-PH",
+      "surface": "equivalent",
+      "trigger": "activity_short",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Mini break muna? {activity}, kung gusto mo.",
+      "placeholders": [
+        "activity"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 679
+    },
+    {
+      "id": "fil-PH-019",
+      "locale": "fil-PH",
+      "surface": "equivalent",
+      "trigger": "activity_fits",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "May space rin pala para sa {activity}.",
+      "placeholders": [
+        "activity"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 680
+    },
+    {
+      "id": "fil-PH-020",
+      "locale": "fil-PH",
+      "surface": "equivalent",
+      "trigger": "activity_fits",
+      "tone": "roast",
+      "minimum_age": 18,
+      "review_status": "draft",
+      "text": "Nag-reserve ang feed ng oras; puwede rin sanang {activity}.",
+      "placeholders": [
+        "activity"
+      ],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 681
+    },
+    {
+      "id": "fil-PH-021",
+      "locale": "fil-PH",
+      "surface": "win",
+      "trigger": "goal_met",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Naabot mo ang sarili mong goal.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 682
+    },
+    {
+      "id": "fil-PH-022",
+      "locale": "fil-PH",
+      "surface": "win",
+      "trigger": "activity_done",
+      "tone": "plain",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Minarkahan mong tapos ang activity.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 683
+    },
+    {
+      "id": "fil-PH-023",
+      "locale": "fil-PH",
+      "surface": "win",
+      "trigger": "break_chosen",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Ikaw ang nagpasya sa break. Ayos.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 684
+    },
+    {
+      "id": "fil-PH-024",
+      "locale": "fil-PH",
+      "surface": "win",
+      "trigger": "goal_changed",
+      "tone": "playful",
+      "minimum_age": 13,
+      "review_status": "draft",
+      "text": "Bagong plano? G lang, walang penalty.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 685
+    },
+    {
+      "id": "fil-PH-025",
+      "locale": "fil-PH",
+      "surface": "win",
+      "trigger": "break_chosen",
+      "tone": "roast",
+      "minimum_age": 18,
+      "review_status": "draft",
+      "text": "Walang extension ang episode ngayong break.",
+      "placeholders": [],
+      "max_rendered_lines": 2,
+      "approval": null,
+      "source_line": 686
+    }
+  ]
+}
