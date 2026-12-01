@@ -6,9 +6,9 @@ A native Android digital well-being app being developed to make scrolling visibl
 
 ## Current status
 
-**Version 0.1.0 is an engineering test build. It is not ready for public release, and M6 is not complete.** Installable local and synthetic-lab debug APKs and an unsigned, minified local APK have been produced. The corrected controller passed the final clean host build; the authoritative source/artifact record is [verification evidence](docs/evidence/verification.json).
+**Version 0.1.0 is an engineering test build. It is not ready for public release, and M6 is not complete.** Source `1f15812491db78e38dd753a49d4a539167808bf9` passes the current clean host build, ordinary CI and selected three-image Android matrix: **142 of 142 instrumentation invocations**, using 36 authored methods. All three images passed debug and disposable TEST-signed minified startup; API 36 also passed the unchanged native large-text appearance assertions. Ninety separate launch/PSS observations were collected. The [independent integrated audit](docs/reviews/INTEGRATED_AUDIT.md) returns **PASS WITH NON-BLOCKING FINDINGS** for the reviewed development integration and selected host/emulator scope; public-release gates remain open.
 
-The delivered local experience includes a user-started **foreground manual timer**, saved history, individual and daily recaps, configurable activity equivalents, privacy controls and the complete applicable configuration screens. Real Instagram Reels/X observation, the external measured bar, exact city rank and all real comparisons remain disabled. No physical device or supported emulator was available, so an installable APK is not evidence of Android runtime validation. [Release status](docs/RELEASE.md) and [known limitations](docs/KNOWN_LIMITATIONS.md) distinguish implementation from verification.
+The implemented local experience includes a user-started **foreground manual timer**, saved history, individual and daily recaps, configurable activity equivalents, privacy controls and configuration screens. Standard GitHub-hosted emulators have executed local, storage, recovery and synthetic-transport tests on API 30, API 36 and an actual 16 KiB API 35 image. Earlier failed runs remain recorded; the current matrix passes its selected scope. Real Instagram Reels/X observation, the external measured bar, exact city rank and all real comparisons remain disabled. No physical device or verified real-feed configuration is available. [Release status](docs/RELEASE.md) and [known limitations](docs/KNOWN_LIMITATIONS.md) distinguish implementation from verification.
 
 ## What is implemented
 
@@ -16,8 +16,8 @@ The delivered local experience includes a user-started **foreground manual timer
 |---|---|
 | Local Android app | Accountless, offline manual awareness tools; history and recaps; activity selection and duration assumptions; export and deletion |
 | Local storage | Aggregate session history encrypted with Android Keystore AES-GCM; app-private DataStore preferences; bounded storage, migration and interrupted-prefix handling |
-| Product surfaces | Onboarding; age/residence and voice choices; Today; History; daily/session recaps; Activities; supported-feed status; overlay configuration; city configuration; privacy; accessibility; troubleshooting; About and bundled notices |
-| Design and accessibility source | Original Moth artwork and Compose tokens; light/dark themes, reduced-motion option, scalable text and adaptive navigation; 28 actual host-rendered frames independently reviewed |
+| Product surfaces | Onboarding; age/residence and voice choices; Today; History; daily/session recaps; Activities; supported-feed status; overlay configuration; city configuration; privacy; settings-recovery route; accessibility; troubleshooting; About and bundled notices |
+| Design and accessibility source | Original Moth artwork and Compose tokens; light/dark themes, reduced-motion option, scalable text and adaptive navigation; 32 fresh host renders independently reviewed, with 30 unchanged PNGs and two newly inspected frames; actual API 36 320dp/200% navigation/theme checks passed. Captured-viewport and broader accessibility limits remain |
 | Measurement foundation | Independently testable Kotlin session/measurement contracts, separate Reels/X feasibility adapters and synthetic regression events; no approved real detector profile |
 | Floating experience | Explicitly synthetic preview inside Moth; external measured-window integration exists but remains inactive |
 | Live comparison laboratory | Separate lab flavor and loopback Python/SQLite service; live fixture updates, matching contribution cutoffs, stop, sparse, stale and offline handling; no personal history upload |
@@ -27,9 +27,21 @@ Manual time, whole-app time, measured feed activity and synthetic fixtures have 
 
 ## Verification snapshot
 
-The completed host checks record **81 JVM tests** (37 core, 44 app), **34 backend tests** and **six copy-preservation tests** passing. Lint reports **zero errors and 26 warnings**. **Twelve Android instrumentation tests compiled; zero ran.** Twenty-eight actual Compose preview images were individually reviewed; their large-text navigation and RTL punctuation defects were corrected. A loopback HTTP smoke exercised the Python service. Android-to-service execution, TalkBack, physical-device measurement and device performance remain unverified. The final corrected-source build completed in 4 min 7 sec; its source binding and remaining gates are tracked in [release evidence](docs/RELEASE.md#verification-and-release-gates).
+| Evidence | Actual result and scope |
+|---|---|
+| Completed host verification | Current label-width revision: 4 min 21 sec, 81 JVM cases (37 core, 44 app), zero lint errors and 25 warnings; 85 recorded inputs unchanged, aggregate `1731ce5a22ca64414528658745fae7ec41ba7bc97bda6e8c06be0b33f40bd6a1`. Separate records show 34 backend, six copy-preservation and nine repository-guard cases passing |
+| Current CI | [Verify run 46728110687](https://github.com/DecoyINDIA/Moth/actions/runs/46728110687) passed both Android and comparison jobs at `1f158124`, with explicit six copy, nine guard and 34 backend passes. [Device run 46728111353](https://github.com/DecoyINDIA/Moth/actions/runs/46728111353) passed all three jobs at the same source revision |
+| Initial emulator matrix | [MTH-012 run](https://github.com/DecoyINDIA/Moth/actions/runs/46701077258): 15 local and three lab cases, plus debug/TEST-signed minified startup, passed on API 30 and API 36. The actual 16 KiB API 35 image crashed during its local suite |
+| Expanded emulator matrix | [MTH-013 run](https://github.com/DecoyINDIA/Moth/actions/runs/46704463819): all 20 regular local cases and three separate recovery phases passed on all three images. Four of six lab cases passed; two failed to find a control after navigation. The earlier native crash did not recur, but its cause remains unknown |
+| Preserved preceding failure | [Run 46723321337](https://github.com/DecoyINDIA/Moth/actions/runs/46723321337), source `306fe908`: 135 of 136 invocations passed; API 36 appearance failed. That failure and the earlier lab timeouts remain historical evidence, not passing results |
+| Current emulator matrix | [Run 46728111353](https://github.com/DecoyINDIA/Moth/actions/runs/46728111353), source `1f158124`: API 30 and actual 16 KiB API 35 each passed 47 invocations; API 36 passed 48, including strict native appearance. Total **142/142**, zero failures/skips, with debug/minified startup complete on every image |
+| Visual review | 32 regenerated host renders bound to 18 UI/resource inputs; independent verdict **PASS WITH NON-BLOCKING VIEWPORT LIMITATIONS**. Current actual API 36 light/dark captures show intact tab labels and theme-matched system icons; strict geometry/overflow assertions and configuration restoration passed. All 14 current device captures were independently opened, with **PASS WITH NON-BLOCKING VIEWPORT LIMITATIONS** |
+| Verified correction | Labels fill their bounded cell while retaining measured column selection, height reservation, full text scale and strict assertions. The corrected native appearance case and all five cold-settings fault protocols passed at the current source revision |
+| Emulator observations | Current run: 30 returning process-cold launch/PSS observations on each image, **90 total**, separate from instrumentation counts. These are descriptive CI-emulator observations, with no physical-device performance-budget verdict |
 
-Independent task reviews and the fresh integrated audit are in [docs/reviews](docs/reviews). Their verdicts have defined source/host-evidence scope; they do not approve a public release or real teen comparison.
+The recovery phases use distinct real processes and check one durable generated prefix without adding the unobserved gap. They do not simulate real feed activity or establish abrupt-write/OEM recovery. Full TalkBack, physical-device measurement and representative performance budgets remain open. [Testing](docs/TESTING.md) records exact selections, revision boundaries and limitations; [release gates](docs/RELEASE.md#verification-and-release-gates) remain explicit.
+
+Independent task reviews and integrated audits are in [docs/reviews](docs/reviews). Their verdicts have defined source, artifact or executed-case scope; they do not approve a public release or real teen comparison. Use [verification evidence](docs/evidence/verification.json) only for the revision it identifies, not as approval of a later source change.
 
 ## Build a local test APK
 
@@ -63,4 +75,4 @@ Moth uses no advertising SDKs, public teen profiles, high-scroll rewards, GPS, f
 
 ## Release responsibility
 
-Real-device accuracy, Android runtime/accessibility/performance tests, disclosure-risk analysis, ethical behavioral evaluation, regional legal and platform review remain open. Real teen comparisons stay disabled. Paid infrastructure, public deployment, production signing and Google Play submission require separate authorization; none has occurred.
+The selected current Android matrix passes. Representative physical-device accuracy, remaining interaction/accessibility/performance checks, disclosure-risk analysis, ethical behavioral evaluation, regional legal and platform review remain open. Real teen comparisons stay disabled. Paid infrastructure, public deployment, production signing and Google Play submission require separate authorization; none has occurred.

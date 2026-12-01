@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.moth.app.measurement.StructuralEventMapperTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-01T16:15:47.691Z" hostname="873666fe7138" time="0.022">
+<testsuite name="com.moth.app.measurement.StructuralEventMapperTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-01T19:26:02.701Z" hostname="873666fe7138" time="0.02">
   <properties/>
-  <testcase name="externalBarRejectsNonFeedUntrustedExpiredAndUnknownSnapshots" classname="com.moth.app.measurement.StructuralEventMapperTest" time="0.008"/>
+  <testcase name="externalBarRejectsNonFeedUntrustedExpiredAndUnknownSnapshots" classname="com.moth.app.measurement.StructuralEventMapperTest" time="0.006"/>
   <testcase name="delayedFutureAndReversedEventsCannotExtendAFeedLease" classname="com.moth.app.measurement.StructuralEventMapperTest" time="0.001"/>
   <testcase name="missingInitialIndexProducesPartialCountRatherThanFabricatedZero" classname="com.moth.app.measurement.StructuralEventMapperTest" time="0.002"/>
   <testcase name="permitRequiresAgeRegionConsentAndUnexpiredExternalRecords" classname="com.moth.app.measurement.StructuralEventMapperTest" time="0.001"/>
-  <testcase name="knownWindowRepeatsKeepEpochButInvalidationStartsNewDomain" classname="com.moth.app.measurement.StructuralEventMapperTest" time="0.0"/>
-  <testcase name="singlePageCountNeverInfersMultipleOrMissingIndexes" classname="com.moth.app.measurement.StructuralEventMapperTest" time="0.0"/>
+  <testcase name="knownWindowRepeatsKeepEpochButInvalidationStartsNewDomain" classname="com.moth.app.measurement.StructuralEventMapperTest" time="0.001"/>
+  <testcase name="singlePageCountNeverInfersMultipleOrMissingIndexes" classname="com.moth.app.measurement.StructuralEventMapperTest" time="0.001"/>
   <testcase name="bundledProfilesAreEmptyAndSyntheticApprovalsCannotAuthorizeObservation" classname="com.moth.app.measurement.StructuralEventMapperTest" time="0.001"/>
   <testcase name="conflictingWindowDefinitionsAndMissingEvidenceAreRejected" classname="com.moth.app.measurement.StructuralEventMapperTest" time="0.003"/>
   <testcase name="xUsesItsSeparateValidatedIndexAndLayoutContract" classname="com.moth.app.measurement.StructuralEventMapperTest" time="0.001"/>

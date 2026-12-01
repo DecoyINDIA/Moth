@@ -1,13 +1,13 @@
 {
-  "captured_at_utc": "2026-12-01T16:19:19.971643+00:00",
-  "build_result": "BUILD SUCCESSFUL in 4m 7s",
-  "tasks": "179 actionable tasks: 177 executed, 2 up-to-date",
-  "command": "python toolchain/run.py toolchain/gradle-9.6.0/bin/gradle -p Moth clean :core:test :app:testLocalDebugUnitTest :app:lintLocalDebug :app:processLocalReleaseManifest :app:assembleLocalDebug :app:assembleLabDebug :app:assembleLocalDebugAndroidTest :app:assembleLocalRelease --no-build-cache --no-daemon",
-  "source_aggregate_sha256": "2a68e163e6c82fbe805521d501f48fe283fd47b12623b19b8a18a736471f2510",
-  "source_file_count": 75,
+  "captured_at_utc": "2026-12-01T19:30:56.278944+00:00",
+  "build_result": "BUILD SUCCESSFUL in 4m 21s",
+  "tasks": "212 actionable tasks: 210 executed, 2 up-to-date",
+  "command": "python toolchain/run.py toolchain/gradle-9.6.0/bin/gradle -p Moth clean :core:test :app:testLocalDebugUnitTest :app:lintLocalDebug :app:processLocalReleaseManifest :app:assembleLocalDebug :app:assembleLabDebug :app:assembleLocalDebugAndroidTest :app:assembleLabDebugAndroidTest :app:assembleLocalRelease --no-build-cache --no-daemon",
+  "source_aggregate_sha256": "1731ce5a22ca64414528658745fae7ec41ba7bc97bda6e8c06be0b33f40bd6a1",
+  "source_file_count": 85,
   "source_unchanged_during_build": true,
-  "base_commit_at_build_start": "1b3457126b1a9abe13aee0c2e3db8e23133a8ee6",
-  "base_commit_at_build_end": "4a0fdb8ca721d70c0e61e45b2e4996cd7daea0bb",
+  "base_commit_at_build_start": "306fe908b8b15890e01f2aa92480d8f425a83470",
+  "base_commit_at_build_end": "306fe908b8b15890e01f2aa92480d8f425a83470",
   "base_commit_note": "Build used the recorded working-tree source; base commits alone do not identify all then-uncommitted integration files.",
   "test_suites": [
     {
@@ -85,45 +85,46 @@
   ],
   "artifacts": [
     {
+      "path": "app/build/outputs/apk/androidTest/lab/debug/app-lab-debug-androidTest.apk",
+      "bytes": 2909154,
+      "sha256": "d575a1c98b0dd0fae01806fb6f730a8d8ad956cc018f9ce3d13e33bb5480252d",
+      "kind": "debug-signed instrumentation APK; requires its corresponding debug app",
+      "apk_signature_verified": true
+    },
+    {
       "path": "app/build/outputs/apk/androidTest/local/debug/app-local-debug-androidTest.apk",
-      "bytes": 2571864,
-      "sha256": "d8acb3cc307971db7fa72338cd038ff73daabb26f27485b1bda038efbf3e6af3",
-      "kind": "debug-signed test artifact",
+      "bytes": 2853776,
+      "sha256": "a29afb7282ce10fc7d7c09bd8a17118aed95e706c93b0a3aa1b58f3fa5dcb6ff",
+      "kind": "debug-signed instrumentation APK; requires its corresponding debug app",
       "apk_signature_verified": true
     },
     {
       "path": "app/build/outputs/apk/lab/debug/app-lab-debug.apk",
-      "bytes": 37018790,
-      "sha256": "5b527f20d5e07b6d954d9cd2548f8e1b8169a547eeca2fcaea11ce80f91d2ebe",
-      "kind": "debug-signed test artifact",
+      "bytes": 37057298,
+      "sha256": "6c375a6dfeaba0401042371abe1c0113132912623a331a9e5ed1cb81d777f960",
+      "kind": "debug-signed synthetic lab test app",
       "apk_signature_verified": true,
       "compiled_observation_enabled_false": true,
       "packaged_observation_xml_capabilities_false": true
     },
     {
       "path": "app/build/outputs/apk/local/debug/app-local-debug.apk",
-      "bytes": 37018188,
-      "sha256": "3e18584e89ace9e1697ebb76eec3e3e587299b47fadf8b6de6902135a5682220",
-      "kind": "debug-signed test artifact",
+      "bytes": 37056692,
+      "sha256": "60ad8314f1e7b45064f6ec32b5754de98839ff9858dba78d6ae895377460c14f",
+      "kind": "debug-signed local test app",
       "apk_signature_verified": true,
       "compiled_observation_enabled_false": true,
       "packaged_observation_xml_capabilities_false": true
     },
     {
       "path": "app/build/outputs/apk/local/release/app-local-release-unsigned.apk",
-      "bytes": 3014855,
-      "sha256": "4bfff1d1349080bb749b3310b2694eddf1f4d6127812fc020548533491509009",
-      "kind": "unsigned release build for shrinker/size verification",
+      "bytes": 3020591,
+      "sha256": "3abde753e71be8b6b40702f7d01d8795046f5cac161dcf0a702e63b74c39a92f",
+      "kind": "unsigned minified release build for shrinker/size verification",
       "compiled_observation_enabled_false": true,
       "packaged_observation_xml_capabilities_false": true
     }
   ],
-  "instrumentation": {
-    "authored_tests": 12,
-    "compiled_and_packaged": true,
-    "executed": 0,
-    "blocker": "No attached Android device; host lacks supported hardware virtualization for the available emulator."
-  },
   "test_totals": {
     "tests": 81,
     "failures": 0,
@@ -132,11 +133,10 @@
   },
   "lint": {
     "errors": 0,
-    "warnings": 26,
+    "warnings": 25,
     "ids": {
       "OldTargetApi": 1,
       "UnusedAttribute": 1,
-      "NewerVersionAvailable": 1,
       "PluralsCandidate": 4,
       "UnusedResources": 11,
       "UseKtx": 4,
@@ -144,148 +144,794 @@
       "RtlHardcoded": 2
     }
   },
-  "repository_guard": "PASS with generated local variant manifests",
-  "preview_manifest": "artifacts/previews/render-manifest.json",
-  "preview_count": 28,
-  "remote_integration": {
-    "runtime_commit": "faff6b772d4fc3aa980df0470440fb7a3ae66320",
-    "runtime_commit_url": "https://github.com/DecoyINDIA/Moth/commit/faff6b772d4fc3aa980df0470440fb7a3ae66320",
-    "source_file_count": 75,
-    "source_aggregate_sha256": "2a68e163e6c82fbe805521d501f48fe283fd47b12623b19b8a18a736471f2510",
-    "all_recorded_source_git_blobs_match": true,
-    "notes": [
-      "The recorded build used a working tree during serialized task integration. This remote commit contains every recorded build input byte.",
-      "Later documentation/evidence commits do not change the tested runtime revision.",
-      "This establishes source binding; it does not claim byte-identical APK reproducibility across hosts or signing keys."
-    ],
-    "ci_configuration_commit": "420ded5f49f6acba2d84136645a9c461614517a8",
-    "ci_change_scope": "Pinned Android SDK bootstrap only; all 75 recorded Android build inputs unchanged.",
-    "reviewed_integration_file_count": 89
-  },
-  "remote_ci": {
-    "id": 46691529061,
-    "head_sha": "420ded5f49f6acba2d84136645a9c461614517a8",
-    "status": "completed",
-    "conclusion": "success",
-    "url": "https://github.com/DecoyINDIA/Moth/actions/runs/46691529061",
-    "created_at": "2026-12-01T16:28:11Z",
-    "updated_at": "2026-12-01T16:34:35Z",
-    "jobs": [
-      {
-        "id": 142799959563,
-        "name": "android",
-        "status": "completed",
-        "conclusion": "success",
-        "started_at": "2026-12-01T16:28:14Z",
-        "completed_at": "2026-12-01T16:34:34Z",
-        "steps": [
-          {
-            "name": "Set up job",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "Run gradle/actions/setup-gradle@0b6dd653ba04f4f93bf581ec31e66cbd7dcb644d",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "Set up Android command-line tools",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "Install Android platform",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "Verify repository boundaries",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "Core tests, Android tests, lint and debug artifacts",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "Verify packaged local permissions",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "Post Run gradle/actions/setup-gradle@0b6dd653ba04f4f93bf581ec31e66cbd7dcb644d",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "Complete job",
-            "status": "completed",
-            "conclusion": "success"
-          }
+  "instrumentation": {
+    "authored_tests": 36,
+    "shared_local_authored_methods": 30,
+    "lab_only_authored_methods": 6,
+    "compiled_and_packaged": true,
+    "executed_on_build_host": 0,
+    "host_limitation": "No attached Android device; this build host lacks supported hardware virtualization for its emulator.",
+    "remote_execution": {
+      "status": "passed",
+      "evidence_recorded_separately": true,
+      "scope": "Source-specific API30/API35-16KiB/API36 matrix passed142 invocations with no failures or skips at the recorded runtime revision;36 unique authored methods. Earlier failed runs remain separate retained evidence. Physical-device, real-feed and broader accessibility gates remain open.",
+      "workflow": ".github/workflows/device-verification.yml",
+      "orchestration_script": "scripts/run_device_checks.sh",
+      "expected_local_cases": 22,
+      "expected_filtered_lab_cases": 6,
+      "expected_direct_recovery_phase_invocations": 3,
+      "expected_direct_retention_expiry_invocations": 1,
+      "expected_direct_settings_phase_invocations": 15,
+      "settings_fault_modes": [
+        "corrupt",
+        "missing",
+        "empty",
+        "io_directory",
+        "history_parent_denied"
+      ],
+      "expected_appearance_invocations_on_api36": 1,
+      "explicit_classes": {
+        "com.moth.app.MothProcessRecoveryInstrumentedTest": [
+          "prepareDurableManualCheckpoint",
+          "recoverCheckpointInNewProcess",
+          "verifyIdempotenceAndCleanOwnedFixture"
+        ],
+        "com.moth.app.MothSettingsRecoveryInstrumentedTest": [
+          "preparePolicyAndEncryptedHistory",
+          "verifyUnreadableSettingsKeepHistoryClosed",
+          "verifyColdLockAndExplicitReset"
+        ],
+        "com.moth.app.MothRetentionExpiryInstrumentedTest": [
+          "failedNaturalPruneHidesOnlyExpiredHistoryAndLocksUntilExplicitCleanup"
+        ],
+        "com.moth.app.MothAppearanceInstrumentedTest": [
+          "narrowLargeTextNavigationAndNativeAppearanceRemainUsable"
         ]
       },
+      "recovery_class": "com.moth.app.MothProcessRecoveryInstrumentedTest",
+      "recovery_methods": [
+        "prepareDurableManualCheckpoint",
+        "recoverCheckpointInNewProcess",
+        "verifyIdempotenceAndCleanOwnedFixture"
+      ],
+      "recovery_excluded_from_regular_run": true,
+      "source_sha": "1f15812491db78e38dd753a49d4a539167808bf9",
+      "run_id": 46728111353,
+      "executed_invocations": 142,
+      "failed_invocations": 0,
+      "passed_invocations": 142,
+      "skipped_invocations": 0
+    },
+    "variants": {
+      "local": {
+        "apk": "app/build/outputs/apk/androidTest/local/debug/app-local-debug-androidTest.apk",
+        "compiled_test_methods": 30,
+        "defined_classes": [
+          {
+            "class": "com.moth.app.MothAppearanceInstrumentedTest",
+            "source": "app/src/androidTest/kotlin/com/moth/app/MothAppearanceInstrumentedTest.kt",
+            "dex_entry": "classes3.dex",
+            "defined_test_methods": [
+              "narrowLargeTextNavigationAndNativeAppearanceRemainUsable"
+            ],
+            "all_expected_methods_have_code": true
+          },
+          {
+            "class": "com.moth.app.MothControllerInstrumentedTest",
+            "source": "app/src/androidTest/kotlin/com/moth/app/MothControllerInstrumentedTest.kt",
+            "dex_entry": "classes3.dex",
+            "defined_test_methods": [
+              "backgroundPauseAndActivityRecreationPreserveManualProvenance",
+              "historyOffAndOnCannotResurrectSavedOrUnsavedPrefixes",
+              "deleteAllAndUnderThirteenEraseStorageAndRejectRestrictedActions"
+            ],
+            "all_expected_methods_have_code": true
+          },
+          {
+            "class": "com.moth.app.MothExportInstrumentedTest",
+            "source": "app/src/androidTest/kotlin/com/moth/app/MothExportInstrumentedTest.kt",
+            "dex_entry": "classes3.dex",
+            "defined_test_methods": [
+              "exportPreservesProvenanceAndRecoversFromWriteFailureWhileUnderThirteenIsDenied"
+            ],
+            "all_expected_methods_have_code": true
+          },
+          {
+            "class": "com.moth.app.MothProcessRecoveryInstrumentedTest",
+            "source": "app/src/androidTest/kotlin/com/moth/app/MothProcessRecoveryInstrumentedTest.kt",
+            "dex_entry": "classes3.dex",
+            "defined_test_methods": [
+              "prepareDurableManualCheckpoint",
+              "recoverCheckpointInNewProcess",
+              "verifyIdempotenceAndCleanOwnedFixture"
+            ],
+            "all_expected_methods_have_code": true
+          },
+          {
+            "class": "com.moth.app.MothRetentionExpiryInstrumentedTest",
+            "source": "app/src/androidTest/kotlin/com/moth/app/MothRetentionExpiryInstrumentedTest.kt",
+            "dex_entry": "classes3.dex",
+            "defined_test_methods": [
+              "failedNaturalPruneHidesOnlyExpiredHistoryAndLocksUntilExplicitCleanup"
+            ],
+            "all_expected_methods_have_code": true
+          },
+          {
+            "class": "com.moth.app.MothSettingsRecoveryInstrumentedTest",
+            "source": "app/src/androidTest/kotlin/com/moth/app/MothSettingsRecoveryInstrumentedTest.kt",
+            "dex_entry": "classes3.dex",
+            "defined_test_methods": [
+              "preparePolicyAndEncryptedHistory",
+              "verifyUnreadableSettingsKeepHistoryClosed",
+              "verifyColdLockAndExplicitReset"
+            ],
+            "all_expected_methods_have_code": true
+          },
+          {
+            "class": "com.moth.app.MothStorageFaultInstrumentedTest",
+            "source": "app/src/androidTest/kotlin/com/moth/app/MothStorageFaultInstrumentedTest.kt",
+            "dex_entry": "classes3.dex",
+            "defined_test_methods": [
+              "failedFinishPreservesAuthenticatedCiphertextAndRetriesWithoutDuplication",
+              "failedHistoryOffKeepsRestrictionAndCannotResurrectSavedOrUnsavedPrefixes",
+              "failedDeleteAllHidesRecordsAndBlocksDurableTimersUntilSuccessfulRetry",
+              "failedUnderThirteenErasePersistsRestrictionAndRejectsAgeLooseningUntilRetry",
+              "failedRestrictionWriteAndEraseRetainThePendingHistoryOffIntentOnRetry"
+            ],
+            "all_expected_methods_have_code": true
+          },
+          {
+            "class": "com.moth.app.data.EncryptedHistoryInstrumentedTest",
+            "source": "app/src/androidTest/kotlin/com/moth/app/data/EncryptedHistoryInstrumentedTest.kt",
+            "dex_entry": "classes4.dex",
+            "defined_test_methods": [
+              "authenticatedRoundTripDoesNotStorePlaintextRecords",
+              "tamperedCiphertextIsRejectedAndNeverSilentlyReplaced",
+              "deletionRemovesCiphertextAndItsScopedKeystoreKey",
+              "installedLocalManifestDisablesBackupAndNetworkPermission"
+            ],
+            "all_expected_methods_have_code": true
+          },
+          {
+            "class": "com.moth.app.ui.MothSafetyUiTest",
+            "source": "app/src/androidTest/kotlin/com/moth/app/ui/MothSafetyUiTest.kt",
+            "dex_entry": "classes3.dex",
+            "defined_test_methods": [
+              "onboardingRequiresAnIntentionalStepBeforeAgeConfiguration",
+              "underThirteenHasNoTimerOrComparisonAffordance",
+              "manualTimerHasExplicitAccessibleProvenance",
+              "deletingLocalDataRequiresConfirmationAndEmitsOnlyAfterConfirming",
+              "recoveryAtLargeTextStartsAtTheHeadingAndKeepsItsControlsReachable",
+              "retentionChoiceUsesTheSameSupportedBoundaryAsPersistence",
+              "dailyRecapOpensItsSessionAndDoneReturnsToThatDay",
+              "staleSyntheticSnapshotDoesNotExposeItsOldBand",
+              "sparseSyntheticCohortDoesNotExposeAnAttachedBand"
+            ],
+            "all_expected_methods_have_code": true
+          }
+        ],
+        "ci_execution_filter": "com.moth.app.MothControllerInstrumentedTest,com.moth.app.MothExportInstrumentedTest,com.moth.app.MothStorageFaultInstrumentedTest,com.moth.app.data.EncryptedHistoryInstrumentedTest,com.moth.app.ui.MothSafetyUiTest",
+        "ci_expected_cases": 22,
+        "additional_direct_recovery_phase_invocations": 3,
+        "additional_direct_retention_expiry_invocations": 1,
+        "additional_direct_settings_phase_invocations": 15,
+        "additional_direct_appearance_invocations_api36": 1
+      },
+      "lab": {
+        "apk": "app/build/outputs/apk/androidTest/lab/debug/app-lab-debug-androidTest.apk",
+        "compiled_test_methods": 36,
+        "defined_classes": [
+          {
+            "class": "com.moth.app.MothAppearanceInstrumentedTest",
+            "source": "app/src/androidTest/kotlin/com/moth/app/MothAppearanceInstrumentedTest.kt",
+            "dex_entry": "classes4.dex",
+            "defined_test_methods": [
+              "narrowLargeTextNavigationAndNativeAppearanceRemainUsable"
+            ],
+            "all_expected_methods_have_code": true
+          },
+          {
+            "class": "com.moth.app.MothControllerInstrumentedTest",
+            "source": "app/src/androidTest/kotlin/com/moth/app/MothControllerInstrumentedTest.kt",
+            "dex_entry": "classes4.dex",
+            "defined_test_methods": [
+              "backgroundPauseAndActivityRecreationPreserveManualProvenance",
+              "historyOffAndOnCannotResurrectSavedOrUnsavedPrefixes",
+              "deleteAllAndUnderThirteenEraseStorageAndRejectRestrictedActions"
+            ],
+            "all_expected_methods_have_code": true
+          },
+          {
+            "class": "com.moth.app.MothExportInstrumentedTest",
+            "source": "app/src/androidTest/kotlin/com/moth/app/MothExportInstrumentedTest.kt",
+            "dex_entry": "classes4.dex",
+            "defined_test_methods": [
+              "exportPreservesProvenanceAndRecoversFromWriteFailureWhileUnderThirteenIsDenied"
+            ],
+            "all_expected_methods_have_code": true
+          },
+          {
+            "class": "com.moth.app.MothProcessRecoveryInstrumentedTest",
+            "source": "app/src/androidTest/kotlin/com/moth/app/MothProcessRecoveryInstrumentedTest.kt",
+            "dex_entry": "classes4.dex",
+            "defined_test_methods": [
+              "prepareDurableManualCheckpoint",
+              "recoverCheckpointInNewProcess",
+              "verifyIdempotenceAndCleanOwnedFixture"
+            ],
+            "all_expected_methods_have_code": true
+          },
+          {
+            "class": "com.moth.app.MothRetentionExpiryInstrumentedTest",
+            "source": "app/src/androidTest/kotlin/com/moth/app/MothRetentionExpiryInstrumentedTest.kt",
+            "dex_entry": "classes4.dex",
+            "defined_test_methods": [
+              "failedNaturalPruneHidesOnlyExpiredHistoryAndLocksUntilExplicitCleanup"
+            ],
+            "all_expected_methods_have_code": true
+          },
+          {
+            "class": "com.moth.app.MothSettingsRecoveryInstrumentedTest",
+            "source": "app/src/androidTest/kotlin/com/moth/app/MothSettingsRecoveryInstrumentedTest.kt",
+            "dex_entry": "classes4.dex",
+            "defined_test_methods": [
+              "preparePolicyAndEncryptedHistory",
+              "verifyUnreadableSettingsKeepHistoryClosed",
+              "verifyColdLockAndExplicitReset"
+            ],
+            "all_expected_methods_have_code": true
+          },
+          {
+            "class": "com.moth.app.MothStorageFaultInstrumentedTest",
+            "source": "app/src/androidTest/kotlin/com/moth/app/MothStorageFaultInstrumentedTest.kt",
+            "dex_entry": "classes4.dex",
+            "defined_test_methods": [
+              "failedFinishPreservesAuthenticatedCiphertextAndRetriesWithoutDuplication",
+              "failedHistoryOffKeepsRestrictionAndCannotResurrectSavedOrUnsavedPrefixes",
+              "failedDeleteAllHidesRecordsAndBlocksDurableTimersUntilSuccessfulRetry",
+              "failedUnderThirteenErasePersistsRestrictionAndRejectsAgeLooseningUntilRetry",
+              "failedRestrictionWriteAndEraseRetainThePendingHistoryOffIntentOnRetry"
+            ],
+            "all_expected_methods_have_code": true
+          },
+          {
+            "class": "com.moth.app.data.EncryptedHistoryInstrumentedTest",
+            "source": "app/src/androidTest/kotlin/com/moth/app/data/EncryptedHistoryInstrumentedTest.kt",
+            "dex_entry": "classes5.dex",
+            "defined_test_methods": [
+              "authenticatedRoundTripDoesNotStorePlaintextRecords",
+              "tamperedCiphertextIsRejectedAndNeverSilentlyReplaced",
+              "deletionRemovesCiphertextAndItsScopedKeystoreKey",
+              "installedLocalManifestDisablesBackupAndNetworkPermission"
+            ],
+            "all_expected_methods_have_code": true
+          },
+          {
+            "class": "com.moth.app.ui.MothSafetyUiTest",
+            "source": "app/src/androidTest/kotlin/com/moth/app/ui/MothSafetyUiTest.kt",
+            "dex_entry": "classes4.dex",
+            "defined_test_methods": [
+              "onboardingRequiresAnIntentionalStepBeforeAgeConfiguration",
+              "underThirteenHasNoTimerOrComparisonAffordance",
+              "manualTimerHasExplicitAccessibleProvenance",
+              "deletingLocalDataRequiresConfirmationAndEmitsOnlyAfterConfirming",
+              "recoveryAtLargeTextStartsAtTheHeadingAndKeepsItsControlsReachable",
+              "retentionChoiceUsesTheSameSupportedBoundaryAsPersistence",
+              "dailyRecapOpensItsSessionAndDoneReturnsToThatDay",
+              "staleSyntheticSnapshotDoesNotExposeItsOldBand",
+              "sparseSyntheticCohortDoesNotExposeAnAttachedBand"
+            ],
+            "all_expected_methods_have_code": true
+          },
+          {
+            "class": "com.moth.app.MothComparisonLifecycleInstrumentedTest",
+            "source": "app/src/androidTestLab/kotlin/com/moth/app/MothComparisonLifecycleInstrumentedTest.kt",
+            "dex_entry": "classes4.dex",
+            "defined_test_methods": [
+              "liveUiUpdatesStopAndLeavingTheScreenCannotRestoreTheBand",
+              "backgroundAndAgeRestrictionStopTheOwnerUntilAnExplicitNewRun",
+              "sameTurnRunAndStopCannotRestoreTheBand"
+            ],
+            "all_expected_methods_have_code": true
+          },
+          {
+            "class": "com.moth.app.network.ComparisonLabInstrumentedTest",
+            "source": "app/src/androidTestLab/kotlin/com/moth/app/network/ComparisonLabInstrumentedTest.kt",
+            "dex_entry": "classes3.dex",
+            "defined_test_methods": [
+              "liveUpdatesUseTheMatchingCutoffAndDeleteTheirFixture",
+              "sparseCohortNeverDisplaysAComparisonBand",
+              "anActuallyExpiredSnapshotLosesItsBand"
+            ],
+            "all_expected_methods_have_code": true
+          }
+        ],
+        "ci_execution_filter": "com.moth.app.MothComparisonLifecycleInstrumentedTest,com.moth.app.network.ComparisonLabInstrumentedTest",
+        "ci_expected_cases": 6,
+        "additional_direct_recovery_phase_invocations": 0,
+        "additional_direct_retention_expiry_invocations": 0,
+        "additional_direct_settings_phase_invocations": 0,
+        "additional_direct_appearance_invocations_api36": 0
+      }
+    },
+    "test_classes_absent_from_app_apks": {
+      "app/build/outputs/apk/local/debug/app-local-debug.apk": true,
+      "app/build/outputs/apk/lab/debug/app-lab-debug.apk": true,
+      "app/build/outputs/apk/local/release/app-local-release-unsigned.apk": true
+    }
+  },
+  "repository_guard": "PASS with generated local variant manifests",
+  "preview_manifest": "artifacts/previews/render-manifest.json",
+  "preview_count": 32,
+  "preview_visual_review_status": "PASS WITH NON-BLOCKING VIEWPORT LIMITATIONS",
+  "preview_validation": {
+    "source_inputs_verified": 18,
+    "all_unchanged": true,
+    "rerendered_in_this_build": true,
+    "current_ui_revision_was_rendered_and_reviewed": true,
+    "independent_review_file_hash_verified": true,
+    "original_render_date_utc": "2026-12-01T19:30:37.862544+00:00",
+    "independent_review": "artifacts/previews/independent-review-mth015-width.json",
+    "independent_review_sha256": "a5158bb2396e9c112454d93b35337e9a240b9df8b853596a3a941f1aac3e2d33",
+    "same_pngs_as_prior": 30,
+    "changed_pngs_individually_reviewed": [
+      "PreviewTodayLargeText",
+      "PreviewRtlLargeText"
+    ],
+    "native_runtime_verdict": "PASS for the source-specific API36 MainActivity appearance case at320dp/200% font scale, with unchanged complete-label/overflow/48dp/inset assertions and restored AVD configuration; light/dark full-window captures inspected. Captured scroll-viewport limits and full accessibility/physical-device gates remain.",
+    "native_runtime_run_id": 46728111353,
+    "native_runtime_source_sha": "1f15812491db78e38dd753a49d4a539167808bf9",
+    "native_runtime_evidence": "device-run.json"
+  },
+  "native_alignment": {
+    "report": "artifacts/verification/final/native-alignment.json",
+    "app_apks": 3,
+    "native_entries": 24,
+    "packaging_verdict": "PASS",
+    "runtime_verdict": "Not executed on build host; separate source-bound device evidence required."
+  },
+  "r8_constructor_retention": {
+    "report": "artifacts/verification/final/r8-viewmodel-retention.json",
+    "static_verdict": "PASS",
+    "runtime_verdict": "Not executed on build host."
+  },
+  "unsigned_release_signature": {
+    "report": "artifacts/verification/final/unsigned-release-signature.json",
+    "expected_unsigned": true,
+    "production_signing": false
+  },
+  "repository_guard_regressions": {
+    "checked_at_utc": "2026-12-01T19:30:16.832601+00:00",
+    "command": "python3 -m unittest discover -s scripts -p test_repository_guard.py -v",
+    "tests": 9,
+    "failures": 0,
+    "errors": 0,
+    "exit_code": 0,
+    "result": "PASS",
+    "test_source_sha256": "eb5732b33f0d37f503d43db7e9946c15bddab234faa940f55843f9b3d72b2a5d",
+    "guard_source_sha256": "6ae3b11bfca15600885558121e7927361a0b90db81659a739f4f7538402c2a2b"
+  },
+  "previous_evidence_preservation": "artifacts/verification/pre-mth015-width/preservation-manifest.json",
+  "preview_review_bound_at_utc": "2026-12-01T19:34:29.880047+00:00",
+  "remote_integration": {
+    "runtime_commit": "1f15812491db78e38dd753a49d4a539167808bf9",
+    "runtime_commit_url": "https://github.com/DecoyINDIA/Moth/commit/1f15812491db78e38dd753a49d4a539167808bf9",
+    "source_file_count": 85,
+    "source_aggregate_sha256": "1731ce5a22ca64414528658745fae7ec41ba7bc97bda6e8c06be0b33f40bd6a1",
+    "independent_remote_binding": "PASS",
+    "all_recorded_source_git_blobs_match": true,
+    "reviewed_integration_file_count": 103,
+    "tree_sha": "a01ae6d3c11ee4a13eb6b4dd68e87ee6c4ab8273",
+    "ci_configuration_commit": "1f15812491db78e38dd753a49d4a539167808bf9",
+    "evidence": "independent-remote-binding.json",
+    "notes": [
+      "Build used explicitly recorded working-tree inputs before serialized task integration.",
+      "GitHub Actions rebuilds these inputs with its own debug key; byte-identical APKs across hosts are not claimed."
+    ]
+  },
+  "remote_ci": {
+    "id": 46728110687,
+    "head_sha": "1f15812491db78e38dd753a49d4a539167808bf9",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/DecoyINDIA/Moth/actions/runs/46728110687",
+    "created_at": "2026-12-01T19:35:49Z",
+    "updated_at": "2026-12-01T19:38:36Z",
+    "jobs": [
       {
-        "id": 142799960326,
+        "id": 142931638524,
         "name": "comparison",
         "status": "completed",
         "conclusion": "success",
-        "started_at": "2026-12-01T16:28:14Z",
-        "completed_at": "2026-12-01T16:28:20Z",
         "steps": [
           {
             "name": "Set up job",
             "status": "completed",
-            "conclusion": "success"
+            "conclusion": "success",
+            "number": 1
           },
           {
             "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
             "status": "completed",
-            "conclusion": "success"
+            "conclusion": "success",
+            "number": 2
           },
           {
             "name": "Comparison and privacy regression tests",
             "status": "completed",
-            "conclusion": "success"
+            "conclusion": "success",
+            "number": 3
           },
           {
             "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
             "status": "completed",
-            "conclusion": "success"
+            "conclusion": "success",
+            "number": 6
           },
           {
             "name": "Complete job",
             "status": "completed",
-            "conclusion": "success"
+            "conclusion": "success",
+            "number": 7
+          }
+        ]
+      },
+      {
+        "id": 142931639236,
+        "name": "android",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run gradle/actions/setup-gradle@0b6dd653ba04f4f93bf581ec31e66cbd7dcb644d",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Set up Android command-line tools",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Install Android platform",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Verify repository boundaries",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Core tests, Android tests, lint and debug artifacts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Verify packaged local permissions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Post Run gradle/actions/setup-gradle@0b6dd653ba04f4f93bf581ec31e66cbd7dcb644d",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18
+          },
+          {
+            "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21
           }
         ]
       }
     ]
+  },
+  "remote_device_run": {
+    "id": 46728111353,
+    "head_sha": "1f15812491db78e38dd753a49d4a539167808bf9",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/DecoyINDIA/Moth/actions/runs/46728111353",
+    "unique_authored_methods": 36,
+    "scope": "Source-specific emulator evidence; physical-device, real-feed, expert and public-release gates remain open.",
+    "jobs": [
+      {
+        "id": 142931640568,
+        "case": "minimum-api30",
+        "status": "completed",
+        "conclusion": "success",
+        "actual_api": 30,
+        "page_size_bytes": 4096,
+        "local": {
+          "expected": 22,
+          "xml_files": [
+            "artifacts/device/local/xml/debug/flavors/local/TEST-test(AVD) - 11-_app-local.xml"
+          ],
+          "tests": 22,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "lab": {
+          "expected": 6,
+          "xml_files": [
+            "artifacts/device/lab/xml/debug/flavors/lab/TEST-test(AVD) - 11-_app-lab.xml"
+          ],
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "recovery_phases_passed": 3,
+        "natural_expiry_passed": true,
+        "settings_phases_passed": 15,
+        "settings_cross_phase_passed": true,
+        "appearance": {
+          "required": false,
+          "result": null,
+          "configuration_restored": null
+        },
+        "executed_invocations": 47,
+        "passed_invocations": 47,
+        "failed_invocations": 0,
+        "skipped_invocations": 0,
+        "debug_launch_passed": true,
+        "minified_launch_passed": true,
+        "performance": {
+          "passed": true,
+          "requested_samples": 30,
+          "completed_samples": 30,
+          "statistics": {
+            "am_start_total_time_ms": {
+              "n": 30,
+              "median": 888.0,
+              "minimum": 700,
+              "maximum": 1316,
+              "sample_p95_nearest_rank": 1297,
+              "sample_p95_rank": 29
+            },
+            "idle_total_pss_kib": {
+              "n": 30,
+              "median": 26426.5,
+              "minimum": 26220,
+              "maximum": 26567
+            },
+            "interpretation": "Descriptive sample statistics only; nearest-rank p95 is sorted sample ceil(0.95*n). No population tail estimate, stabilization guarantee or phone-budget pass."
+          },
+          "performance_budget_verdict": "NOT ASSESSED",
+          "result_file": "artifacts/device/performance/result.json"
+        },
+        "valid_performance_samples": 30,
+        "artifact_id": 15531867956,
+        "artifact_sha256": "b2f185eb231f66332666fc64c08a156cd18d928c7517cae693b022e31f9d55ab",
+        "artifact_bytes": 1042513,
+        "raw_evidence": "artifacts/device-runs/46728111353/moth-device-minimum-api30-1f15812491db78e38dd753a49d4a539167808bf9",
+        "independent_review": "artifacts/device-runs/46728111353/independent-minimum-api30-review.json"
+      },
+      {
+        "id": 142931641022,
+        "case": "pages16k-api35",
+        "status": "completed",
+        "conclusion": "success",
+        "actual_api": 35,
+        "page_size_bytes": 16384,
+        "local": {
+          "expected": 22,
+          "xml_files": [
+            "artifacts/device/local/xml/debug/flavors/local/TEST-test(AVD) - 15-_app-local.xml"
+          ],
+          "tests": 22,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "lab": {
+          "expected": 6,
+          "xml_files": [
+            "artifacts/device/lab/xml/debug/flavors/lab/TEST-test(AVD) - 15-_app-lab.xml"
+          ],
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "recovery_phases_passed": 3,
+        "natural_expiry_passed": true,
+        "settings_phases_passed": 15,
+        "settings_cross_phase_passed": true,
+        "appearance": {
+          "required": false,
+          "result": null,
+          "configuration_restored": null
+        },
+        "executed_invocations": 47,
+        "passed_invocations": 47,
+        "failed_invocations": 0,
+        "skipped_invocations": 0,
+        "debug_launch_passed": true,
+        "minified_launch_passed": true,
+        "performance": {
+          "passed": true,
+          "requested_samples": 30,
+          "completed_samples": 30,
+          "statistics": {
+            "am_start_total_time_ms": {
+              "n": 30,
+              "median": 955.0,
+              "minimum": 677,
+              "maximum": 1167,
+              "sample_p95_nearest_rank": 1107,
+              "sample_p95_rank": 29
+            },
+            "idle_total_pss_kib": {
+              "n": 30,
+              "median": 23360.0,
+              "minimum": 22935,
+              "maximum": 24760
+            },
+            "interpretation": "Descriptive sample statistics only; nearest-rank p95 is sorted sample ceil(0.95*n). No population tail estimate, stabilization guarantee or phone-budget pass."
+          },
+          "performance_budget_verdict": "NOT ASSESSED",
+          "result_file": "artifacts/device/performance/result.json"
+        },
+        "valid_performance_samples": 30,
+        "artifact_id": 15531697630,
+        "artifact_sha256": "600a5eab75f8f85d652c553631087b7ea8539f678274562554e6343e4fa53b10",
+        "artifact_bytes": 1031598,
+        "raw_evidence": "artifacts/device-runs/46728111353/moth-device-pages16k-api35-1f15812491db78e38dd753a49d4a539167808bf9",
+        "independent_review": "artifacts/device-runs/46728111353/independent-pages16k-api35-review.json"
+      },
+      {
+        "id": 142931641149,
+        "case": "target-api36",
+        "status": "completed",
+        "conclusion": "success",
+        "actual_api": 36,
+        "page_size_bytes": 4096,
+        "local": {
+          "expected": 22,
+          "xml_files": [
+            "artifacts/device/local/xml/debug/flavors/local/TEST-test(AVD) - 16-_app-local.xml"
+          ],
+          "tests": 22,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "lab": {
+          "expected": 6,
+          "xml_files": [
+            "artifacts/device/lab/xml/debug/flavors/lab/TEST-test(AVD) - 16-_app-lab.xml"
+          ],
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "recovery_phases_passed": 3,
+        "natural_expiry_passed": true,
+        "settings_phases_passed": 15,
+        "settings_cross_phase_passed": true,
+        "appearance": {
+          "required": true,
+          "result": {
+            "class": "com.moth.app.MothAppearanceInstrumentedTest",
+            "method": "narrowLargeTextNavigationAndNativeAppearanceRemainUsable",
+            "checks": {
+              "command_succeeded": true,
+              "one_junit_method_passed": true,
+              "no_failure_marker": true,
+              "no_failed_test_status": true,
+              "completed_instrumentation": true,
+              "selected_class": true,
+              "selected_method": true,
+              "result_reported": true,
+              "owned_fixture": true,
+              "source_revision": true
+            },
+            "facts": {
+              "moth_appearance_api": "36",
+              "moth_appearance_density_dpi": "480",
+              "moth_appearance_font_scale": "2.0",
+              "moth_appearance_height_dp": "640",
+              "moth_appearance_nonce": "bb2ebbee8a0e4401bf947ccf49670d3c9b4cd0e9764d9cca",
+              "moth_appearance_result": "PASS",
+              "moth_appearance_width_dp": "320",
+              "moth_source_sha": "1f15812491db78e38dd753a49d4a539167808bf9"
+            },
+            "passed": true
+          },
+          "configuration_restored": true
+        },
+        "executed_invocations": 48,
+        "passed_invocations": 48,
+        "failed_invocations": 0,
+        "skipped_invocations": 0,
+        "debug_launch_passed": true,
+        "minified_launch_passed": true,
+        "performance": {
+          "passed": true,
+          "requested_samples": 30,
+          "completed_samples": 30,
+          "statistics": {
+            "am_start_total_time_ms": {
+              "n": 30,
+              "median": 1308.0,
+              "minimum": 1193,
+              "maximum": 1484,
+              "sample_p95_nearest_rank": 1455,
+              "sample_p95_rank": 29
+            },
+            "idle_total_pss_kib": {
+              "n": 30,
+              "median": 20600.5,
+              "minimum": 20192,
+              "maximum": 20677
+            },
+            "interpretation": "Descriptive sample statistics only; nearest-rank p95 is sorted sample ceil(0.95*n). No population tail estimate, stabilization guarantee or phone-budget pass."
+          },
+          "performance_budget_verdict": "NOT ASSESSED",
+          "result_file": "artifacts/device/performance/result.json"
+        },
+        "valid_performance_samples": 30,
+        "artifact_id": 15533500691,
+        "artifact_sha256": "d377d8192372e1fc4378ebc5a561ca98b45d22361b8597218428a27f84d31ed5",
+        "artifact_bytes": 1203930,
+        "raw_evidence": "artifacts/device-runs/46728111353/moth-device-target-api36-1f15812491db78e38dd753a49d4a539167808bf9",
+        "independent_review": "artifacts/device-runs/46728111353/independent-target-api36-review.json"
+      }
+    ],
+    "totals": {
+      "executed_invocations": 142,
+      "failed_invocations": 0,
+      "skipped_invocations": 0,
+      "passed_invocations": 142,
+      "completed_performance_samples": 90,
+      "valid_performance_samples": 90
+    }
   }
 }

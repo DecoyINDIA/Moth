@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.moth.core.MeasurementTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-01T16:15:29.248Z" hostname="873666fe7138" time="0.013">
+<testsuite name="com.moth.core.MeasurementTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-01T19:25:43.551Z" hostname="873666fe7138" time="0.012">
   <properties/>
   <testcase name="screen lock revocation and app switch close at known boundary" classname="com.moth.core.MeasurementTest" time="0.004"/>
-  <testcase name="approval matches exact version detector Android version and package" classname="com.moth.core.MeasurementTest" time="0.001"/>
-  <testcase name="missing index and unknown layout fail closed" classname="com.moth.core.MeasurementTest" time="0.0"/>
+  <testcase name="approval matches exact version detector Android version and package" classname="com.moth.core.MeasurementTest" time="0.0"/>
+  <testcase name="missing index and unknown layout fail closed" classname="com.moth.core.MeasurementTest" time="0.001"/>
   <testcase name="approval expires during stationary dwell without waiting for another feed event" classname="com.moth.core.MeasurementTest" time="0.0"/>
-  <testcase name="X is separate and never uses a pager assumption" classname="com.moth.core.MeasurementTest" time="0.003"/>
-  <testcase name="monotonic reset ends session without subtracting or adding a gap" classname="com.moth.core.MeasurementTest" time="0.0"/>
-  <testcase name="synthetic evidence remains synthetic in records" classname="com.moth.core.MeasurementTest" time="0.001"/>
-  <testcase name="comments pause feed time and returning to same exposure does not recount" classname="com.moth.core.MeasurementTest" time="0.0"/>
+  <testcase name="X is separate and never uses a pager assumption" classname="com.moth.core.MeasurementTest" time="0.002"/>
+  <testcase name="monotonic reset ends session without subtracting or adding a gap" classname="com.moth.core.MeasurementTest" time="0.001"/>
+  <testcase name="synthetic evidence remains synthetic in records" classname="com.moth.core.MeasurementTest" time="0.0"/>
+  <testcase name="comments pause feed time and returning to same exposure does not recount" classname="com.moth.core.MeasurementTest" time="0.001"/>
   <testcase name="index domain reset invalidates complete count" classname="com.moth.core.MeasurementTest" time="0.0"/>
-  <testcase name="unknown intervals do not become feed time and partial count is hidden" classname="com.moth.core.MeasurementTest" time="0.001"/>
+  <testcase name="unknown intervals do not become feed time and partial count is hidden" classname="com.moth.core.MeasurementTest" time="0.0"/>
   <testcase name="user pause remains paused through feed events until explicit resume and a new signal" classname="com.moth.core.MeasurementTest" time="0.0"/>
   <testcase name="default registries never advertise real support" classname="com.moth.core.MeasurementTest" time="0.001"/>
   <testcase name="first exposure requires minimum dwell and duplicate events do not recount" classname="com.moth.core.MeasurementTest" time="0.0"/>
   <testcase name="unexpected version stops counting and checkpoint never backfills a restart" classname="com.moth.core.MeasurementTest" time="0.0"/>
-  <testcase name="real approval requires an explicit device profile" classname="com.moth.core.MeasurementTest" time="0.001"/>
-  <testcase name="manual stopwatch excludes paused time and never supplies a count" classname="com.moth.core.MeasurementTest" time="0.0"/>
+  <testcase name="real approval requires an explicit device profile" classname="com.moth.core.MeasurementTest" time="0.0"/>
+  <testcase name="manual stopwatch excludes paused time and never supplies a count" classname="com.moth.core.MeasurementTest" time="0.001"/>
   <testcase name="reverse scrolling and revisits are exposures without unique content identity" classname="com.moth.core.MeasurementTest" time="0.0"/>
   <testcase name="rapid flick and skipped indices do not invent unseen items" classname="com.moth.core.MeasurementTest" time="0.0"/>
   <testcase name="stationary video time is counted without repeated exposure increments" classname="com.moth.core.MeasurementTest" time="0.0"/>

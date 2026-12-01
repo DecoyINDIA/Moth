@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.moth.app.copy.CopyResolverTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-01T16:15:47.538Z" hostname="873666fe7138" time="0.126">
+<testsuite name="com.moth.app.copy.CopyResolverTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-01T19:26:02.544Z" hostname="873666fe7138" time="0.133">
   <properties/>
-  <testcase name="malformed or undeclared template variables fall back safely" classname="com.moth.app.copy.CopyResolverTest" time="0.06"/>
-  <testcase name="missing values never become zero or literal placeholders" classname="com.moth.app.copy.CopyResolverTest" time="0.01"/>
-  <testcase name="missing locale has global preview fallback without an invented regional claim" classname="com.moth.app.copy.CopyResolverTest" time="0.012"/>
+  <testcase name="malformed or undeclared template variables fall back safely" classname="com.moth.app.copy.CopyResolverTest" time="0.057"/>
+  <testcase name="missing values never become zero or literal placeholders" classname="com.moth.app.copy.CopyResolverTest" time="0.013"/>
+  <testcase name="missing locale has global preview fallback without an invented regional claim" classname="com.moth.app.copy.CopyResolverTest" time="0.013"/>
   <testcase name="city roasts and unsolicited humor remain disabled even with an approval fixture" classname="com.moth.app.copy.CopyResolverTest" time="0.0"/>
-  <testcase name="every bundled research entry is denied in normal runtime even with all contextual gates true" classname="com.moth.app.copy.CopyResolverTest" time="0.026"/>
+  <testcase name="every bundled research entry is denied in normal runtime even with all contextual gates true" classname="com.moth.app.copy.CopyResolverTest" time="0.032"/>
   <testcase name="all six preview packs resolve only eligible recap wording" classname="com.moth.app.copy.CopyResolverTest" time="0.004"/>
   <testcase name="an explicit selected regional playful preview stays a labeled draft" classname="com.moth.app.copy.CopyResolverTest" time="0.0"/>
   <testcase name="approved status without evidence does not authorize runtime copy" classname="com.moth.app.copy.CopyResolverTest" time="0.0"/>
-  <testcase name="invalid approval date and a higher reviewed age floor fail closed" classname="com.moth.app.copy.CopyResolverTest" time="0.002"/>
-  <testcase name="preview requires explicit request known eligible age and selected playful tone" classname="com.moth.app.copy.CopyResolverTest" time="0.0"/>
+  <testcase name="invalid approval date and a higher reviewed age floor fail closed" classname="com.moth.app.copy.CopyResolverTest" time="0.001"/>
+  <testcase name="preview requires explicit request known eligible age and selected playful tone" classname="com.moth.app.copy.CopyResolverTest" time="0.001"/>
   <testcase name="unknown or under thirteen age can never enter normal catalog runtime" classname="com.moth.app.copy.CopyResolverTest" time="0.0"/>
-  <testcase name="stale or ineligible comparisons never get a factual band sentence" classname="com.moth.app.copy.CopyResolverTest" time="0.007"/>
+  <testcase name="stale or ineligible comparisons never get a factual band sentence" classname="com.moth.app.copy.CopyResolverTest" time="0.006"/>
   <testcase name="manual or app time cannot qualify a measured count template" classname="com.moth.app.copy.CopyResolverTest" time="0.001"/>
-  <testcase name="fallback never escalates plain tone and labels reject control character injection" classname="com.moth.app.copy.CopyResolverTest" time="0.001"/>
+  <testcase name="fallback never escalates plain tone and labels reject control character injection" classname="com.moth.app.copy.CopyResolverTest" time="0.002"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

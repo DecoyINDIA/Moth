@@ -1,5 +1,5 @@
 {
-  "checked_at_utc": "2026-12-01T16:19:32.876152+00:00",
+  "checked_at_utc": "2026-12-01T19:30:16.364908+00:00",
   "scope": "Read-only APK ELF/program-header and ZIP packaging inspection; not runtime compatibility verification.",
   "primary_reference": "https://developer.android.com/guide/practices/page-sizes",
   "primary_reference_checked": "2026-12-01",
@@ -13,7 +13,7 @@
   "artifacts": [
     {
       "path": "app/build/outputs/apk/local/debug/app-local-debug.apk",
-      "apk_sha256": "3e18584e89ace9e1697ebb76eec3e3e587299b47fadf8b6de6902135a5682220",
+      "apk_sha256": "60ad8314f1e7b45064f6ec32b5754de98839ff9858dba78d6ae895377460c14f",
       "zipalign": {
         "command": "zipalign -c -P 16 4 app/build/outputs/apk/local/debug/app-local-debug.apk",
         "exit_code": 0,
@@ -29,7 +29,7 @@
           "bytes": 9952,
           "sha256": "17ee8d0a8f3c2a7b7b2f0b4e1a93c09e4fbdd1c9bfb335fee238c2767c2c03c1",
           "compression": "stored",
-          "zip_data_offset": 36143104,
+          "zip_data_offset": 36175872,
           "zip_data_offset_mod_16k": 0,
           "load_segments": [
             {
@@ -103,7 +103,7 @@
           "bytes": 10376,
           "sha256": "11bd2537cc881528f7a249a74e42b87ff779ef99617b7cb93146ae9c1866a2d6",
           "compression": "stored",
-          "zip_data_offset": 36159488,
+          "zip_data_offset": 36192256,
           "zip_data_offset_mod_16k": 0,
           "load_segments": [
             {
@@ -188,7 +188,7 @@
           "bytes": 7224,
           "sha256": "fb5c883968299dda07f2c8552f506aa69a7fff988f8f56285744e08797c4f7cc",
           "compression": "stored",
-          "zip_data_offset": 36175872,
+          "zip_data_offset": 36208640,
           "zip_data_offset_mod_16k": 0,
           "load_segments": [
             {
@@ -262,7 +262,7 @@
           "bytes": 5864,
           "sha256": "59a012cc84a626d52786eb91d12c94fc0be3088dc3bf3ca3ef2b1f4c63e7ef46",
           "compression": "stored",
-          "zip_data_offset": 36192256,
+          "zip_data_offset": 36225024,
           "zip_data_offset_mod_16k": 0,
           "load_segments": [
             {
@@ -336,7 +336,7 @@
           "bytes": 8312,
           "sha256": "eec49b40872d5cde5f5156c22c94eee46beaa2d03f603eafc7700c1e7ab7070c",
           "compression": "stored",
-          "zip_data_offset": 36208640,
+          "zip_data_offset": 36241408,
           "zip_data_offset_mod_16k": 0,
           "load_segments": [
             {
@@ -410,7 +410,7 @@
           "bytes": 6424,
           "sha256": "0c89f3452dc26e63d5cb0ca583857ff05a8c00584f89c3fe3ced94461f14e87e",
           "compression": "stored",
-          "zip_data_offset": 36225024,
+          "zip_data_offset": 36257792,
           "zip_data_offset_mod_16k": 0,
           "load_segments": [
             {
@@ -484,7 +484,7 @@
           "bytes": 10104,
           "sha256": "c48fe70862aae15ba6fdb173d31a0285b3ae7ae2588f5d724f8d502a2208364c",
           "compression": "stored",
-          "zip_data_offset": 36241408,
+          "zip_data_offset": 36274176,
           "zip_data_offset_mod_16k": 0,
           "load_segments": [
             {
@@ -558,7 +558,7 @@
           "bytes": 7424,
           "sha256": "e52c438933dd5b7347199cedd14d4c2fb552d300e190282405d5f022dc4d73d9",
           "compression": "stored",
-          "zip_data_offset": 36257792,
+          "zip_data_offset": 36290560,
           "zip_data_offset_mod_16k": 0,
           "load_segments": [
             {
@@ -633,7 +633,7 @@
     },
     {
       "path": "app/build/outputs/apk/lab/debug/app-lab-debug.apk",
-      "apk_sha256": "5b527f20d5e07b6d954d9cd2548f8e1b8169a547eeca2fcaea11ce80f91d2ebe",
+      "apk_sha256": "6c375a6dfeaba0401042371abe1c0113132912623a331a9e5ed1cb81d777f960",
       "zipalign": {
         "command": "zipalign -c -P 16 4 app/build/outputs/apk/lab/debug/app-lab-debug.apk",
         "exit_code": 0,
@@ -649,7 +649,7 @@
           "bytes": 9952,
           "sha256": "17ee8d0a8f3c2a7b7b2f0b4e1a93c09e4fbdd1c9bfb335fee238c2767c2c03c1",
           "compression": "stored",
-          "zip_data_offset": 36143104,
+          "zip_data_offset": 36175872,
           "zip_data_offset_mod_16k": 0,
           "load_segments": [
             {
@@ -723,7 +723,7 @@
           "bytes": 10376,
           "sha256": "11bd2537cc881528f7a249a74e42b87ff779ef99617b7cb93146ae9c1866a2d6",
           "compression": "stored",
-          "zip_data_offset": 36159488,
+          "zip_data_offset": 36192256,
           "zip_data_offset_mod_16k": 0,
           "load_segments": [
             {
@@ -808,7 +808,7 @@
           "bytes": 7224,
           "sha256": "fb5c883968299dda07f2c8552f506aa69a7fff988f8f56285744e08797c4f7cc",
           "compression": "stored",
-          "zip_data_offset": 36175872,
+          "zip_data_offset": 36208640,
           "zip_data_offset_mod_16k": 0,
           "load_segments": [
             {
@@ -882,7 +882,7 @@
           "bytes": 5864,
           "sha256": "59a012cc84a626d52786eb91d12c94fc0be3088dc3bf3ca3ef2b1f4c63e7ef46",
           "compression": "stored",
-          "zip_data_offset": 36192256,
+          "zip_data_offset": 36225024,
           "zip_data_offset_mod_16k": 0,
           "load_segments": [
             {
@@ -956,7 +956,7 @@
           "bytes": 8312,
           "sha256": "eec49b40872d5cde5f5156c22c94eee46beaa2d03f603eafc7700c1e7ab7070c",
           "compression": "stored",
-          "zip_data_offset": 36208640,
+          "zip_data_offset": 36241408,
           "zip_data_offset_mod_16k": 0,
           "load_segments": [
             {
@@ -1030,7 +1030,7 @@
           "bytes": 6424,
           "sha256": "0c89f3452dc26e63d5cb0ca583857ff05a8c00584f89c3fe3ced94461f14e87e",
           "compression": "stored",
-          "zip_data_offset": 36225024,
+          "zip_data_offset": 36257792,
           "zip_data_offset_mod_16k": 0,
           "load_segments": [
             {
@@ -1104,7 +1104,7 @@
           "bytes": 10104,
           "sha256": "c48fe70862aae15ba6fdb173d31a0285b3ae7ae2588f5d724f8d502a2208364c",
           "compression": "stored",
-          "zip_data_offset": 36241408,
+          "zip_data_offset": 36274176,
           "zip_data_offset_mod_16k": 0,
           "load_segments": [
             {
@@ -1178,7 +1178,7 @@
           "bytes": 7424,
           "sha256": "e52c438933dd5b7347199cedd14d4c2fb552d300e190282405d5f022dc4d73d9",
           "compression": "stored",
-          "zip_data_offset": 36257792,
+          "zip_data_offset": 36290560,
           "zip_data_offset_mod_16k": 0,
           "load_segments": [
             {
@@ -1253,7 +1253,7 @@
     },
     {
       "path": "app/build/outputs/apk/local/release/app-local-release-unsigned.apk",
-      "apk_sha256": "4bfff1d1349080bb749b3310b2694eddf1f4d6127812fc020548533491509009",
+      "apk_sha256": "3abde753e71be8b6b40702f7d01d8795046f5cac161dcf0a702e63b74c39a92f",
       "zipalign": {
         "command": "zipalign -c -P 16 4 app/build/outputs/apk/local/release/app-local-release-unsigned.apk",
         "exit_code": 0,
@@ -1873,5 +1873,5 @@
     }
   ],
   "all_app_apks_pass_packaging_checks": true,
-  "runtime_16k_verification": "NOT EXECUTED: no available Android device or supported accelerated emulator."
+  "runtime_16k_verification": "NOT EXECUTED ON BUILD HOST; this packaging report makes no runtime verdict. See separately recorded GitHub emulator evidence."
 }

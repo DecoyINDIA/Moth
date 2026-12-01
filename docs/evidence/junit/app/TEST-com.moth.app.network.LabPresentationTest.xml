@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.moth.app.network.LabPresentationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-01T16:15:47.716Z" hostname="873666fe7138" time="0.001">
+<testsuite name="com.moth.app.network.LabPresentationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-01T19:26:02.724Z" hostname="873666fe7138" time="0.002">
   <properties/>
   <testcase name="a response already expired in the command queue never becomes ready" classname="com.moth.app.network.LabPresentationTest" time="0.001"/>
-  <testcase name="queued response preserves a more recent user input and the distinct cutoff receipt" classname="com.moth.app.network.LabPresentationTest" time="0.0"/>
+  <testcase name="queued response preserves a more recent user input and the distinct cutoff receipt" classname="com.moth.app.network.LabPresentationTest" time="0.001"/>
   <testcase name="missing freshness evidence fails closed even if response says ready" classname="com.moth.app.network.LabPresentationTest" time="0.0"/>
   <testcase name="stop removes the whole snapshot while keeping the selected fixture input" classname="com.moth.app.network.LabPresentationTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>

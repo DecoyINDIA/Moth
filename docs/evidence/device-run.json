@@ -1,0 +1,264 @@
+{
+  "id": 46728111353,
+  "head_sha": "1f15812491db78e38dd753a49d4a539167808bf9",
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/DecoyINDIA/Moth/actions/runs/46728111353",
+  "unique_authored_methods": 36,
+  "scope": "Source-specific emulator evidence; physical-device, real-feed, expert and public-release gates remain open.",
+  "jobs": [
+    {
+      "id": 142931640568,
+      "case": "minimum-api30",
+      "status": "completed",
+      "conclusion": "success",
+      "actual_api": 30,
+      "page_size_bytes": 4096,
+      "local": {
+        "expected": 22,
+        "xml_files": [
+          "artifacts/device/local/xml/debug/flavors/local/TEST-test(AVD) - 11-_app-local.xml"
+        ],
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "lab": {
+        "expected": 6,
+        "xml_files": [
+          "artifacts/device/lab/xml/debug/flavors/lab/TEST-test(AVD) - 11-_app-lab.xml"
+        ],
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "recovery_phases_passed": 3,
+      "natural_expiry_passed": true,
+      "settings_phases_passed": 15,
+      "settings_cross_phase_passed": true,
+      "appearance": {
+        "required": false,
+        "result": null,
+        "configuration_restored": null
+      },
+      "executed_invocations": 47,
+      "passed_invocations": 47,
+      "failed_invocations": 0,
+      "skipped_invocations": 0,
+      "debug_launch_passed": true,
+      "minified_launch_passed": true,
+      "performance": {
+        "passed": true,
+        "requested_samples": 30,
+        "completed_samples": 30,
+        "statistics": {
+          "am_start_total_time_ms": {
+            "n": 30,
+            "median": 888.0,
+            "minimum": 700,
+            "maximum": 1316,
+            "sample_p95_nearest_rank": 1297,
+            "sample_p95_rank": 29
+          },
+          "idle_total_pss_kib": {
+            "n": 30,
+            "median": 26426.5,
+            "minimum": 26220,
+            "maximum": 26567
+          },
+          "interpretation": "Descriptive sample statistics only; nearest-rank p95 is sorted sample ceil(0.95*n). No population tail estimate, stabilization guarantee or phone-budget pass."
+        },
+        "performance_budget_verdict": "NOT ASSESSED",
+        "result_file": "artifacts/device/performance/result.json"
+      },
+      "valid_performance_samples": 30,
+      "artifact_id": 15531867956,
+      "artifact_sha256": "b2f185eb231f66332666fc64c08a156cd18d928c7517cae693b022e31f9d55ab",
+      "artifact_bytes": 1042513,
+      "raw_evidence": "artifacts/device-runs/46728111353/moth-device-minimum-api30-1f15812491db78e38dd753a49d4a539167808bf9",
+      "independent_review": "artifacts/device-runs/46728111353/independent-minimum-api30-review.json"
+    },
+    {
+      "id": 142931641022,
+      "case": "pages16k-api35",
+      "status": "completed",
+      "conclusion": "success",
+      "actual_api": 35,
+      "page_size_bytes": 16384,
+      "local": {
+        "expected": 22,
+        "xml_files": [
+          "artifacts/device/local/xml/debug/flavors/local/TEST-test(AVD) - 15-_app-local.xml"
+        ],
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "lab": {
+        "expected": 6,
+        "xml_files": [
+          "artifacts/device/lab/xml/debug/flavors/lab/TEST-test(AVD) - 15-_app-lab.xml"
+        ],
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "recovery_phases_passed": 3,
+      "natural_expiry_passed": true,
+      "settings_phases_passed": 15,
+      "settings_cross_phase_passed": true,
+      "appearance": {
+        "required": false,
+        "result": null,
+        "configuration_restored": null
+      },
+      "executed_invocations": 47,
+      "passed_invocations": 47,
+      "failed_invocations": 0,
+      "skipped_invocations": 0,
+      "debug_launch_passed": true,
+      "minified_launch_passed": true,
+      "performance": {
+        "passed": true,
+        "requested_samples": 30,
+        "completed_samples": 30,
+        "statistics": {
+          "am_start_total_time_ms": {
+            "n": 30,
+            "median": 955.0,
+            "minimum": 677,
+            "maximum": 1167,
+            "sample_p95_nearest_rank": 1107,
+            "sample_p95_rank": 29
+          },
+          "idle_total_pss_kib": {
+            "n": 30,
+            "median": 23360.0,
+            "minimum": 22935,
+            "maximum": 24760
+          },
+          "interpretation": "Descriptive sample statistics only; nearest-rank p95 is sorted sample ceil(0.95*n). No population tail estimate, stabilization guarantee or phone-budget pass."
+        },
+        "performance_budget_verdict": "NOT ASSESSED",
+        "result_file": "artifacts/device/performance/result.json"
+      },
+      "valid_performance_samples": 30,
+      "artifact_id": 15531697630,
+      "artifact_sha256": "600a5eab75f8f85d652c553631087b7ea8539f678274562554e6343e4fa53b10",
+      "artifact_bytes": 1031598,
+      "raw_evidence": "artifacts/device-runs/46728111353/moth-device-pages16k-api35-1f15812491db78e38dd753a49d4a539167808bf9",
+      "independent_review": "artifacts/device-runs/46728111353/independent-pages16k-api35-review.json"
+    },
+    {
+      "id": 142931641149,
+      "case": "target-api36",
+      "status": "completed",
+      "conclusion": "success",
+      "actual_api": 36,
+      "page_size_bytes": 4096,
+      "local": {
+        "expected": 22,
+        "xml_files": [
+          "artifacts/device/local/xml/debug/flavors/local/TEST-test(AVD) - 16-_app-local.xml"
+        ],
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "lab": {
+        "expected": 6,
+        "xml_files": [
+          "artifacts/device/lab/xml/debug/flavors/lab/TEST-test(AVD) - 16-_app-lab.xml"
+        ],
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "recovery_phases_passed": 3,
+      "natural_expiry_passed": true,
+      "settings_phases_passed": 15,
+      "settings_cross_phase_passed": true,
+      "appearance": {
+        "required": true,
+        "result": {
+          "class": "com.moth.app.MothAppearanceInstrumentedTest",
+          "method": "narrowLargeTextNavigationAndNativeAppearanceRemainUsable",
+          "checks": {
+            "command_succeeded": true,
+            "one_junit_method_passed": true,
+            "no_failure_marker": true,
+            "no_failed_test_status": true,
+            "completed_instrumentation": true,
+            "selected_class": true,
+            "selected_method": true,
+            "result_reported": true,
+            "owned_fixture": true,
+            "source_revision": true
+          },
+          "facts": {
+            "moth_appearance_api": "36",
+            "moth_appearance_density_dpi": "480",
+            "moth_appearance_font_scale": "2.0",
+            "moth_appearance_height_dp": "640",
+            "moth_appearance_nonce": "bb2ebbee8a0e4401bf947ccf49670d3c9b4cd0e9764d9cca",
+            "moth_appearance_result": "PASS",
+            "moth_appearance_width_dp": "320",
+            "moth_source_sha": "1f15812491db78e38dd753a49d4a539167808bf9"
+          },
+          "passed": true
+        },
+        "configuration_restored": true
+      },
+      "executed_invocations": 48,
+      "passed_invocations": 48,
+      "failed_invocations": 0,
+      "skipped_invocations": 0,
+      "debug_launch_passed": true,
+      "minified_launch_passed": true,
+      "performance": {
+        "passed": true,
+        "requested_samples": 30,
+        "completed_samples": 30,
+        "statistics": {
+          "am_start_total_time_ms": {
+            "n": 30,
+            "median": 1308.0,
+            "minimum": 1193,
+            "maximum": 1484,
+            "sample_p95_nearest_rank": 1455,
+            "sample_p95_rank": 29
+          },
+          "idle_total_pss_kib": {
+            "n": 30,
+            "median": 20600.5,
+            "minimum": 20192,
+            "maximum": 20677
+          },
+          "interpretation": "Descriptive sample statistics only; nearest-rank p95 is sorted sample ceil(0.95*n). No population tail estimate, stabilization guarantee or phone-budget pass."
+        },
+        "performance_budget_verdict": "NOT ASSESSED",
+        "result_file": "artifacts/device/performance/result.json"
+      },
+      "valid_performance_samples": 30,
+      "artifact_id": 15533500691,
+      "artifact_sha256": "d377d8192372e1fc4378ebc5a561ca98b45d22361b8597218428a27f84d31ed5",
+      "artifact_bytes": 1203930,
+      "raw_evidence": "artifacts/device-runs/46728111353/moth-device-target-api36-1f15812491db78e38dd753a49d4a539167808bf9",
+      "independent_review": "artifacts/device-runs/46728111353/independent-target-api36-review.json"
+    }
+  ],
+  "totals": {
+    "executed_invocations": 142,
+    "failed_invocations": 0,
+    "skipped_invocations": 0,
+    "passed_invocations": 142,
+    "completed_performance_samples": 90,
+    "valid_performance_samples": 90
+  }
+}

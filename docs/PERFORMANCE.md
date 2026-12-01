@@ -32,7 +32,7 @@ History is a bounded aggregate file; no raw event stream is retained. Its whole-
 
 JVM tests verify bounded storage, monotonic intervals and suppression logic. Headless Compose renders verify specific visible layouts, not frame timing, battery, touch response or system overlays. Actual build duration, artifact bytes and source binding belong in [verification.json](evidence/verification.json). The artifact-size gate is evaluated from those bytes; no repeated physical-device performance budget has a measured result.
 
-The corrected host build at source aggregate `f927a9dc77c431ce062c78916acd74f3a8e03d8da76677efbd8e8d65c6141b21` produced the following application packages. Both explicit artifact-size budgets pass; APK size is not installed size or process memory.
+The corrected host build at source aggregate `1731ce5a22ca64414528658745fae7ec41ba7bc97bda6e8c06be0b33f40bd6a1` produced the following application packages. Both explicit artifact-size budgets pass; APK size is not installed size or process memory.
 
 | Application artifact | Actual bytes | MiB | Applicable size budget |
 |---|---:|---:|---|
@@ -48,7 +48,31 @@ The earlier passing API 30/36 launch smokes at `9415c800` recorded one `am start
 
 MTH-017 adds a separate procedure after successful TEST-signed minified startup. On each owned API 30, API 36 and API 35/16 KiB image, it requests 30 returning process-cold launches while preserving application data. Each sample must prove no Moth process after force-stop, a successful `am start -W`, the correct resumed activity, a stable process ID and an unambiguous total PSS from that process after a fixed two-second idle interval. The installed APK hash, source SHA, image fingerprint, page size, AVD and display/font settings are recorded. No page-cache flush, app-data reset or production signing occurs in this procedure.
 
-The collector retains every raw command result, including failures. It reports median, range and the descriptive nearest-rank sample p95 for `TotalTime`, plus median and range for idle total PSS. Invalid or incomplete samples fail the procedure; there is no new latency or memory pass threshold for a shared CI runner. `TotalTime` is not the Macrobenchmark first-useful-frame metric. Two seconds of idle time does not establish steady-state memory, and these samples cannot satisfy the proposed phone, active-history, battery, overlay or frame-rendering budgets. Actual corrected-source observations are pending; compilation and parser controls alone are not measurements.
+The collector retains every raw command result, including failures. It reports median, range and the descriptive nearest-rank sample p95 for `TotalTime`, plus median and range for idle total PSS. Invalid or incomplete samples fail the procedure; there is no new latency or memory pass threshold for a shared CI runner. `TotalTime` is not the Macrobenchmark first-useful-frame metric. Two seconds of idle time does not establish steady-state memory, and these samples cannot satisfy the proposed phone, active-history, battery, overlay or frame-rendering budgets.
+
+The first complete observations were recorded at `306fe908` in run `46723321337`. Both successful images have 30 raw samples and 346 command records independently checked against source, installed TEST-signed APK, actual image/page size, process identity and configuration. The workload is the empty onboarding screen after a separately recorded fresh-install launch; each measured restart retains app data. No user history or active feed is involved.
+
+| Emulator | Samples | TotalTime median / sample p95 / range (ms) | Idle total PSS median / range (KiB) |
+|---|---:|---|---|
+| API 30, x86_64, 4 KiB | 30 | 786.5 / 965 / 519–1,009 | 26,693 / 26,210–26,800 |
+| API 35, x86_64, 16 KiB | 30 | 839 / 946 / 765–1,008 | 22,831 / 22,530–23,483 |
+| API 36 | 0 | Not reached after appearance failure | Not reached |
+
+These historical observations remain under `artifacts/device-runs/46723321337/`; the API 36 failure and unexecuted measurements are preserved. They do not establish an operating-system performance comparison.
+
+### Current source observations
+
+The complete [run 46728111353](https://github.com/DecoyINDIA/Moth/actions/runs/46728111353) at `1f15812491db78e38dd753a49d4a539167808bf9` produced **90 valid observations: 30 on each image**. The same bounded procedure, unchanged collector and explicit process/source/APK checks apply. All 1,038 retained command records and raw samples are available under `artifacts/device-runs/46728111353/`; independent review is recorded in [MTH-017](reviews/MTH-017.md). These are separate measurements, not 90 additional JUnit tests.
+
+| Emulator | Samples | TotalTime median / sample p95 / range (ms) | Idle total PSS median / range (KiB) |
+|---|---:|---|---|
+| API 30, x86_64, 4 KiB | 30 | 888 / 1,297 / 700–1,316 | 26,426.5 / 26,220–26,567 |
+| API 35, x86_64, 16 KiB | 30 | 955 / 1,107 / 677–1,167 | 23,360 / 22,935–24,760 |
+| API 36, x86_64, 4 KiB | 30 | 1,308 / 1,455 / 1,193–1,484 | 20,600.5 / 20,192–20,677 |
+
+The collector prescribes a two-second idle interval for each sample. Raw command records retain durations but lack absolute timestamps, so the individual intervals are source-reviewed rather than independently remeasured from per-sample clock records.
+
+The empty-onboarding workload, shared CI hardware and separate images prevent causal or cross-OS performance conclusions. These observations do not assess first-install key creation, active history, warm startup, first useful frame, frame pacing, overlay latency, physical memory pressure or battery overhead. Representative device budgets remain open. The installed minified copies were TEST-signed only; no production key was created or used.
 
 An initial concurrent Gradle/R8/lint run lost its daemon without a reported cause. The daemon log did not identify an out-of-memory or fatal JVM failure, and cgroup memory telemetry was unavailable. A clean serialized retry succeeded in 4m17s with one worker and a 1536 MiB Gradle heap. Those empirically working bounds became the checked-in defaults. Build-host duration is not Android startup performance.
 

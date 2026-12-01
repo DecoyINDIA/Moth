@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.moth.core.PolicyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-01T16:15:29.264Z" hostname="873666fe7138" time="0.011">
+<testsuite name="com.moth.core.PolicyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-01T19:25:43.571Z" hostname="873666fe7138" time="0.007">
   <properties/>
-  <testcase name="adult-only jurisdiction excludes teens even with all other reviews" classname="com.moth.core.PolicyTest" time="0.006"/>
+  <testcase name="adult-only jurisdiction excludes teens even with all other reviews" classname="com.moth.core.PolicyTest" time="0.005"/>
   <testcase name="no region approval permits manual tools except under thirteen" classname="com.moth.core.PolicyTest" time="0.0"/>
   <testcase name="adult or older teen review cannot unlock younger teens" classname="com.moth.core.PolicyTest" time="0.001"/>
   <testcase name="real comparison stays gated without all external reviews" classname="com.moth.core.PolicyTest" time="0.0"/>

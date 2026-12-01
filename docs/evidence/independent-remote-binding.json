@@ -1,0 +1,436 @@
+{
+  "reviewer": "independent integrated_audit",
+  "checked_at_utc": "2026-12-01T19:36:44.375113+00:00",
+  "source_sha": "1f15812491db78e38dd753a49d4a539167808bf9",
+  "tree_sha": "a01ae6d3c11ee4a13eb6b4dd68e87ee6c4ab8273",
+  "parent_sha": "306fe908b8b15890e01f2aa92480d8f425a83470",
+  "remote_main_confirmed": true,
+  "full_remote_tree_entries": 241,
+  "remote_tree_truncated": false,
+  "reviewed_blob_count": 103,
+  "all_remote_blobs_match": true,
+  "build_inputs": 85,
+  "build_aggregate": "1731ce5a22ca64414528658745fae7ec41ba7bc97bda6e8c06be0b33f40bd6a1",
+  "all_built_inputs_match": true,
+  "changed_reviewed_inputs_from_306fe908": [
+    "app/src/main/kotlin/com/moth/app/ui/MothApp.kt"
+  ],
+  "gradlew_executable": true,
+  "helper_invoked_through_bash": true,
+  "collector_invoked_through_python": true,
+  "files": {
+    ".gitattributes": {
+      "sha256": "c2ea671d0553643281059f29304cef88a95d5c626c05d6da9f4b779ce98251ac",
+      "git_blob_sha1": "350174674e91d57ee6655f3398a737e7881789c4"
+    },
+    ".github/workflows/device-verification.yml": {
+      "sha256": "b6434cf731e762e468f8932d2af0f70cabc3b5bd334a9e33a7e16dae4bca0a55",
+      "git_blob_sha1": "e624de29f41ba10c5c8036472253fe171a770f85"
+    },
+    ".github/workflows/verify.yml": {
+      "sha256": "f1e921aedf2397308da62dc884f2c7b680144d065d3d4a0279e0e164e545b568",
+      "git_blob_sha1": "6c692bd359e0b49c2a9d39289d76318ba9c0c842"
+    },
+    "app/build.gradle.kts": {
+      "sha256": "14a8ebfad819c9ed64af3117e8696cb22abdacbe4672cd6f0f50fb7d46611c01",
+      "git_blob_sha1": "9aed5c1412cea4fdb37474408ab4c25c416cde20"
+    },
+    "app/proguard-rules.pro": {
+      "sha256": "238d29509b7c290bd7a07428bbd285fc2d188d5a8dc9c6fe411290b399426fce",
+      "git_blob_sha1": "f45f5dcb2cf4cd823005b9c977aaa64bfea8cef6"
+    },
+    "app/src/androidTest/kotlin/com/moth/app/MothAppearanceInstrumentedTest.kt": {
+      "sha256": "7ad7cdfee596c2f12f1bcc81a2ac8423abf43583b0ad56a8bb614609240269b0",
+      "git_blob_sha1": "7225d17d4fd8f488b3c988733446e8b77b93944f"
+    },
+    "app/src/androidTest/kotlin/com/moth/app/MothControllerInstrumentedTest.kt": {
+      "sha256": "ca564fde83e4ff338bfd95b835f0182f663a072287a017d853ff679903168b12",
+      "git_blob_sha1": "0220c6cf86f3c212c4bf97e623469463e45b8b31"
+    },
+    "app/src/androidTest/kotlin/com/moth/app/MothExportInstrumentedTest.kt": {
+      "sha256": "fcdc31510c0064120dc9ef2451dfb6f23e9e3fbf6e424c6483cc38bb170dd1e6",
+      "git_blob_sha1": "8295e782d8d78293b983f61705f751ed7643b89d"
+    },
+    "app/src/androidTest/kotlin/com/moth/app/MothProcessRecoveryInstrumentedTest.kt": {
+      "sha256": "f2c8e613892c2befb9f69321fdcc08c943c669f853a971ded08221a938821571",
+      "git_blob_sha1": "7e556790e2d03d7a08c42490b59cf5d1d7db894c"
+    },
+    "app/src/androidTest/kotlin/com/moth/app/MothRetentionExpiryInstrumentedTest.kt": {
+      "sha256": "158d7fb47070a445167be014f9112eacf8855b08bd556459995c2fdcb98e2e12",
+      "git_blob_sha1": "0a8d82cbff322a0dcf58081b06445f3c8c1ea0b2"
+    },
+    "app/src/androidTest/kotlin/com/moth/app/MothSettingsRecoveryInstrumentedTest.kt": {
+      "sha256": "b1a131566ec6077c61652f70d87fa56b3ab1d5645f6d342ec9b5367bd5a14ece",
+      "git_blob_sha1": "00935b03c246ac4516ca3545cf92e9ca9131336d"
+    },
+    "app/src/androidTest/kotlin/com/moth/app/MothStorageFaultInstrumentedTest.kt": {
+      "sha256": "7cb6f2af4321fd02b8ab4c2e73cf1c0d2c597f484317a5bd9bd705dccfbf1539",
+      "git_blob_sha1": "74d850239b0619e2fd008cebe133bff751fb2055"
+    },
+    "app/src/androidTest/kotlin/com/moth/app/data/EncryptedHistoryInstrumentedTest.kt": {
+      "sha256": "8a87a49d476d6b9a52992fa762cfb9904979d21128552d88663e943917e536b4",
+      "git_blob_sha1": "46d28716c85accfa079fe661d22e72e999e471d1"
+    },
+    "app/src/androidTest/kotlin/com/moth/app/ui/MothSafetyUiTest.kt": {
+      "sha256": "6bb24f85147d2ac230b7c03c641bcfcc7682289a4dedb39e310c1c637c614949",
+      "git_blob_sha1": "0b561e709e0de2a7a002b036cc8d74ca0d452568"
+    },
+    "app/src/androidTestLab/kotlin/com/moth/app/MothComparisonLifecycleInstrumentedTest.kt": {
+      "sha256": "15f6692e0f390745baf2644f9ded75672b08231142a495fefb3a64b92f9a976e",
+      "git_blob_sha1": "a8b93f77a7acac526936ac5d6dcf37156a5735ea"
+    },
+    "app/src/androidTestLab/kotlin/com/moth/app/network/ComparisonLabInstrumentedTest.kt": {
+      "sha256": "ce87b33bd32c42d357e3ae5a6247044448294f40845e910aaba633c01c991680",
+      "git_blob_sha1": "5e871c1294923dd582bf35e9aba729f240341d66"
+    },
+    "app/src/debug/kotlin/com/moth/app/ui/MothPreviews.kt": {
+      "sha256": "3b63e387a3daea20ddcad9243584e38b7af01466b6d13da2ebc6e5f9460bf1b0",
+      "git_blob_sha1": "ffee0e9b5a0c5cb41ba8363569aefad3e5d6db18"
+    },
+    "app/src/lab/AndroidManifest.xml": {
+      "sha256": "5e97257b61be4755374e68bb05cc4eee6652e2a9b796276c004a3393b2ca15e6",
+      "git_blob_sha1": "9293f08ff341ec4d7f27a313ac5dd39327f975ca"
+    },
+    "app/src/lab/res/xml/lab_network_security.xml": {
+      "sha256": "9575233dc672c9442966c351b3b06a80df499ac18de17c7726330142da9a47be",
+      "git_blob_sha1": "ddaa86a4992e00059affd3a0c797ea47f0639529"
+    },
+    "app/src/main/AndroidManifest.xml": {
+      "sha256": "4d7668169fc1ae53cfe99f85da838d6b65a109ddead10a2f5db6bc13f2af1a21",
+      "git_blob_sha1": "3792697277904f4baad404a4981999cab2f95605"
+    },
+    "app/src/main/assets/THIRD_PARTY_NOTICES.txt": {
+      "sha256": "cbf8be598db6e926f2a83ed5793b3738235dacde6d8b415d470b5eedf17ec7d0",
+      "git_blob_sha1": "9d9505f885e958aa19aa2396923b05f81a0bb586"
+    },
+    "app/src/main/assets/copy/en-001.json": {
+      "sha256": "600a0a182b7ddbfea77c8b1dc4e433da04285012323d0c36401bd1e0f87984a2",
+      "git_blob_sha1": "aee8959932fe766214678760eef87acbe4f2d2ad"
+    },
+    "app/src/main/assets/copy/en-GB.json": {
+      "sha256": "cf80ee12e5e235915baace8809a2b34b3f5385377af7715216b7bb0276d368dd",
+      "git_blob_sha1": "43af5f7ae348a8ef1cf35ed3dac090f7559bd1c0"
+    },
+    "app/src/main/assets/copy/es-MX.json": {
+      "sha256": "b536605b9fd1493757e9222e758684bf367debbe6b9704396cf4b650a4089754",
+      "git_blob_sha1": "36c19cc23df34288d019cf92f99cb1d829a3fd3e"
+    },
+    "app/src/main/assets/copy/fil-PH.json": {
+      "sha256": "b4c53481ba4683897e1f114fc6e7a86987e6895f0531262fc328626d95e062f3",
+      "git_blob_sha1": "2c1d92b80a61784a3bd9f73588e590d5d55f6ed6"
+    },
+    "app/src/main/assets/copy/hi-Latn-IN.json": {
+      "sha256": "79070431b03ac01c38c9509dbd9787f0dba7c62adb0f90eb0f1342485ab817cc",
+      "git_blob_sha1": "aac7e311e1710fad7665ec01c7c63355a1c84c16"
+    },
+    "app/src/main/assets/copy/provenance.json": {
+      "sha256": "2dae14b3968687f0c6c870e10d797f327d4d7aa54f15f8f928c2ac9858755df3",
+      "git_blob_sha1": "6fbd05e720686f926b9c171d1d29633db48bce27"
+    },
+    "app/src/main/assets/copy/pt-BR.json": {
+      "sha256": "eee8147e43eb4234614f9d4edcbb366515a265859e3dc3354558ad04c0165089",
+      "git_blob_sha1": "2d2ec691778fb376311621cf2227e93deeca4081"
+    },
+    "app/src/main/assets/copy/schema.json": {
+      "sha256": "0b12743c86e1d45c8385dd6857bdddf0a723a323b72d53836f5377d359ccf6e9",
+      "git_blob_sha1": "4f92605669abc0c05ac15865759fb20d1d07b3ec"
+    },
+    "app/src/main/kotlin/com/moth/app/MainActivity.kt": {
+      "sha256": "21d670ad6d6f6d8b0f26f83826d84397f7c4b8b32f27f3f9029894bcc37b59e3",
+      "git_blob_sha1": "90272c534e281ad8951c399ff3fad33eb739aacf"
+    },
+    "app/src/main/kotlin/com/moth/app/MothApplication.kt": {
+      "sha256": "f6e0d0c85afe4e85d49c6f3aca6289825b71813f38577e89ecee4d77c2feab50",
+      "git_blob_sha1": "b283628529c0f6be674499174bba6e93e7740602"
+    },
+    "app/src/main/kotlin/com/moth/app/MothViewModel.kt": {
+      "sha256": "933343de4e5fd1ae61e86aa5555f3e8a3413bc84d57099f7a9ef114e758896c6",
+      "git_blob_sha1": "6a13eaa9a79bfb7d5b770af4c2a50ccd7ea1f4ca"
+    },
+    "app/src/main/kotlin/com/moth/app/copy/CopyResolver.kt": {
+      "sha256": "5a96025bc7e508bbb7f3c5239233530e32e5d676f21694ab3a040ac8da3296b0",
+      "git_blob_sha1": "d4d211202edb997295d63a8c585ed2507f333dac"
+    },
+    "app/src/main/kotlin/com/moth/app/copy/ResearchCopyCatalog.kt": {
+      "sha256": "e4e2133d0c6e3697c18e14aa88e833ace08281e591e8d14c673ebbf6b6a9add7",
+      "git_blob_sha1": "0219e6918aa6d93c94756a7f319a1b03645c485f"
+    },
+    "app/src/main/kotlin/com/moth/app/data/EncryptedHistory.kt": {
+      "sha256": "44356038a16e2b0d775bcf99e022b3944e6ca0813718560e3789030ab5b9c205",
+      "git_blob_sha1": "5d48d5151e51850557a31d02150374a13e84c546"
+    },
+    "app/src/main/kotlin/com/moth/app/data/HistoryCodec.kt": {
+      "sha256": "603099562c0515a6967de3ad016c5df9095c21266f2bb01edb27b4e05b48e9a3",
+      "git_blob_sha1": "5d2ff2286c34988eda1005c8bcb222a1a79c6ad2"
+    },
+    "app/src/main/kotlin/com/moth/app/data/PreferencesRepository.kt": {
+      "sha256": "b435a1cb4013a9f5fa62f8942d21010295ab58a917013e036d487398dccae30d",
+      "git_blob_sha1": "bb2d28802dc5726d9317c07327dc5d2326dfa142"
+    },
+    "app/src/main/kotlin/com/moth/app/measurement/ExternalMeasuredBar.kt": {
+      "sha256": "22ea3716f8a477ce671acbca6d280a3097a31997e9778e216f23f3d468848ae2",
+      "git_blob_sha1": "b046f528e0f4f4b470188ffc41a40d4d43afd6d8"
+    },
+    "app/src/main/kotlin/com/moth/app/measurement/MothObservationService.kt": {
+      "sha256": "91b192101e67ab8cd302993c6829098d4bad8e06855580ebc7891d2a9c04c1f3",
+      "git_blob_sha1": "d72f535e69a29bcbde03c11443b91f3289cbd02f"
+    },
+    "app/src/main/kotlin/com/moth/app/measurement/ObservationContracts.kt": {
+      "sha256": "ca0317264e5b95df0805b8d4adb5105f2c5d2d76ce90a5f36d74962a0e48857e",
+      "git_blob_sha1": "3c2562f9d2db4ecea77c791e27f1dfbdddeac85d"
+    },
+    "app/src/main/kotlin/com/moth/app/measurement/StructuralEventMapper.kt": {
+      "sha256": "39c5e4e9066c3ae68641cb6914dc4b9551d6b5f33d84d0194da7a00f54bdd73a",
+      "git_blob_sha1": "fc159464b57b749e87d665ac69f1d7eb7f2726d5"
+    },
+    "app/src/main/kotlin/com/moth/app/network/ComparisonLabClient.kt": {
+      "sha256": "29a9c25500aee6dffd76a9339883ec87b8ccc94dd3c8cc150409f8c8973d1c48",
+      "git_blob_sha1": "b12a3ccc56f95a13cf5e60370c338d97935bc9f1"
+    },
+    "app/src/main/kotlin/com/moth/app/network/LabPresentation.kt": {
+      "sha256": "ad488fcde0569c17494d1733df40b4c1d63cc59c4fdf9c2753a9349319391edc",
+      "git_blob_sha1": "bb2be1d531e853b084ef33761b60aaf1cf73605d"
+    },
+    "app/src/main/kotlin/com/moth/app/overlay/FloatingBarWindow.kt": {
+      "sha256": "0a5f516d8535f4e5f00e5cb1ac025ab750aec28a37b4854ea7c07b88e6c220e1",
+      "git_blob_sha1": "126d7bc28012fc4457aa2261962bdbecb00c33d9"
+    },
+    "app/src/main/kotlin/com/moth/app/ui/DailyRecaps.kt": {
+      "sha256": "aaf88729f26deaa157d4dac1818c242b54021ebd9c87610ae35200baaa6fa46d",
+      "git_blob_sha1": "c7c449586510854d3f62c715de49c45e60d3b8a2"
+    },
+    "app/src/main/kotlin/com/moth/app/ui/MothApp.kt": {
+      "sha256": "4e32473ab6e324b3f61ea79ec41f09e68cd26b741b1bf5ea34efcc918e72f015",
+      "git_blob_sha1": "9322f870f193676e1971cc75ce115090774ba7e9"
+    },
+    "app/src/main/kotlin/com/moth/app/ui/MothCapabilityScreens.kt": {
+      "sha256": "98c28dff56a7b49365320bd1bc50bb2c6d2cc5683d63018c7082192acad0cc06",
+      "git_blob_sha1": "22efe1f62b0403cebbc8948372bcb38f465419a9"
+    },
+    "app/src/main/kotlin/com/moth/app/ui/MothComponents.kt": {
+      "sha256": "41455fcc2fab6e988f6ac866a8e175de021c8ae5c7ece2e5ded01a8ad25c9765",
+      "git_blob_sha1": "f4604a39443c3ef13ff34694634340f235349352"
+    },
+    "app/src/main/kotlin/com/moth/app/ui/MothDailyRecapScreen.kt": {
+      "sha256": "e809a49288cbd5f5916ef9587e4db19f26cabf219c907821af18a68032e5a90f",
+      "git_blob_sha1": "20d037fd28c9a792fdaf70447839b0fbf195868c"
+    },
+    "app/src/main/kotlin/com/moth/app/ui/MothNoticesScreen.kt": {
+      "sha256": "0b49ddf0e872b49894ad7b4e822d5319ffe2948643ee1e61405472627b54da9a",
+      "git_blob_sha1": "e3888731ff4e9839b63c686eae3206a07a08e941"
+    },
+    "app/src/main/kotlin/com/moth/app/ui/MothRecoveryScreen.kt": {
+      "sha256": "310b6533adb573c7b097e8a7c1a47cc03c81d17c09ac7a320d734def6705f311",
+      "git_blob_sha1": "9ae5d897be4f54488fabbde13d24913f189dd43c"
+    },
+    "app/src/main/kotlin/com/moth/app/ui/MothSessionScreens.kt": {
+      "sha256": "52b7d3042787c0f4a682df86d87c3793ade9fb02a5f87342ceaf91a1a048cdd5",
+      "git_blob_sha1": "b7db79bd9de7e5fd888af5879b86f483a27645b0"
+    },
+    "app/src/main/kotlin/com/moth/app/ui/MothSettingsScreens.kt": {
+      "sha256": "e3c1b3197b8edeac1e1eeb503e266329df8c3479a50f90d1c65b781fbdb70ff4",
+      "git_blob_sha1": "b323a8a0d0f130862be9b10798a4aca18a1f868b"
+    },
+    "app/src/main/kotlin/com/moth/app/ui/MothSetupScreens.kt": {
+      "sha256": "2f8fa94cbd47aeba04431158614996d8c78bc1f1dd363a381db48f46131b54b4",
+      "git_blob_sha1": "3b8c167636184063fa0e640190dad1a27c3431e3"
+    },
+    "app/src/main/kotlin/com/moth/app/ui/MothTheme.kt": {
+      "sha256": "606bc03f34335fff5a324ff6055cc1c7d096fbd19502a667c1b72c58a24f3638",
+      "git_blob_sha1": "bf2447cc3a7d5b144e994277e7f9a4871bbe1a10"
+    },
+    "app/src/main/kotlin/com/moth/app/ui/MothUiState.kt": {
+      "sha256": "1089c942a2e91fa22595ecc0e0dca7fb80edbbe8275b6518b2c33f58c6efdd6b",
+      "git_blob_sha1": "ac906ae077120e3e4aa18e554746c0c6db5fea1c"
+    },
+    "app/src/main/kotlin/com/moth/app/ui/MothVoicePreview.kt": {
+      "sha256": "bc81f287ea102753bdcb7dede43e4ae14578123e769ade3cad637c905115260c",
+      "git_blob_sha1": "dd795e0a1a6ddf7b012046da833594519b5f194a"
+    },
+    "app/src/main/res/drawable/moth_mark.xml": {
+      "sha256": "a5c42739e056bc7bc9e5011fa4045f3fd9a0b42953ab783ccc7e370ee71814fe",
+      "git_blob_sha1": "942f29a7aa52a9d3e4b578da9e3837f6ae1e0ac1"
+    },
+    "app/src/main/res/values/observation_resources.xml": {
+      "sha256": "083b155af417ccf1f45a41c137b24d0b9392c2f6d2973f3a16e13454f158a21f",
+      "git_blob_sha1": "b8b35049d70d195d5c4219ff49ff55b4f3d20c1f"
+    },
+    "app/src/main/res/values/platform_strings.xml": {
+      "sha256": "1ee97c7d61944e5b90687f2dc9e5dfa9ad135785d747ea900778b1e337744699",
+      "git_blob_sha1": "f49115dadc833996a55266c682dd0d0738e8cebc"
+    },
+    "app/src/main/res/values/strings.xml": {
+      "sha256": "292135c573347eaf4392b5b848a7d07baaae8b2778828603958d07a9d0a060ae",
+      "git_blob_sha1": "3bfd3b39408f2112d991d8cc89269c4586857156"
+    },
+    "app/src/main/res/values/styles.xml": {
+      "sha256": "f823a70e0ee9f0b24d09c8857c823a749631ab898c083dc7d57edacd1a9e5616",
+      "git_blob_sha1": "f81c07c926ab3acac42821bf6c16de243ace8652"
+    },
+    "app/src/main/res/xml/backup_rules.xml": {
+      "sha256": "ae6b21a5df49137411d9bba6bbb87b3d698f528ae20ebae0cdd68a59bba9c2e9",
+      "git_blob_sha1": "ff91ffb2369f8662d56c91334993b0c956079f38"
+    },
+    "app/src/main/res/xml/data_extraction_rules.xml": {
+      "sha256": "6e9da7920bf3f75898a44756e5c57ff7166d9a972ac8a7a125b2a4b5dc963d49",
+      "git_blob_sha1": "2b29e319f67a365989116e7a8897290880cafec4"
+    },
+    "app/src/main/res/xml/moth_observation_service.xml": {
+      "sha256": "0b73351305c98d37613667ea7eeda19aff3a1c8d482ba6628bb254aa5881cffc",
+      "git_blob_sha1": "b40508114991a6088bdd6a329ff69dc3f76ee3cf"
+    },
+    "app/src/test/kotlin/com/moth/app/copy/CopyResolverTest.kt": {
+      "sha256": "4aed398ef1baf6116348b6456b42910c88d264e0b29917a56e6b5466c32d9f56",
+      "git_blob_sha1": "ea317e244714bedc76434c7147e1ce5a51c7a843"
+    },
+    "app/src/test/kotlin/com/moth/app/data/HistoryCodecTest.kt": {
+      "sha256": "fb55ace73cdb3eaaa798efd936a71f54bfcf059bf3d6b373451eb55c7c3b0fa5",
+      "git_blob_sha1": "cf94a63fa7ce802d035f902c4ec2548e932a7b0f"
+    },
+    "app/src/test/kotlin/com/moth/app/measurement/StructuralEventMapperTest.kt": {
+      "sha256": "80199c4cc2e2b54599581e07c3d582cedf7571d37a5c8c0693756a3b5d100b2d",
+      "git_blob_sha1": "a9fd97ceeef1996b53a0e6291849ba6f99281cde"
+    },
+    "app/src/test/kotlin/com/moth/app/network/LabPresentationTest.kt": {
+      "sha256": "a422baf543f4b487a8c32046d4a8ca869dd7e795e9cdf7c4e47a073b47943b3b",
+      "git_blob_sha1": "a5bd6e21f483ec3d2baaa29c0047f7bc48b1e0b0"
+    },
+    "app/src/test/kotlin/com/moth/app/ui/DailyRecapsTest.kt": {
+      "sha256": "bd79a4adaab9826b5ad1643db789269754555dbaa52fa7379148f87f293acb45",
+      "git_blob_sha1": "1ae19612e94d545a3224bfb4f1dd8477e0c2a3b8"
+    },
+    "build.gradle.kts": {
+      "sha256": "92c51b552fcd8b8f427665d3dd6c17ca9b60f855ef3a0d364b19c5730c5bd65c",
+      "git_blob_sha1": "9daf79e8189cc990c877700c3f7d74314e4e5573"
+    },
+    "core/build.gradle.kts": {
+      "sha256": "5598ec2c2b9597ac34884566d24315947e737d33f132c44aecd1d705adcf537a",
+      "git_blob_sha1": "ea99f40bd49b83f35f12741bfb69e79b1bf98413"
+    },
+    "core/src/main/kotlin/com/moth/core/Comparison.kt": {
+      "sha256": "cc6cef39d36680c7810d853234bfa1472d02efeff6fe270331bf0cb565a075fa",
+      "git_blob_sha1": "23f98c58b0b80552dd0f76793c9df701deedbe26"
+    },
+    "core/src/main/kotlin/com/moth/core/Measurement.kt": {
+      "sha256": "23d7f97390f09330c09a1fb824e09f12f9ec525e3c480aa8ea384aabc12c4b06",
+      "git_blob_sha1": "8225e7301fe0cad4c0a68302a6290c4704b3ec98"
+    },
+    "core/src/main/kotlin/com/moth/core/Policy.kt": {
+      "sha256": "a107b15d53efeaf2c8af45c95a47c3d0639474920b0a37bf17310dd5f5821c7f",
+      "git_blob_sha1": "12403c72f93652a5b586201e393a5689083efa22"
+    },
+    "core/src/main/kotlin/com/moth/core/Recap.kt": {
+      "sha256": "3f24cbe761970f4124320bc3a980f5cffb39518fc6def5e2c1621e18fc0bf98a",
+      "git_blob_sha1": "0ee6c534e6752d6a2a5719b8c25af6f82ce44a9a"
+    },
+    "core/src/main/kotlin/com/moth/core/Sessions.kt": {
+      "sha256": "a3517080b4e14d49d658e295df07a1efa2558eb59daa0e7c6b15121a8141e0df",
+      "git_blob_sha1": "15bb33582fcc4afc61309861f13eb05476a2d996"
+    },
+    "core/src/test/kotlin/com/moth/core/ComparisonTest.kt": {
+      "sha256": "bee7c6fc6498bfe7ad96c60771a00614e2d0399cc88d05d635b403cc6492499e",
+      "git_blob_sha1": "8fa7c1686762dbff433962be0de74e55c35e7b69"
+    },
+    "core/src/test/kotlin/com/moth/core/MeasurementTest.kt": {
+      "sha256": "fbd75901493d3462e7e76f8342e045943c7440217a23322d8ccb772141ea39a2",
+      "git_blob_sha1": "0057b716a43cefb5309099f142f83ea875b6adca"
+    },
+    "core/src/test/kotlin/com/moth/core/PolicyTest.kt": {
+      "sha256": "1e5981c850b9bb98cefded39e6ddf11989888f3635403cb7dcd076603025eca9",
+      "git_blob_sha1": "57136e96c05d4cbebf79ae088a2e930b16dc9977"
+    },
+    "core/src/test/kotlin/com/moth/core/RecapTest.kt": {
+      "sha256": "fe4ff4ca51dcacc4dc339ea2d90dcfbb3b86699f338605c9f8849d8085c67441",
+      "git_blob_sha1": "0c1bca8ec7a8c79793cc31445b16e4ac86a44c91"
+    },
+    "gradle.properties": {
+      "sha256": "cc5bae157b9ef5a6a06e0983d362ea3c9b45886d5d33d54c94b260de674e7196",
+      "git_blob_sha1": "694f14f44b9ea1f6e500a0c8f3e246c9c919d069"
+    },
+    "gradle/libs.versions.toml": {
+      "sha256": "62812d18528e095fe341f34da1a41dc51acb38b5a8e77ec1620e97aaf4127c10",
+      "git_blob_sha1": "c7ad485f97f2ed25342c66a80b3ee3a34b02cfd7"
+    },
+    "gradle/wrapper/gradle-wrapper.jar": {
+      "sha256": "497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7",
+      "git_blob_sha1": "b1b8ef56b44f16b14dc800fa8103a6d89abb526f"
+    },
+    "gradle/wrapper/gradle-wrapper.properties": {
+      "sha256": "b16a72043ba0f95b9e08360063d878bc36c7ad9f73d6dd04395cbfbd04c04fcb",
+      "git_blob_sha1": "3fafcd40ca83377699745431b479aa6ea9700d2c"
+    },
+    "gradlew": {
+      "sha256": "a5a5c199ba02189ae8c46a334223371a20599d9c298ef65e7540ede4a3f72d59",
+      "git_blob_sha1": "249efbb032ce46a80c687c0723eb172e85f6a136"
+    },
+    "gradlew.bat": {
+      "sha256": "d539676c48b596afda64c963ec8f7ee56c7b3fe7e3b81d1dbe2d1a1e3dd9e9f8",
+      "git_blob_sha1": "8508ef684d4e1f8473dcbbfdacf52a131beaee0e"
+    },
+    "scripts/audit_dependencies.py": {
+      "sha256": "462b8e6ccfcac6ed1bff6f729fc937734367655aaaaa23aede9991b96cdaded6",
+      "git_blob_sha1": "83d8c74ca7c03186ea780e00908c1ca331bc5fa2"
+    },
+    "scripts/check_repository.py": {
+      "sha256": "6ae3b11bfca15600885558121e7927361a0b90db81659a739f4f7538402c2a2b",
+      "git_blob_sha1": "0d6cdd8f86c58c3a1a4e05e5aa9b30184fcf8958"
+    },
+    "scripts/collect_emulator_observations.py": {
+      "sha256": "29995990ffdb10f6278cbfc672503ace9889a6537a994e54fa599fc960204fb9",
+      "git_blob_sha1": "f36023c54374ca33f96f0baef4daedefb1f87726"
+    },
+    "scripts/dependency-inventory.gradle": {
+      "sha256": "26cdfd3862d7fababcb2f18d2106906c2aa355eb39e27c3cbb168eb3aa57b817",
+      "git_blob_sha1": "a3f7971d2adfb3914875d5913a602a32df9da84f"
+    },
+    "scripts/generate_notices.py": {
+      "sha256": "3a7d5b5c805d678f0e42e58c977269fe28e7688ff85886b8cb11afef747e718b",
+      "git_blob_sha1": "470d219060c05cdc0032c920dd158902deeedc6a"
+    },
+    "scripts/import_research_copy.py": {
+      "sha256": "66c2f02727f094c955a4543b5aa2d5d45cc867b768bc2e1230cbd9694648ec38",
+      "git_blob_sha1": "b6e9c36c7ae9591971cd189abd9bb423e9967e26"
+    },
+    "scripts/run_device_checks.sh": {
+      "sha256": "a851276eaa6457f1e1f862b60add1ebbdb9301a5ab5dbfdc297e3fbd72bc226b",
+      "git_blob_sha1": "22a357b2cfc7d0bdf17b2b5c3fac45954194670a"
+    },
+    "scripts/test_copy_catalog.py": {
+      "sha256": "dccb95ad2d574b964c2972fc78a1e728feec4f248ea150f8b30fe26c977ab516",
+      "git_blob_sha1": "603e3f38bc3b58867dba364581a35aa3013d0138"
+    },
+    "scripts/test_repository_guard.py": {
+      "sha256": "eb5732b33f0d37f503d43db7e9946c15bddab234faa940f55843f9b3d72b2a5d",
+      "git_blob_sha1": "1b88df2ecbcdc86ab0f1e2de8059c9028e1b83a9"
+    },
+    "server/__init__.py": {
+      "sha256": "b66d6d906a52811463abf8c74f1337fafe8159708d95d7c7f7f9a43e4268151d",
+      "git_blob_sha1": "b8c5060906bc75356ebc4c44378813c4c395302d"
+    },
+    "server/moth_compare.py": {
+      "sha256": "57839b284ce0968aef1061605172bd0ca880976c4f7284708d317f29f57e2da5",
+      "git_blob_sha1": "6e52b8fc07e1112b6e45c77046afde24aece3a4b"
+    },
+    "server/requirements-run.txt": {
+      "sha256": "c8e64122c684d5442761a899a70fbd8d14734aba690f350bfdafa45fe7b1e2ef",
+      "git_blob_sha1": "e6f0f8deb94b3bb9bdc420fbd47cf976fab1da8c"
+    },
+    "server/tests/__init__.py": {
+      "sha256": "4abc4fc360394ccae836811812b2be101e1a37fbb5d6ee32beefb4ee8ea9b35c",
+      "git_blob_sha1": "b8835290f45ff137a2d6a5a71e49d4295d9726c1"
+    },
+    "server/tests/test_comparison.py": {
+      "sha256": "c45d02c5df3e4c8d6901ce891018fd8a24035f3a19264e779fb18d256282ba1b",
+      "git_blob_sha1": "d915f09daaeb4a5208cb23bd35f589421c892fe9"
+    },
+    "settings.gradle.kts": {
+      "sha256": "d74cd1bbb0de93e4bfbe43dad91a7116906827985fd430bc7c7486b8feba15d1",
+      "git_blob_sha1": "9c839b7c6bed87477800bebba3a9ae496187aa73"
+    },
+    "spec/openapi.json": {
+      "sha256": "2e3062daf55c47d0104c0b6b48f648321f606d8e388b6b6880453d4e7580b0fe",
+      "git_blob_sha1": "731d0641e4703f45db10dd569a10845ebba4f05d"
+    }
+  },
+  "scope": "Independent GitHub ref/commit/full-tree reads and separate git ls-remote matched 103 reviewed source/configuration blobs and 85 completed host-build inputs. Only the accepted MothApp bounded-label-width source changed from 306fe908. Current Android execution remains pending; older matrix results retain their original source attribution."
+}

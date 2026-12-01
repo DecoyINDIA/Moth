@@ -1,24 +1,31 @@
 {
-  "date_utc": "2026-12-01T16:02:14.592194+00:00",
-  "renderer": "Android CLI 1.1.16919734 headless Compose preview, not a phone/emulator",
+  "date_utc": "2026-12-01T19:30:37.862544+00:00",
+  "renderer": "Android CLI1.1.16919734 headless Compose preview; not a phone or emulator",
   "build_log": "render-build.log",
-  "count": 28,
-  "result": "28 rendered and individually opened; two original visual blockers corrected; device interaction/accessibility/motion remains pending",
+  "count": 32,
+  "result": "32 images and component trees verified; 30 identical images retain their historical review and both changed large-text navigation images were independently opened. Static viewport limitations remain; corrected native appearance and system-bar assertions require separate device execution.",
+  "visual_review_status": "PASS WITH NON-BLOCKING VIEWPORT LIMITATIONS",
+  "prior_manifest": "artifacts/verification/pre-mth015-width/previews/render-manifest.json",
+  "prior_manifest_sha256": "1561af8ae277a596dbe24423c4a34afd85e1ebdb3723ec2c110e776f95fb79b6",
   "source_hashes": {
+    "app/src/debug/kotlin/com/moth/app/ui/MothPreviews.kt": "3b63e387a3daea20ddcad9243584e38b7af01466b6d13da2ebc6e5f9460bf1b0",
     "app/src/main/kotlin/com/moth/app/ui/DailyRecaps.kt": "aaf88729f26deaa157d4dac1818c242b54021ebd9c87610ae35200baaa6fa46d",
-    "app/src/main/kotlin/com/moth/app/ui/MothApp.kt": "d4a9b69888b6f635b9a8265d957e9b7073c009cd975f194228d7406c4b7dee77",
+    "app/src/main/kotlin/com/moth/app/ui/MothApp.kt": "4e32473ab6e324b3f61ea79ec41f09e68cd26b741b1bf5ea34efcc918e72f015",
     "app/src/main/kotlin/com/moth/app/ui/MothCapabilityScreens.kt": "98c28dff56a7b49365320bd1bc50bb2c6d2cc5683d63018c7082192acad0cc06",
     "app/src/main/kotlin/com/moth/app/ui/MothComponents.kt": "41455fcc2fab6e988f6ac866a8e175de021c8ae5c7ece2e5ded01a8ad25c9765",
     "app/src/main/kotlin/com/moth/app/ui/MothDailyRecapScreen.kt": "e809a49288cbd5f5916ef9587e4db19f26cabf219c907821af18a68032e5a90f",
     "app/src/main/kotlin/com/moth/app/ui/MothNoticesScreen.kt": "0b49ddf0e872b49894ad7b4e822d5319ffe2948643ee1e61405472627b54da9a",
+    "app/src/main/kotlin/com/moth/app/ui/MothRecoveryScreen.kt": "310b6533adb573c7b097e8a7c1a47cc03c81d17c09ac7a320d734def6705f311",
     "app/src/main/kotlin/com/moth/app/ui/MothSessionScreens.kt": "52b7d3042787c0f4a682df86d87c3793ade9fb02a5f87342ceaf91a1a048cdd5",
-    "app/src/main/kotlin/com/moth/app/ui/MothSettingsScreens.kt": "48ebbe2e2dcde6a6f9be87b26edd647e7e2f5746eaefa502c50a710ee59419ff",
+    "app/src/main/kotlin/com/moth/app/ui/MothSettingsScreens.kt": "e3c1b3197b8edeac1e1eeb503e266329df8c3479a50f90d1c65b781fbdb70ff4",
     "app/src/main/kotlin/com/moth/app/ui/MothSetupScreens.kt": "2f8fa94cbd47aeba04431158614996d8c78bc1f1dd363a381db48f46131b54b4",
     "app/src/main/kotlin/com/moth/app/ui/MothTheme.kt": "606bc03f34335fff5a324ff6055cc1c7d096fbd19502a667c1b72c58a24f3638",
-    "app/src/main/kotlin/com/moth/app/ui/MothUiState.kt": "219854d0157b36ab5cb59017f522d9bc15fb99be04518377c811fcffcd502359",
+    "app/src/main/kotlin/com/moth/app/ui/MothUiState.kt": "1089c942a2e91fa22595ecc0e0dca7fb80edbbe8275b6518b2c33f58c6efdd6b",
     "app/src/main/kotlin/com/moth/app/ui/MothVoicePreview.kt": "bc81f287ea102753bdcb7dede43e4ae14578123e769ade3cad637c905115260c",
-    "app/src/main/res/values/strings.xml": "5fcb268c9b0d1683be38a1da9a0446c7a2577be02f6d70c5bc367cb22a5f8ca1",
-    "app/src/debug/kotlin/com/moth/app/ui/MothPreviews.kt": "118f9133a318feb97c2249fb2cc113f3fe390082264ed1cbc725a2de514e8136"
+    "app/src/main/res/values/observation_resources.xml": "083b155af417ccf1f45a41c137b24d0b9392c2f6d2973f3a16e13454f158a21f",
+    "app/src/main/res/values/platform_strings.xml": "1ee97c7d61944e5b90687f2dc9e5dfa9ad135785d747ea900778b1e337744699",
+    "app/src/main/res/values/strings.xml": "292135c573347eaf4392b5b848a7d07baaae8b2778828603958d07a9d0a060ae",
+    "app/src/main/res/values/styles.xml": "f823a70e0ee9f0b24d09c8857c823a749631ab898c083dc7d57edacd1a9e5616"
   },
   "previews": [
     {
@@ -28,7 +35,12 @@
       "width_pixels": 945,
       "height_pixels": 2100,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewOnboarding_0.json",
-      "tree_sha256": "86c56b5d48d62c487ea202019e8d411b8a739d528605fb02f36e8f3b8903cfde",
+      "tree_sha256": "abbcae9ab52b32e603cc251c80692667be3bdee673fc14a5a94c4aecf72bd6c8",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": false,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
@@ -38,7 +50,12 @@
       "width_pixels": 945,
       "height_pixels": 2100,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewTodayEmpty_0.json",
-      "tree_sha256": "ec72141daf16186412301b51e193df4143ce5a5b5ab05e49a3b2ca84c1cd4812",
+      "tree_sha256": "bf2fbd890ff47fbcbdac2061c34e100ffa4570a545237239a9d3d17892572a69",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": false,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
@@ -48,18 +65,28 @@
       "width_pixels": 945,
       "height_pixels": 2100,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewTodayDark_0.json",
-      "tree_sha256": "c4ef4151ba5ea4cc5752e4c3ec2c5e0b985e52a5b7d41ba2138eb389c1d1b7f0",
+      "tree_sha256": "ecf410c840be2f111d37ab00ee16f6d51f42c6483e266383b232b4ca483453e1",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": false,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
       "preview": "PreviewTodayLargeText",
       "png": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewTodayLargeText_0.png",
-      "png_sha256": "21e4ec18a16a9106cc4167a9ab8dfc91081fa6e2450baec1dba0e481419f903f",
+      "png_sha256": "d5f9900374352b03f08d5759df246e270a6738fa65a3031e19f43d29e0784338",
       "width_pixels": 840,
       "height_pixels": 1890,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewTodayLargeText_0.json",
-      "tree_sha256": "ebff0a0c07e25028b98eb9eb33a61f35c36419679674f1f9ebfd4b7e0c95fffe",
-      "visually_opened_by": "measurement_core"
+      "tree_sha256": "b24c108c6efd22b84f192a0c9c877037244a236c3b976ec25bb3d00a1ea94fd0",
+      "exact_same_png_as_pre_mth015_width": false,
+      "exact_same_tree_as_pre_mth015_width": false,
+      "prior_visual_review_status": "Current changed PNG independently opened; headless preview only",
+      "prior_visual_reviewer": "integrated_audit",
+      "visual_review_status": "Independently opened for this source revision; no new visible regression; viewport limitations retained",
+      "visually_opened_by": "integrated_audit"
     },
     {
       "preview": "PreviewTimer",
@@ -68,7 +95,12 @@
       "width_pixels": 945,
       "height_pixels": 2100,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewTimer_0.json",
-      "tree_sha256": "299330d949296e2774fcedaa5c0b0d0f39e4f945670cb1f9ce8bdbd9f7c70a2c",
+      "tree_sha256": "1f316c9154c47d055eab535eb653e446a4b947e42898d5a6b86d5e6c0f63134e",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": true,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
@@ -78,7 +110,12 @@
       "width_pixels": 945,
       "height_pixels": 2100,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewHistory_0.json",
-      "tree_sha256": "594fbc82633ad03671665ad1adea0c15dd9b3a84aa9e3a039c3277a41496cb79",
+      "tree_sha256": "8b32dcd2bf7d2c5c318ae6d1c896304d97d0656a9480e8062fca8eddc41521de",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": false,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
@@ -88,7 +125,12 @@
       "width_pixels": 945,
       "height_pixels": 2100,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewRecap_0.json",
-      "tree_sha256": "d1467e762de8e8d59ac7b503452186fe5e6d1d938272c879bf5380651d8abb5d",
+      "tree_sha256": "4fd25a037bc98dcf4e8cb6f37fd90112954c9b28de6db260d5dc6e002b41887d",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": true,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
@@ -98,7 +140,12 @@
       "width_pixels": 840,
       "height_pixels": 1890,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewSettingsLargeText_0.json",
-      "tree_sha256": "96fb126edac467015197ecac7cfde2663cad3b68c4c671f5b4a1feede062f4e1",
+      "tree_sha256": "b5e8f32732f205ccd7d8f728fb4864a92c1d569f01147632bc2c1d1f8c0948a7",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": true,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
@@ -108,7 +155,12 @@
       "width_pixels": 945,
       "height_pixels": 2100,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewPrivacy_0.json",
-      "tree_sha256": "31851d9f87d3b90788a7bbe7f645d8c3a91df9aaca982983baac69d58cec59e7",
+      "tree_sha256": "5487d5997652a302c8ea83693ac607a377fbaf0f139fb3380a1d8cceed0d9431",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": true,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
@@ -118,7 +170,12 @@
       "width_pixels": 945,
       "height_pixels": 2100,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewCityGated_0.json",
-      "tree_sha256": "6cd9364636762222fa1cbc0f24e93a97d5a44ef285268f0b04a1ae6f52aa349c",
+      "tree_sha256": "ce803a92d6ba02394bfb18f11e5de1386012953c8195d426ae2d6ef2dbf010de",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": true,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
@@ -128,7 +185,12 @@
       "width_pixels": 945,
       "height_pixels": 2625,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewCityStale_0.json",
-      "tree_sha256": "97a4b363145228b4d6480779213ddbe059b63e1b987c4e63bf4c5022f42130b4",
+      "tree_sha256": "5d8bb28974b72ed7ddb3dbbfa1db353e81ba2c34d6ff66d2def1b4ee5d94af60",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": false,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
@@ -138,18 +200,28 @@
       "width_pixels": 840,
       "height_pixels": 2100,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewOverlay_0.json",
-      "tree_sha256": "5f8111a8da285ceb57114927e0afadf4859f282e2e68bea70cd9cc514bdb38dd",
+      "tree_sha256": "d9c404f426d5d26d0159815b5638481ab43946e70f561581a545f0096df94716",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": false,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
       "preview": "PreviewRtlLargeText",
       "png": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewRtlLargeText_0.png",
-      "png_sha256": "6526bf30bc30149cf0d7a34ba89b308c744ae56aeab3d3455ef7c801f5d06064",
+      "png_sha256": "6c897179872f044285bc3002c66d5c5957a86a968cd64a3a7e8f0bdd4494dc6a",
       "width_pixels": 840,
       "height_pixels": 1890,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewRtlLargeText_0.json",
-      "tree_sha256": "ff2616e9b1065c5fd702e11b80e23877e6ea5c28236ad8310d29e9154123744a",
-      "visually_opened_by": "measurement_core"
+      "tree_sha256": "759ad53e83ea2df688ffec11927564352590a824fd26934a7b99cc53c3061095",
+      "exact_same_png_as_pre_mth015_width": false,
+      "exact_same_tree_as_pre_mth015_width": false,
+      "prior_visual_review_status": "Current changed PNG independently opened; headless preview only",
+      "prior_visual_reviewer": "integrated_audit",
+      "visual_review_status": "Independently opened for this source revision; no new visible regression; viewport limitations retained",
+      "visually_opened_by": "integrated_audit"
     },
     {
       "preview": "PreviewUnderThirteen",
@@ -158,7 +230,12 @@
       "width_pixels": 945,
       "height_pixels": 2100,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewUnderThirteen_0.json",
-      "tree_sha256": "9f0a1769ce99a1fbf111ec03193fbd94c133213e157d4836ee69f54a3a570bdb",
+      "tree_sha256": "00c086886fe6fce92169ea59f0a5929b6e831aba93d7b14893742704f03c292d",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": false,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
@@ -168,7 +245,12 @@
       "width_pixels": 840,
       "height_pixels": 1890,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewOnboardingLargeText_0.json",
-      "tree_sha256": "cf900fde7e32ce15a9f668b4c9503ee06f31fccf75c02bc78b9d9a052029cac3",
+      "tree_sha256": "5cb6135ed76c06b92f2c195be80123c8081749ca926343780b259bb2ee1d5418",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": false,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
@@ -178,7 +260,12 @@
       "width_pixels": 945,
       "height_pixels": 2625,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewActivities_0.json",
-      "tree_sha256": "e82bd8286d362798f4e9b97adee1b80de42f880eddc49eb6e0800848f29f9de4",
+      "tree_sha256": "e692733a6a81d7b3dda2b9ab34eca5d9abf1510320235a52c237a6206c969c64",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": true,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
@@ -188,7 +275,12 @@
       "width_pixels": 945,
       "height_pixels": 2363,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewAgeRegion_0.json",
-      "tree_sha256": "6a70ca66a94c15e7813f5e3b95ee1d17c590edddf2a3dfca4608866bb289edee",
+      "tree_sha256": "83d3dbc4227f3261dff196da34a4d61f88ba3c41bda5b46f36a526aadd14118d",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": true,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
@@ -198,7 +290,12 @@
       "width_pixels": 945,
       "height_pixels": 2363,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewVoice_0.json",
-      "tree_sha256": "a28eb64d130bedbe21c60d6874f4b9d0a09a03f436803d8d76c7c2b0afca7e7d",
+      "tree_sha256": "0db3efc014f748d3f74205d16f721f24fdbb1d60aba2378838c474cb0e0dab86",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": false,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
@@ -208,7 +305,12 @@
       "width_pixels": 945,
       "height_pixels": 2625,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewFeeds_0.json",
-      "tree_sha256": "ecb58d02a43fc9c3c9f35be1564d353202bf7584c41284e402cb03d661370da2",
+      "tree_sha256": "2eda7ce9f32ecdbed8913434c488720bd5f2de60a820511720f1596f84b3cc93",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": true,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
@@ -218,7 +320,12 @@
       "width_pixels": 945,
       "height_pixels": 2100,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewAccessibility_0.json",
-      "tree_sha256": "1b300af1b67a31d42a02c432778b274d546ed641a7d44531b372bf043ff9746f",
+      "tree_sha256": "bc321e81bc0785076be831442080a24dd3a3024e9f995efade2fc9e843235baa",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": false,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
@@ -228,7 +335,12 @@
       "width_pixels": 945,
       "height_pixels": 2625,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewHelp_0.json",
-      "tree_sha256": "a146e6d7715dc6af05e6dd2b024484506e7fd3355c7561740cff3119766fece2",
+      "tree_sha256": "2474b6765326026ae31c8423f3f75a1eade315c98f092a1a64620fd681bb4efa",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": true,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
@@ -238,7 +350,12 @@
       "width_pixels": 945,
       "height_pixels": 2363,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewAbout_0.json",
-      "tree_sha256": "c2f63c039f56a1c74e091ad4c3b088c1f6ea9883ba7b693e5ed7f5b8ac6629a9",
+      "tree_sha256": "8879de7ca5d80cdbdb782cb45353badf88a25f147bc4b7adb9b05fffc25bae93",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": true,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
@@ -248,7 +365,12 @@
       "width_pixels": 840,
       "height_pixels": 2363,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewRecapLargeText_0.json",
-      "tree_sha256": "20b5b490d7fadd7c4ea4c64f8309fd2a5795cd38d94815d3a0b1d6a47dad19a9",
+      "tree_sha256": "895775dad1f77484f8f447bc2f7cdeadab637221023cc31a37ee06261c49b343",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": true,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
@@ -258,7 +380,12 @@
       "width_pixels": 945,
       "height_pixels": 2888,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewDailyRecap_0.json",
-      "tree_sha256": "23cc66438f47303c731a079c9f6320687205a8beb358b2b6ecd2ddf92822fd6e",
+      "tree_sha256": "133245e0a06fc6616b59be30a302430683486d4a2feee9ff5fffbe2e2089a027",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": true,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
@@ -268,18 +395,28 @@
       "width_pixels": 840,
       "height_pixels": 2363,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewDailyRecapLargeText_0.json",
-      "tree_sha256": "1201faad3d619ebc2386941f26aecc0e26a7e61c828b2980cc223744f2e8b516",
+      "tree_sha256": "af6cb2d54c5dd902bf50ef09e54ef7f63556e313c67e9f37c4fd47c3f41d3b09",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": true,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
       "preview": "PreviewTodayPopulated",
       "png": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewTodayPopulated_0.png",
-      "png_sha256": "64ee82270bd2694ccc84ff4b93568aa4a3f88ba5aee70629870b8048629837e5",
+      "png_sha256": "de7823c89790d8b998f227d45703f3f7e669dc842f48072021d72d7bbe394d49",
       "width_pixels": 945,
       "height_pixels": 2625,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewTodayPopulated_0.json",
-      "tree_sha256": "4474f560e0600adf556e7632e5b90854edfdb98423c823780b319eb56e629a74",
-      "visually_opened_by": "measurement_core"
+      "tree_sha256": "a56ea5995c753f82b221806e03b733c2b66c9873aa6a0a387685140e5b168f04",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": false,
+      "prior_visual_review_status": "Current changed PNG independently opened; headless preview only",
+      "prior_visual_reviewer": "integrated_audit",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "visually_opened_by": "integrated_audit"
     },
     {
       "preview": "PreviewNotices",
@@ -288,7 +425,12 @@
       "width_pixels": 945,
       "height_pixels": 2100,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewNotices_0.json",
-      "tree_sha256": "29e0d1e75f0ad27adab928f882e6da1f49c5ef9763f9a32079ff03cfb59b2595",
+      "tree_sha256": "14c3d9196e83d1be7a5e2204c423af76a91b0455dcbd9579515c856f9aced34f",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": false,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
     },
     {
@@ -298,8 +440,75 @@
       "width_pixels": 840,
       "height_pixels": 2363,
       "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewNoticesError_0.json",
-      "tree_sha256": "f9b90ac74f2bb3d643274b9ecc16db41c3404ce46b72b157625c2da36f28f1f9",
+      "tree_sha256": "3b131d6120cd86000d7a45135aa30cd4ff39aae789ddea0694eaa62c248b777f",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": true,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "measurement_core",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
       "visually_opened_by": "measurement_core"
+    },
+    {
+      "preview": "PreviewSettingsRecovery",
+      "png": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewSettingsRecovery_0.png",
+      "png_sha256": "bb4b2fd8af3b67213f6a251914f2c0a064f403c7332d169270b4422404c8011d",
+      "width_pixels": 945,
+      "height_pixels": 2100,
+      "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewSettingsRecovery_0.json",
+      "tree_sha256": "21bc94b2662264f9b5ec45bb3f8ee6d2b5a0fb7a3d2644ad71b20006d9750336",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": false,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "integrated_audit",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "visually_opened_by": "integrated_audit"
+    },
+    {
+      "preview": "PreviewSettingsRecoveryLargeText",
+      "png": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewSettingsRecoveryLargeText_0.png",
+      "png_sha256": "1718c30cf22465bfacee32918625b41ddf373231904e82c708dcbb18312d80d7",
+      "width_pixels": 840,
+      "height_pixels": 1890,
+      "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewSettingsRecoveryLargeText_0.json",
+      "tree_sha256": "53c0a84ba3314191c1dee91579e38994c1df33c0e0303d06e44a7b7006713e47",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": false,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "integrated_audit",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "visually_opened_by": "integrated_audit"
+    },
+    {
+      "preview": "PreviewSettingsRecoveryDark",
+      "png": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewSettingsRecoveryDark_0.png",
+      "png_sha256": "92588a4036d15f215b113f8cbe71c9540b6ed1cf0a252db69d2281e39a0d663e",
+      "width_pixels": 945,
+      "height_pixels": 2100,
+      "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewSettingsRecoveryDark_0.json",
+      "tree_sha256": "98c68118898feadbeb8b58f125253b92a6bea80ff78d4e46fe16365799a7835d",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": false,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "integrated_audit",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "visually_opened_by": "integrated_audit"
+    },
+    {
+      "preview": "PreviewPrivacyHistoryUnavailable",
+      "png": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewPrivacyHistoryUnavailable_0.png",
+      "png_sha256": "fcdfd99891c4ff487dc24d75ed4222fc9d24e497757c4b0597c18e7f9ba011bc",
+      "width_pixels": 945,
+      "height_pixels": 3150,
+      "component_tree": "artifacts/previews/com/moth/app/ui/MothPreviewsKt/PreviewPrivacyHistoryUnavailable_0.json",
+      "tree_sha256": "dfb82638a9cbc0ae4825d3fcdb6e223bf756217890545da5f2fa96be87a00d26",
+      "exact_same_png_as_pre_mth015_width": true,
+      "exact_same_tree_as_pre_mth015_width": true,
+      "prior_visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "prior_visual_reviewer": "integrated_audit",
+      "visual_review_status": "Prior visual review retained only because PNG bytes are identical; current source binding independently verified",
+      "visually_opened_by": "integrated_audit"
     }
-  ]
+  ],
+  "independent_review": "artifacts/previews/independent-review-mth015-width.json",
+  "independent_review_sha256": "a5158bb2396e9c112454d93b35337e9a240b9df8b853596a3a941f1aac3e2d33"
 }
