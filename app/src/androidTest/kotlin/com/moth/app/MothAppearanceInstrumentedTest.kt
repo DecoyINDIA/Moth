@@ -225,7 +225,12 @@ class MothAppearanceInstrumentedTest {
             assertEquals(1, results.size)
             val layout = results.single()
             assertEquals("Adaptive navigation must preserve complete single-line labels", 1, layout.lineCount)
-            assertFalse(layout.hasVisualOverflow)
+            assertFalse(
+                "Static tab '${text(label)}': text=${layout.multiParagraph.width}x${layout.multiParagraph.height}px, " +
+                    "layout=${layout.size.width}x${layout.size.height}px, " +
+                    "widthOverflow=${layout.didOverflowWidth}, heightOverflow=${layout.didOverflowHeight}",
+                layout.hasVisualOverflow,
+            )
             assertFalse(layout.isLineEllipsized(0))
             details.put(JSONObject().put("label", text(label)).put("left_dp", bounds.left.value)
                 .put("top_dp", bounds.top.value).put("width_dp", widthDp).put("height_dp", heightDp))

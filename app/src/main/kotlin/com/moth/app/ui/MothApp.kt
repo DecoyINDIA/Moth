@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -26,6 +27,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -54,6 +56,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.moth.app.R
+import kotlin.math.ceil
 
 internal enum class MothRoute { TODAY, HISTORY, ACTIVITIES, SETTINGS, RECAP, DAILY_RECAP, PROFILE, VOICE, FEEDS, OVERLAY, CITY, PRIVACY, ACCESSIBILITY, HELP, ABOUT, LICENSES }
 
@@ -195,11 +198,20 @@ private fun MothNavigation(state: MothUiState, onAction: (MothAction) -> Unit) {
 private fun LargeTextNavigation(tabs: List<MothRoute>, selected: MothRoute, onSelect: (MothRoute) -> Unit) {
     val labels = tabs.associateWith { routeTitle(it) }
     val measurer = rememberTextMeasurer()
-    val labelStyle = MaterialTheme.typography.labelLarge
-    val widestLabel = labels.values.maxOf { measurer.measure(AnnotatedString(it), style = labelStyle, softWrap = false).size.width }
+    val labelStyle = LocalTextStyle.current.merge(MaterialTheme.typography.labelLarge).copy(textAlign = TextAlign.Center)
+    val labelLayouts = labels.mapValues { (_, label) ->
+        measurer.measure(AnnotatedString(label), style = labelStyle, softWrap = false, maxLines = 1)
+    }
+    // Reserve whole pixels for both axes of the actual font metrics. The Text layout
+    // must have room for fractional glyph/line dimensions at the user's font scale.
+    val labelWidthsPx = labelLayouts.mapValues { (_, layout) -> ceil(layout.multiParagraph.maxIntrinsicWidth).toInt() }
+    val labelHeightPx = labelLayouts.values.maxOf { ceil(it.multiParagraph.height).toInt() }
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).navigationBarsPadding().padding(8.dp).selectableGroup()) {
-        val twoColumnsFit = with(density) { maxWidth.toPx() / 2f - 32.dp.toPx() } >= widestLabel
+        val rowGapPx = with(density) { 8.dp.roundToPx() }
+        val cellPaddingPx = with(density) { 12.dp.roundToPx() }
+        val twoColumnLabelWidthPx = (constraints.maxWidth - rowGapPx) / 2 - 2 * cellPaddingPx
+        val twoColumnsFit = twoColumnLabelWidthPx >= labelWidthsPx.values.max()
         val columns = if (twoColumnsFit) 2 else 1
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             tabs.chunked(columns).forEach { row ->
@@ -216,7 +228,11 @@ private fun LargeTextNavigation(tabs: List<MothRoute>, selected: MothRoute, onSe
                             verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
                         ) {
                             MothGlyph(routeGlyph(destination), tint = foreground)
-                            Text(labels.getValue(destination), style = labelStyle, color = foreground, textAlign = TextAlign.Center)
+                            Text(
+                                labels.getValue(destination), style = labelStyle, color = foreground,
+                                modifier = Modifier.widthIn(min = with(density) { labelWidthsPx.getValue(destination).toDp() })
+                                    .heightIn(min = with(density) { labelHeightPx.toDp() }),
+                            )
                         }
                     }
                 }
