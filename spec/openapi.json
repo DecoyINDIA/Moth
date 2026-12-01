@@ -1,0 +1,1179 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Moth Synthetic Comparison Lab",
+    "version": "1.0.0",
+    "description": "LOCAL LAB ONLY. Not a production privacy mechanism. No real users, real observation payloads, or public deployment. All endpoints reject query parameters. Mutation requests are bounded to 2048 bytes; browser Origin requests are denied."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8765",
+      "description": "Loopback development only; Android emulator uses 10.0.2.2 or adb reverse."
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Local lab health; no personal information",
+        "responses": {
+          "200": {
+            "description": "Synthetic environment and real_intake disabled"
+          }
+        }
+      }
+    },
+    "/v1/lab/sessions": {
+      "post": {
+        "summary": "Create an isolated, visibly synthetic fixture session",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLabSession"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Returns separate access and delete credentials once; first snapshot may be pending.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedLabSession"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/lab/me": {
+      "get": {
+        "summary": "Own cached synthetic snapshot, no cohort-query filters",
+        "security": [
+          {
+            "LabBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "No secrets returned; use cutoff receipt fields to avoid comparing a fresher self total.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabSession"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Monotonic synthetic minute update; identical latest retry is idempotent",
+        "security": [
+          {
+            "LabBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLabSession"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Latest own receipt plus the fixed-window snapshot, which can still reflect an earlier receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabSession"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete using deletion-scoped token (not access token)",
+        "description": "Idempotent while deletion tombstone remains. Deletes contributions and snapshots; blocks old-token re-enrollment.",
+        "security": [
+          {
+            "LabDeleteBearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted or already deleted/expired within tombstone window."
+          },
+          "400": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Typed rejection; request input and credentials are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/real/{path}": {
+      "get": {
+        "summary": "Always disabled; no real-data admission path",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "REAL_RELEASE_GATED, regardless of credential or environment variables.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Always disabled; no real-data admission path",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "REAL_RELEASE_GATED, regardless of credential or environment variables.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Always disabled; no real-data admission path",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "REAL_RELEASE_GATED, regardless of credential or environment variables.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Always disabled; no real-data admission path",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "REAL_RELEASE_GATED, regardless of credential or environment variables.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "LabBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Access credential from creation; valid only for own GET/PUT."
+      },
+      "LabDeleteBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Distinct deletion capability from creation; valid only for DELETE."
+      }
+    },
+    "schemas": {
+      "CreateLabSession": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "city_id": {
+            "type": "string",
+            "enum": [
+              "IN-BBSR",
+              "GB-LON",
+              "BR-SAO",
+              "PH-MNL",
+              "MX-MEX",
+              "US-NYC"
+            ]
+          },
+          "age_band": {
+            "type": "string",
+            "enum": [
+              "age_13_15",
+              "age_16_17",
+              "adult_18_24",
+              "adult_25_plus"
+            ],
+            "description": "Synthetic cohort parameter only; never send a real user age."
+          },
+          "scenario": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "sparse",
+              "privacy_suppressed",
+              "budget_exhausted"
+            ]
+          },
+          "synthetic_minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1500,
+            "default": 18,
+            "description": "Generated fixture minutes only; must fit the actual comparison day (1380/1440/1500 minutes depending on city/day), validated by server. Not observed user activity."
+          }
+        },
+        "required": [
+          "city_id",
+          "age_band",
+          "scenario"
+        ]
+      },
+      "UpdateLabSession": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "synthetic_minutes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sequence",
+          "synthetic_minutes"
+        ]
+      },
+      "Band": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "lower": {
+            "type": "integer",
+            "enum": [
+              0,
+              10,
+              20,
+              30,
+              40,
+              50,
+              60,
+              70,
+              80,
+              90
+            ]
+          },
+          "upper": {
+            "type": "integer",
+            "enum": [
+              10,
+              20,
+              30,
+              40,
+              50,
+              60,
+              70,
+              80,
+              90,
+              100
+            ]
+          }
+        },
+        "required": [
+          "lower",
+          "upper"
+        ],
+        "description": "Synthetic 10-point midrank band. Upper equals lower + 10; no privacy guarantee."
+      },
+      "Snapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "environment": {
+            "const": "synthetic"
+          },
+          "city_id": {
+            "type": "string",
+            "enum": [
+              "IN-BBSR",
+              "GB-LON",
+              "BR-SAO",
+              "PH-MNL",
+              "MX-MEX",
+              "US-NYC"
+            ]
+          },
+          "scope_label": {
+            "type": "string"
+          },
+          "age_band": {
+            "type": "string",
+            "enum": [
+              "age_13_15",
+              "age_16_17",
+              "adult_18_24",
+              "adult_25_plus"
+            ],
+            "description": "Synthetic cohort parameter only; never send a real user age."
+          },
+          "coverage_version": {
+            "const": 1
+          },
+          "metric_version": {
+            "const": 1
+          },
+          "day_start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "day_end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cutoff": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "pending",
+              "sparse",
+              "privacy_suppressed",
+              "budget_exhausted"
+            ]
+          },
+          "band": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Band"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "own_contribution_sequence": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "own_minutes_at_cutoff": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "own_accepted_at_cutoff": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "environment",
+          "city_id",
+          "scope_label",
+          "age_band",
+          "coverage_version",
+          "metric_version",
+          "day_start",
+          "day_end",
+          "cutoff",
+          "expires_at",
+          "status",
+          "band",
+          "own_contribution_sequence",
+          "own_minutes_at_cutoff",
+          "own_accepted_at_cutoff"
+        ]
+      },
+      "LabSession": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "environment": {
+            "const": "synthetic"
+          },
+          "notice": {
+            "type": "string"
+          },
+          "server_time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "session_expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cadence_seconds": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "maximum_snapshot_age_seconds": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "city_id": {
+            "type": "string",
+            "enum": [
+              "IN-BBSR",
+              "GB-LON",
+              "BR-SAO",
+              "PH-MNL",
+              "MX-MEX",
+              "US-NYC"
+            ]
+          },
+          "age_band": {
+            "type": "string",
+            "enum": [
+              "age_13_15",
+              "age_16_17",
+              "adult_18_24",
+              "adult_25_plus"
+            ],
+            "description": "Synthetic cohort parameter only; never send a real user age."
+          },
+          "day": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "starts_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "ends_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "zone_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "starts_at",
+              "ends_at",
+              "zone_id"
+            ]
+          },
+          "own": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sequence": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "minutes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "accepted_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "sequence",
+              "minutes",
+              "accepted_at"
+            ]
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/Snapshot"
+          }
+        },
+        "required": [
+          "environment",
+          "notice",
+          "server_time",
+          "session_expires_at",
+          "cadence_seconds",
+          "maximum_snapshot_age_seconds",
+          "city_id",
+          "age_band",
+          "day",
+          "own",
+          "snapshot"
+        ]
+      },
+      "CreatedLabSession": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "environment": {
+            "const": "synthetic"
+          },
+          "notice": {
+            "type": "string"
+          },
+          "server_time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "session_expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cadence_seconds": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "maximum_snapshot_age_seconds": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "city_id": {
+            "type": "string",
+            "enum": [
+              "IN-BBSR",
+              "GB-LON",
+              "BR-SAO",
+              "PH-MNL",
+              "MX-MEX",
+              "US-NYC"
+            ]
+          },
+          "age_band": {
+            "type": "string",
+            "enum": [
+              "age_13_15",
+              "age_16_17",
+              "adult_18_24",
+              "adult_25_plus"
+            ],
+            "description": "Synthetic cohort parameter only; never send a real user age."
+          },
+          "day": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "starts_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "ends_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "zone_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "starts_at",
+              "ends_at",
+              "zone_id"
+            ]
+          },
+          "own": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sequence": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "minutes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "accepted_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "sequence",
+              "minutes",
+              "accepted_at"
+            ]
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/Snapshot"
+          },
+          "session_token": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "description": "Opaque 256-bit credential; keep in memory, never log or put in URLs."
+          },
+          "delete_token": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "description": "Opaque 256-bit credential; keep in memory, never log or put in URLs."
+          }
+        },
+        "required": [
+          "environment",
+          "notice",
+          "server_time",
+          "session_expires_at",
+          "cadence_seconds",
+          "maximum_snapshot_age_seconds",
+          "city_id",
+          "age_band",
+          "day",
+          "own",
+          "snapshot",
+          "session_token",
+          "delete_token"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "environment": {
+            "const": "synthetic"
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "retry_after_seconds": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        },
+        "required": [
+          "environment",
+          "error"
+        ]
+      }
+    }
+  }
+}

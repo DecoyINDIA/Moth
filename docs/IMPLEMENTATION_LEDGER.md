@@ -20,7 +20,7 @@ Each task closes only after implementation, proportional checks and an agent oth
 | MTH-004 | Encrypted bounded storage, preferences, deletion/export, process recovery | 002,003 contracts | Migration, corruption, no plaintext history/backup, explicit export, no post-delete resurrection | root → research_privacy | Pending |
 | MTH-005 | Original design system and complete Compose product surfaces | 002,004 contract | Meaningful actions, all relevant states, large text/RTL/dark theme; actual rendering if available | design → measurement_core | In progress; Mobbin references inspected; device render pending |
 | MTH-006 | Permission education, Android detector adapter and floating window | 003,004,005 | Content-free APIs, deny/revoke paths, touch bounds, pause/hide/reposition, secure-window/keyboard handling | root → research_privacy | Pending; release detector approvals absent |
-| MTH-007 | Gated comparison API, synthetic cohort, contracts and abuse/deletion tests | 003,001 | End-to-end synthetic transport, expiry, replay, cohort isolation, sparse/stale/DST; real release disabled | research_privacy (after docs) → root | Pending |
+| MTH-007 | Gated comparison API, synthetic cohort, contracts and abuse/deletion tests | 003,001 | End-to-end synthetic transport, expiry, replay, cohort isolation, sparse/stale/DST; real release disabled | research_privacy (after docs) → root | Verified synthetic backend: 34 Python tests, real loopback HTTP/schema smoke, root independent PASS WITH NON-BLOCKING FINDINGS in docs/reviews/MTH-007.md; no deployment or real-user approval |
 | MTH-008 | Android synthetic client, live session freshness and comparison controls | 005,007 | Explicit synthetic label, stop network when closed, matching cutoff, offline/stale; no personal upload | root → measurement_core | Pending |
 | MTH-009 | Typed research copy packs and fallback/age/tone validation | 001,005 | All 225 entries preserved as drafts, missing placeholders safe, neutral fallback, no unreviewed teen roast | root → design | Pending |
 | MTH-010 | Integrated security/accessibility/offline hardening and tests | 003–009 | Correct blocking findings, unit/API/UI checks; measure only available device budgets | all → independent integrated reviewer | Pending; hardware and expert review remain external |
@@ -30,7 +30,9 @@ Each task closes only after implementation, proportional checks and an agent oth
 
 MTH-001 bootstrap `d366d9228e9d9d8844ece6afb1af69a773156293`; audited research/ledger `920f64033141c480ebf0f4951a8499f9be3bd167`. Both confirmed in remote main. Shell Git push lacked credentials; the authenticated GitHub connection created commits directly on main using DecoyINDIA’s verified account-linked identity. Remote author and committer resolve to DecoyINDIA; commits are unsigned. Ref updates use expected-head checking and force=false. Local checkout was safely aligned after preserving its unpushed initial audit object. No shared history was rewritten.
 
-MTH-003: 37 JVM tests executed successfully (3m21s first toolchain build), no failures/errors/skips. Root independently reviewed core source and semantics. Integration SHA follows in next ledger update.
+MTH-003: `24055038a76eb510740488f21a5355224b039a9d`, confirmed in remote main. 37 JVM tests executed successfully (3m21s first toolchain build), no failures/errors/skips. Root independently reviewed core source and semantics.
+
+MTH-007: the coordinator independently reran all 34 backend tests and reviewed source/contracts. Actual loopback HTTP and response-schema evidence was supplied by the implementer and distinguished from the coordinator's checks. Focused integration SHA will be recorded in the following ledger update.
 
 ## External gates
 
