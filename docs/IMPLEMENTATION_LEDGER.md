@@ -50,6 +50,10 @@ MTH-006 Android observation integration contains the default-disabled service, e
 
 MTH-006 `4423d407ba1832d9c1cf06803333487556d8442e` is confirmed in remote main. MTH-008 client integration follows its separate source and UX reviews and four passing presentation tests. The Android-to-service scenario remains unexecuted; the actual Python loopback HTTP test is not substituted for it.
 
+MTH-008 `1b3457126b1a9abe13aee0c2e3db8e23133a8ee6` is confirmed in remote main; its foundation CI run completed successfully. The full app job activates after all reviewed app inputs are integrated.
+
+MTH-010 retention hardening: independent final review found natural-expiry failure could leave expired records visible (INT-07), and a locked store could still accept a looser persisted retention/under-13 restriction (INT-08). The corrected controller publishes filtered history before fallible pruning, locks on failure, refreshes checkpoint presentation and refuses those loosening actions until cleanup succeeds. `integrated_audit` independently re-reviewed and accepted the source correction. The refreshed build has passed all 81 JVM tests and lint with zero errors; release packaging is still finishing. Android I/O-failure injection remains unexecuted. The reviewed controller SHA-256 is `8b96018ea85dc93f97fd8e45139167ed2896e6044dab6635dc7cd9f024b20c91`.
+
 ## External gates
 
 Real-device feed validation; physical-device battery/OEM/overlay testing; qualified privacy mechanism review; behavioral research ethics and evidence; native language and age-specific review; region-specific legal/policy clearance; Play review; production signing and submission authorization. None is fulfilled by local synthetic tests.

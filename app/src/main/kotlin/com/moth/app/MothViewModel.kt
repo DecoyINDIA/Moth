@@ -181,6 +181,7 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
                 profile.approval.identity.feed == record.feed && profile.approval.identity.detectorVersion == record.detectorVersion &&
                     profile.permits(permit, Instant.now())
             }) return
+        pruneHistory()
         if (saved.entries.any { it.record.id == record.id }) return
         val previousCheckpoint = saved.observedActive
         var base = saved
@@ -265,6 +266,9 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
         when (action) {
             MothAction.CompleteOnboarding -> changePreferences { it.copy(onboardingCompleted = true) }
             is MothAction.SetAgeBand -> {
+                if (action.value != AgeBand.UNDER_13 && current.preferences.ageBand == AgeBand.UNDER_13 && !historyReadable) {
+                    notice(R.string.notice_history_unreadable); return
+                }
                 if (action.value == AgeBand.UNDER_13) {
                     timer = null; saved = HistorySnapshot(); historyReadable = false
                     // Restrictive eligibility takes effect before disk/network cleanup.
@@ -291,6 +295,8 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
             is MothAction.SetRetentionDays -> {
                 require(action.value in setOf(0, 7, 14, 30))
                 if (action.value == 0) { disableHistory(); return }
+                // Keep the persisted restriction until failed cleanup is resolved.
+                if (!historyReadable) { notice(R.string.notice_history_unreadable); return }
                 val wasOff = state.value.preferences.retentionDays == 0
                 if (wasOff) {
                     timer = null
@@ -399,6 +405,7 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
 
     private suspend fun finishTimer(now: Long) {
         val active = timer ?: return
+        pruneHistory()
         active.tick(now)
         val record = active.checkpoint().copy(endReason = SessionEndReason.USER_FINISHED)
         val next = HistoryCodec.retained(saved.copy(entries = (saved.entries + HistoryEntry(record)).takeLast(HistoryCodec.MAX_ENTRIES), active = null), Instant.now(), state.value.preferences.retentionDays)
@@ -413,8 +420,10 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
         lastCheckpointMs = SystemClock.elapsedRealtime()
         if (state.value.preferences.retentionDays == 0) return
         require(historyReadable)
+        pruneHistory()
         val next = HistoryCodec.retained(saved.copy(active = timer?.checkpoint()), Instant.now(), state.value.preferences.retentionDays)
         history.write(next); saved = next
+        refreshHistory()
     }
 
     private suspend fun persistHistory() { require(historyReadable); history.write(saved) }
@@ -552,9 +561,16 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
         if (!historyReadable) return
         val next = HistoryCodec.retained(saved, Instant.now(), state.value.preferences.retentionDays)
         if (next != saved) {
-            if (state.value.preferences.retentionDays == 0) history.delete() else history.write(next)
+            // Expired records leave presentation before fallible persistence. A failed
+            // prune must not permit a later mutation to restore the old disk snapshot.
             saved = next
             refreshHistory()
+            try {
+                if (state.value.preferences.retentionDays == 0) history.delete() else history.write(next)
+            } catch (failure: Exception) {
+                historyReadable = false
+                throw failure
+            }
         }
     }
     private fun text(id: Int): String = getApplication<Application>().getString(id)
