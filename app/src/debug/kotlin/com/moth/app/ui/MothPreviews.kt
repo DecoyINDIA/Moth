@@ -12,9 +12,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.moth.app.R
 
 // Debug-only review fixtures. These never seed application preferences, history or networking.
 private val previewPreferences = MothPreferencesUi(
@@ -181,4 +183,31 @@ fun PreviewNotices() = SyntheticReviewFrame {
 @Composable
 fun PreviewNoticesError() = SyntheticReviewFrame {
     NoticesScreen(previewState.copy(noticesError = true), {})
+}
+
+@Preview(name = "Settings recovery light", widthDp = 360, heightDp = 800)
+@Composable
+fun PreviewSettingsRecovery() = MothApp(previewState.copy(
+    settingsRecoveryRequired = true, historyUnavailable = true,
+    notice = stringResource(R.string.notice_settings_unreadable),
+), {})
+
+@Preview(name = "Settings recovery narrow 200 percent text", widthDp = 320, heightDp = 720, fontScale = 2f)
+@Composable
+fun PreviewSettingsRecoveryLargeText() = MothApp(previewState.copy(
+    settingsRecoveryRequired = true, historyUnavailable = true,
+    notice = stringResource(R.string.notice_settings_unreadable),
+), {})
+
+@Preview(name = "Settings recovery dark", widthDp = 360, heightDp = 800, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+fun PreviewSettingsRecoveryDark() = MothApp(previewState.copy(
+    settingsRecoveryRequired = true, historyUnavailable = true,
+    notice = stringResource(R.string.notice_settings_unreadable),
+), {})
+
+@Preview(name = "Privacy unavailable history", widthDp = 360, heightDp = 1200)
+@Composable
+fun PreviewPrivacyHistoryUnavailable() = SyntheticReviewFrame {
+    PrivacyScreen(previewState.copy(historyUnavailable = true), {})
 }

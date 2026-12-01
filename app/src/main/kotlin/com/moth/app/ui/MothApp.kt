@@ -70,6 +70,7 @@ fun MothApp(state: MothUiState, onAction: (MothAction) -> Unit) {
                         Text(stringResource(R.string.loading_label), style = MaterialTheme.typography.bodyLarge)
                     }
                 }
+                state.settingsRecoveryRequired -> MothRecoveryScreen(state, onAction)
                 !state.preferences.onboardingCompleted -> OnboardingScreen(state, onAction)
                 else -> MothNavigation(state, onAction)
             }

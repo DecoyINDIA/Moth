@@ -48,7 +48,16 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
     val state: StateFlow<MothUiState> = mutableState.asStateFlow()
     private val commands = Channel<Command>(Channel.UNLIMITED)
     private var saved = HistorySnapshot()
+    private var settingsReadable = false
+    // A failed restrictive write must not be replaced by an older, looser policy on retry.
+    // This intent is process-local when storage cannot persist it; successful writes remain
+    // the cross-process authority. No durable success is reported while either erase fails.
+    private var pendingRestrictedSettings: SavedPreferences? = null
     private var historyReadable = true
+        set(value) {
+            field = value
+            mutableState.update { it.copy(historyUnavailable = !value) }
+        }
     private var timer: ManualSessionTimer? = null
     private var tickJob: Job? = null
     private var foreground = false
@@ -176,7 +185,7 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
             (!finished && record.endReason != SessionEndReason.PROCESS_INTERRUPTED) ||
             record.startedAt < permit.issuedAt || record.endedAt > permit.expiresAt ||
             state.value.preferences.ageBand in setOf(AgeBand.UNKNOWN, AgeBand.UNDER_13) ||
-            !historyReadable || state.value.preferences.retentionDays == 0) return
+            !settingsReadable || !historyReadable || state.value.preferences.retentionDays == 0) return
         if (BundledObservationProfiles.all.none { profile ->
                 profile.approval.identity.feed == record.feed && profile.approval.identity.detectorVersion == record.detectorVersion &&
                     profile.permits(permit, Instant.now())
@@ -224,7 +233,16 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
     }
 
     private suspend fun load() {
-        val config = try { preferences.read() } catch (_: Exception) { SavedPreferences() }
+        mutableState.value = state.value.copy(isLoading = true)
+        val config = try {
+            // Establish privacy policy before creating or decrypting any history. An old empty
+            // settings file cannot be distinguished safely from lost policy when history exists.
+            preferences.read(requireEstablishedSettings = history.hasStoredData()).also { preferences.write(it) }
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) { lockSettings(); return }
+        settingsReadable = true
+        historyReadable = false
+        saved = HistorySnapshot()
         var recovered = false
         try {
             if (config.ui.ageBand == AgeBand.UNDER_13 || config.ui.retentionDays == 0) {
@@ -239,19 +257,56 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
                 saved = HistoryCodec.retained(saved, Instant.now(), config.ui.retentionDays)
                 history.write(saved)
             }
-        } catch (_: Exception) { historyReadable = false }
+            historyReadable = true
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) { historyReadable = false }
         mutableState.value = MothUiState(
             preferences = config.ui,
             activities = config.activities,
             sessions = presentHistory(),
             comparison = MothComparisonUi(city = config.city, labAvailable = BuildConfig.SYNTHETIC_LAB),
             versionName = BuildConfig.VERSION_NAME,
+            historyUnavailable = !historyReadable,
             notice = when { !historyReadable -> text(R.string.notice_history_unreadable)
                 recovered -> text(R.string.notice_recovered); else -> null },
         )
     }
 
+    private fun lockSettings(noticeId: Int = R.string.notice_settings_unreadable,
+        pendingRestriction: SavedPreferences? = null) {
+        if (pendingRestriction != null) pendingRestrictedSettings = pendingRestriction
+        settingsReadable = false
+        historyReadable = false
+        timer = null
+        saved = HistorySnapshot()
+        tickJob?.cancel(); tickJob = null
+        invalidateObservationPermit()
+        invalidateLabWork()
+        // Defaults here are presentation-only. No normal screen or action can use them as
+        // recovered policy, and no history is read under them.
+        mutableState.value = MothUiState(settingsRecoveryRequired = true, historyUnavailable = true,
+            comparison = MothComparisonUi(labAvailable = BuildConfig.SYNTHETIC_LAB),
+            versionName = BuildConfig.VERSION_NAME, notice = text(noticeId), permissions = state.value.permissions)
+    }
+
+    private suspend fun retrySettings() {
+        pendingRestrictedSettings?.let { restriction ->
+            try {
+                preferences.write(restriction)
+                history.delete()
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { notice(R.string.notice_settings_retry_failed); return }
+            pendingRestrictedSettings = null
+        }
+        load()
+    }
+
     private suspend fun act(action: MothAction, elapsedMs: Long, occurredAt: Instant, labIntent: Long, labWasRunning: Boolean) {
+        if (!settingsReadable && action != MothAction.RetrySettings && action != MothAction.DeleteAllData &&
+            action != MothAction.DismissNotice && action != MothAction.HideOverlayPreview &&
+            action != MothAction.StopComparisonLab && action != MothAction.RefreshPermissions) {
+            notice(R.string.notice_settings_unreadable); return
+        }
         if (action is MothAction.SetSessionUseful || action is MothAction.DeleteSession) pruneHistory()
         val current = state.value
         val restricted = current.preferences.ageBand == AgeBand.UNDER_13
@@ -260,7 +315,8 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
             action !is MothAction.SetHaptics && action != MothAction.CompleteOnboarding &&
             action != MothAction.DeleteAllData && action != MothAction.DismissNotice &&
             action != MothAction.HideOverlayPreview && action != MothAction.RefreshPermissions &&
-            action != MothAction.StopComparisonLab && action != MothAction.LoadThirdPartyNotices) {
+            action != MothAction.StopComparisonLab && action != MothAction.LoadThirdPartyNotices &&
+            action != MothAction.RetrySettings) {
             notice(R.string.notice_unsupported_age); return
         }
         when (action) {
@@ -279,9 +335,10 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
                         overlayPreviewShowing = false,
                     )
                     stopLab()
-                    val configSaved = try { preferences.clear(); preferences.write(config()); true } catch (_: Exception) { false }
+                    val restriction = config()
+                    val configSaved = try { preferences.write(restriction); true } catch (_: Exception) { false }
                     try { history.delete(); historyReadable = true } catch (_: Exception) { notice(R.string.notice_delete_failed) }
-                    if (!configSaved) notice(R.string.notice_save_failed)
+                    if (!configSaved) lockSettings(R.string.notice_save_failed, restriction)
                     return
                 }
                 changePreferences { it.copy(ageBand = action.value) }
@@ -365,9 +422,12 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
                     } else if (labJob?.isActive == true) labClient?.setDesiredMinutes(action.value)
                 }
             }
-            MothAction.ExportData -> Unit // An ActivityResult create-document request handles the explicit destination.
+            MothAction.ExportData -> if (!historyReadable) notice(R.string.notice_history_unreadable)
+                // The Activity handles an allowed create-document request; delayed results are
+                // checked again by export() against current policy and history availability.
             MothAction.LoadThirdPartyNotices -> loadNotices()
             MothAction.DeleteAllData -> deleteAll()
+            MothAction.RetrySettings -> if (!settingsReadable) retrySettings()
             MothAction.DismissNotice -> mutableState.value = current.copy(notice = null)
         }
     }
@@ -435,10 +495,15 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
         saved = HistorySnapshot(); historyReadable = false
         mutableState.value = state.value.copy(preferences = state.value.preferences.copy(retentionDays = 0),
             timer = MothTimerUi(), sessions = emptyList())
-        val preferencesSaved = try { preferences.write(config()); true } catch (_: Exception) { false }
+        val restriction = config()
+        val preferencesSaved = try { preferences.write(restriction); true } catch (_: Exception) { false }
         try { history.delete(); historyReadable = true }
-        catch (_: Exception) { notice(R.string.notice_delete_failed); return }
-        if (!preferencesSaved) notice(R.string.notice_retention_partial)
+        catch (_: Exception) {
+            if (!preferencesSaved) lockSettings(R.string.notice_delete_failed, restriction)
+            else notice(R.string.notice_delete_failed)
+            return
+        }
+        if (!preferencesSaved) lockSettings(R.string.notice_retention_partial, restriction)
     }
 
     private suspend fun visibility(visible: Boolean, elapsedMs: Long) {
@@ -458,10 +523,13 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
         mutableState.value = state.value.copy(timer = MothTimerUi(), sessions = emptyList(), overlayPreviewShowing = false)
         // Invalidate old records before either erase can fail. A second activity is
         // prevented by singleTask; all writes in this process use this serial actor.
-        try { history.delete(); historyReadable = true }
+        try { history.delete() }
         catch (_: Exception) { notice(R.string.notice_delete_failed); return }
-        try { preferences.clear() }
-        catch (_: Exception) { notice(R.string.notice_delete_partial); return }
+        try { preferences.resetAfterHistoryErased() }
+        catch (_: Exception) { lockSettings(R.string.notice_delete_partial); return }
+        pendingRestrictedSettings = null
+        settingsReadable = true
+        historyReadable = true
         mutableState.value = MothUiState(comparison = MothComparisonUi(labAvailable = BuildConfig.SYNTHETIC_LAB),
             versionName = BuildConfig.VERSION_NAME, notice = text(R.string.notice_deleted))
     }
@@ -496,7 +564,9 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
     }
 
     private suspend fun export(uri: Uri) {
-        if (state.value.preferences.ageBand == AgeBand.UNDER_13 || !historyReadable) return
+        if (!settingsReadable) { notice(R.string.notice_settings_unreadable); return }
+        if (state.value.preferences.ageBand == AgeBand.UNDER_13) { notice(R.string.notice_unsupported_age); return }
+        if (!historyReadable) { notice(R.string.notice_history_unreadable); return }
         pruneHistory()
         mutableState.value = state.value.copy(exportBusy = true)
         try {

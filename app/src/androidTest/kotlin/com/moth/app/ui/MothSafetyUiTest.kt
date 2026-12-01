@@ -1,10 +1,23 @@
 package com.moth.app.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.moth.app.R
@@ -66,6 +79,62 @@ class MothSafetyUiTest {
         compose.onNodeWithText(text(R.string.privacy_delete)).performScrollTo().performClick()
         compose.onNodeWithText(text(R.string.delete_label)).performClick()
         compose.runOnIdle { assertEquals(listOf(MothAction.DeleteAllData), actions) }
+    }
+
+    @Test fun recoveryAtLargeTextStartsAtTheHeadingAndKeepsItsControlsReachable() {
+        val actions = mutableListOf<MothAction>()
+        val state = mutableStateOf(configured.copy(
+            preferences = configured.preferences.copy(onboardingCompleted = false),
+            settingsRecoveryRequired = true,
+            historyUnavailable = true,
+            notice = text(R.string.notice_settings_unreadable),
+        ))
+        // Production composables in a constrained fixture; native-window configuration
+        // and controller persistence have separate instrumentation coverage.
+        compose.setContent {
+            val density = LocalDensity.current.density
+            CompositionLocalProvider(LocalDensity provides Density(density, fontScale = 2f)) {
+                Box(Modifier.width(320.dp).fillMaxHeight().testTag("settings-recovery-viewport")) {
+                    MothApp(state.value, actions::add)
+                }
+            }
+        }
+        val heading = compose.onNodeWithText(text(R.string.settings_recovery_title))
+        heading.assertIsDisplayed()
+        val viewport = compose.onNodeWithTag("settings-recovery-viewport").getUnclippedBoundsInRoot()
+        val headingBounds = heading.getUnclippedBoundsInRoot()
+        assertEquals("The recovery fixture must be 320dp wide", 320f,
+            viewport.right.value - viewport.left.value, 0.5f)
+        assertTrue("The initial heading must fit inside the visible viewport",
+            headingBounds.left >= viewport.left && headingBounds.right <= viewport.right &&
+                headingBounds.top >= viewport.top && headingBounds.bottom <= viewport.bottom)
+        compose.onNodeWithText(text(R.string.start_setup)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.history_tab)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.settings_tab)).assertDoesNotExist()
+
+        // A recovery lock must also precede navigation on a previously configured install.
+        compose.runOnIdle {
+            state.value = state.value.copy(preferences = state.value.preferences.copy(onboardingCompleted = true))
+            assertTrue(actions.isEmpty())
+        }
+        heading.assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.history_tab)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.settings_tab)).assertDoesNotExist()
+
+        compose.onNodeWithText(text(R.string.settings_recovery_retry))
+            .performScrollTo().assertIsDisplayed().performClick()
+        compose.runOnIdle { assertEquals(listOf(MothAction.RetrySettings), actions) }
+        compose.onNodeWithText(text(R.string.settings_recovery_reset))
+            .performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithText(text(R.string.settings_recovery_reset_title)).assertIsDisplayed()
+        compose.runOnIdle { assertEquals(listOf(MothAction.RetrySettings), actions) }
+        compose.onNodeWithText(text(R.string.cancel_label)).performClick()
+        compose.onNodeWithText(text(R.string.settings_recovery_reset_title)).assertDoesNotExist()
+        compose.runOnIdle { assertEquals(listOf(MothAction.RetrySettings), actions) }
+        compose.onNodeWithText(text(R.string.settings_recovery_reset))
+            .performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.delete_label)).performClick()
+        compose.runOnIdle { assertEquals(listOf(MothAction.RetrySettings, MothAction.DeleteAllData), actions) }
     }
 
     @Test fun retentionChoiceUsesTheSameSupportedBoundaryAsPersistence() {

@@ -67,7 +67,11 @@ internal fun PrivacyScreen(state: MothUiState, onAction: (MothAction) -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionHeading(stringResource(R.string.privacy_data_title))
             Text(stringResource(R.string.privacy_local_data), style = MaterialTheme.typography.bodyLarge)
-            Text(pluralStringResource(R.plurals.session_count, state.sessions.size, state.sessions.size), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            if (state.historyUnavailable) {
+                MothNotice(stringResource(R.string.privacy_history_unavailable_title), stringResource(R.string.privacy_history_unavailable_body), Glyph.PRIVACY)
+            } else {
+                Text(pluralStringResource(R.plurals.session_count, state.sessions.size, state.sessions.size), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            }
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionHeading(stringResource(R.string.privacy_network_title))
@@ -79,7 +83,7 @@ internal fun PrivacyScreen(state: MothUiState, onAction: (MothAction) -> Unit) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                MothSecondaryButton(stringResource(if (state.exportBusy) R.string.privacy_exporting else R.string.privacy_export), { onAction(MothAction.ExportData) }, enabled = !state.exportBusy)
+                MothSecondaryButton(stringResource(if (state.exportBusy) R.string.privacy_exporting else R.string.privacy_export), { onAction(MothAction.ExportData) }, enabled = !state.exportBusy && !state.historyUnavailable)
                 Text(stringResource(R.string.privacy_export_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             SectionHeading(stringResource(R.string.access_title))

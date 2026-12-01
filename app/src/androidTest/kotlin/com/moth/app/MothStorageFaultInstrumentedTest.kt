@@ -55,6 +55,8 @@ class MothStorageFaultInstrumentedTest {
     private var ownsFixtureData = false
     private var ownedDirectory: File? = null
     private var ownedMarker: File? = null
+    private var ownedPreferencesDirectory: File? = null
+    private var ownedPreferencesMarker: File? = null
     private val fixtureNonce = UUID.randomUUID().toString()
 
     @Before fun requireFreshLocalSandboxBeforeTakingOwnership() {
@@ -84,11 +86,15 @@ class MothStorageFaultInstrumentedTest {
     @After fun restoreOnlyOwnedObstructionAndResetFixtureData() {
         try {
             if (ownsFixtureData) {
+                removeOwnedPreferencesObstruction()
                 removeOwnedObstruction()
                 // Make reset observably different even if the case already performed DeleteAll.
-                actAndAwait(MothAction.SetHaptics(false)) { !it.preferences.haptics }
+                if (!model.state.value.settingsRecoveryRequired) {
+                    actAndAwait(MothAction.SetHaptics(false)) { !it.preferences.haptics }
+                }
                 actAndAwait(MothAction.DeleteAllData) {
-                    it.preferences == MothPreferencesUi() && it.sessions.isEmpty() && it.timer.phase == TimerPhase.IDLE
+                    !it.settingsRecoveryRequired && it.preferences == MothPreferencesUi() &&
+                        it.sessions.isEmpty() && it.timer.phase == TimerPhase.IDLE
                 }
                 assertEquals(HistorySnapshot(), readHistory())
                 assertEquals(SavedPreferences(), readPreferences())
@@ -239,6 +245,55 @@ class MothStorageFaultInstrumentedTest {
         assertFalse(oldIds.contains(readHistory().entries.single().record.id))
     }
 
+    @Test fun failedRestrictionWriteAndEraseRetainThePendingHistoryOffIntentOnRetry() {
+        seedFinishedAndPausedSession()
+        installOwnedObstruction()
+        val oldPreferences = readPreferences()
+        assertEquals(30, oldPreferences.ui.retentionDays)
+        val preferencesFile = File(application.filesDir, "datastore/moth_preferences.preferences_pb")
+        val oldPreferenceBytes = preferencesFile.readBytes()
+        installOwnedPreferencesObstruction(preferencesFile)
+
+        val failed = recoveryAction(MothAction.SetRetentionDays(0))
+        assertRecoveryLocked(failed)
+        assertEquals("A failed transaction must preserve the prior durable settings", oldPreferences, readPreferences())
+        assertArrayEquals(oldPreferenceBytes, preferencesFile.readBytes())
+        assertOwnedObstructionPresent()
+        assertOwnedPreferencesObstructionPresent()
+        // History.delete may have removed the old encryption key before reporting its .new
+        // obstruction. This case never claims old ciphertext/key survived that explicit erase.
+        assertRecoveryLocked(recoveryAction(MothAction.SetRetentionDays(30)))
+        assertRecoveryLocked(recoveryAction(MothAction.StartTimer))
+        assertRecoveryLocked(recoveryAction(MothAction.RetrySettings))
+        assertEquals("Retry cannot silently accept the older 30-day policy", oldPreferences, readPreferences())
+        assertArrayEquals(oldPreferenceBytes, preferencesFile.readBytes())
+
+        // Recover settings I/O first. The exact pending restriction must be persisted even
+        // while history cleanup still fails; the recovery screen must remain in place.
+        removeOwnedPreferencesObstruction()
+        assertRecoveryLocked(recoveryAction(MothAction.RetrySettings))
+        assertEquals(oldPreferences.copy(ui = oldPreferences.ui.copy(retentionDays = 0)), readPreferences())
+        assertOwnedObstructionPresent()
+        removeOwnedObstruction()
+        assertRecoveryLocked(model.state.value)
+        clearNotice()
+        val recovered = actAndAwait(MothAction.RetrySettings) {
+            !it.isLoading && !it.settingsRecoveryRequired && !it.historyUnavailable && it.preferences.retentionDays == 0
+        }
+        assertHiddenAndIdle(recovered)
+        assertEquals(oldPreferences.copy(ui = oldPreferences.ui.copy(retentionDays = 0)), readPreferences())
+        assertEquals(HistorySnapshot(), readHistory())
+
+        // A fresh manual timer remains useful with history off; no failed prefix is restored.
+        startAndObserveOneSecond()
+        actAndAwait(MothAction.PauseTimer) { it.timer.phase == TimerPhase.PAUSED }
+        awaitActorBarrier()
+        actAndAwait(MothAction.FinishTimer) { it.timer.phase == TimerPhase.IDLE }
+        assertHiddenAndIdle(awaitActorBarrier())
+        assertEquals(0, readPreferences().ui.retentionDays)
+        assertEquals(HistorySnapshot(), readHistory())
+    }
+
     private fun configureAdultFixture() {
         actAndAwait(MothAction.SetAgeBand(AgeBand.ADULT_18_24)) { it.preferences.ageBand == AgeBand.ADULT_18_24 }
         actAndAwait(MothAction.SetReducedMotion(true)) { it.preferences.reducedMotion }
@@ -308,6 +363,55 @@ class MothStorageFaultInstrumentedTest {
         }
         ownedMarker = null
         ownedDirectory = null
+    }
+
+    private fun installOwnedPreferencesObstruction(preferencesFile: File) {
+        // Resolved androidx.datastore:datastore-core-android:1.3.0 FileStorageConnection
+        // writeScope uses absolutePath + ".tmp". PreferenceDataStoreFactory selects this
+        // FileStorage implementation. A nonempty owned directory rejects FileOutputStream
+        // and cannot be removed by its failure cleanup; no chmod or fake store is involved.
+        val directory = File(preferencesFile.path + ".tmp")
+        assertFalse("Refusing an existing DataStore staging path", directory.exists())
+        assertTrue(directory.mkdir())
+        ownedPreferencesDirectory = directory
+        val marker = File(directory, "moth-owned-preferences-fault.marker")
+        assertTrue(marker.createNewFile())
+        ownedPreferencesMarker = marker
+        marker.writeText(fixtureNonce)
+        assertOwnedPreferencesObstructionPresent()
+    }
+
+    private fun assertOwnedPreferencesObstructionPresent() {
+        val directory = requireNotNull(ownedPreferencesDirectory)
+        val marker = requireNotNull(ownedPreferencesMarker)
+        assertTrue(directory.isDirectory)
+        assertEquals(setOf(marker.name), requireNotNull(directory.list()).toSet())
+        assertEquals(fixtureNonce, marker.readText())
+    }
+
+    private fun removeOwnedPreferencesObstruction() {
+        val directory = ownedPreferencesDirectory ?: return
+        assertEquals(File(application.filesDir, "datastore/moth_preferences.preferences_pb.tmp").canonicalPath,
+            directory.canonicalPath)
+        assertOwnedPreferencesObstructionPresent()
+        assertTrue(requireNotNull(ownedPreferencesMarker).delete())
+        assertTrue(directory.delete())
+        ownedPreferencesMarker = null
+        ownedPreferencesDirectory = null
+    }
+
+    private fun assertRecoveryLocked(state: MothUiState) {
+        assertFalse(state.isLoading)
+        assertTrue(state.settingsRecoveryRequired)
+        assertTrue(state.historyUnavailable)
+        assertHiddenAndIdle(state)
+    }
+
+    private fun recoveryAction(action: MothAction): MothUiState {
+        // Settings writes are intentionally blocked: use the distinct notice as the actor
+        // completion signal instead of the normal haptics-setting barrier.
+        clearNotice()
+        return actAndAwait(action) { !it.isLoading && it.settingsRecoveryRequired && it.notice != null }
     }
 
     private fun assertHiddenAndIdle(state: MothUiState) {

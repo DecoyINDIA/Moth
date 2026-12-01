@@ -121,6 +121,8 @@ data class MothUiState(
     val noticesError: Boolean = false,
     val notice: String? = null,
     val versionName: String = "0.1.0",
+    val settingsRecoveryRequired: Boolean = false,
+    val historyUnavailable: Boolean = false,
 )
 
 sealed interface MothAction {
@@ -157,5 +159,6 @@ sealed interface MothAction {
     data object ExportData : MothAction
     data object DeleteAllData : MothAction
     data object LoadThirdPartyNotices : MothAction
+    data object RetrySettings : MothAction
     data object DismissNotice : MothAction
 }

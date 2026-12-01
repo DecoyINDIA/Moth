@@ -98,7 +98,7 @@ import json, os, re
 phase = os.environ['MOTH_RECOVERY_PHASE']
 destination = Path('artifacts/device/recovery') / phase
 output = (destination / 'instrumentation.txt').read_text().replace('\r', '')
-facts = dict(re.findall(r'^INSTRUMENTATION_STATUS: (moth_[a-z_]+)=(.*)$', output, re.M))
+facts = dict(re.findall(r'^INSTRUMENTATION_STATUS: (moth_[a-z0-9_]+)=(.*)$', output, re.M))
 checks = {
     'command_succeeded': os.environ['MOTH_RECOVERY_EXIT'] == '0',
     'one_junit_method_passed': bool(re.search(r'^OK\s*\(1 test\)\s*$', output, re.M)),
@@ -136,6 +136,60 @@ stop_recovery_process() {
   sleep 2
 }
 
+# Additional opt-in privacy cases use real, explicitly selected JUnit methods in fresh
+# processes. Their nonce/source facts supplement (and do not replace) host APK hashes.
+run_direct_case() {
+  local moth_output="$1" moth_class="$2" moth_method="$3"
+  local moth_result_key="$4" moth_result_value="$5" moth_nonce_key="$6" moth_nonce="$7"
+  shift 7
+  local moth_direct_exit=0
+  mkdir -p "$moth_output"
+  timeout 180 adb shell am instrument -w -r \
+    -e class "$moth_class#$moth_method" -e mothSourceSha "$GITHUB_SHA" "$@" \
+    com.moth.app.debug.test/androidx.test.runner.AndroidJUnitRunner \
+    > "$moth_output/instrumentation.txt" 2>&1 || moth_direct_exit=$?
+  MOTH_DIRECT_OUTPUT="$moth_output" MOTH_DIRECT_CLASS="$moth_class" MOTH_DIRECT_METHOD="$moth_method" \
+    MOTH_DIRECT_RESULT_KEY="$moth_result_key" MOTH_DIRECT_RESULT_VALUE="$moth_result_value" \
+    MOTH_DIRECT_NONCE_KEY="$moth_nonce_key" MOTH_DIRECT_NONCE="$moth_nonce" \
+    MOTH_DIRECT_EXIT="$moth_direct_exit" python3 - <<'PY'
+from pathlib import Path
+import json, os, re
+destination = Path(os.environ['MOTH_DIRECT_OUTPUT'])
+output = (destination / 'instrumentation.txt').read_text().replace('\r', '')
+facts = dict(re.findall(r'^INSTRUMENTATION_STATUS: (moth_[a-z0-9_]+)=(.*)$', output, re.M))
+checks = {
+    'command_succeeded': os.environ['MOTH_DIRECT_EXIT'] == '0',
+    'one_junit_method_passed': bool(re.search(r'^OK\s*\(1 test\)\s*$', output, re.M)),
+    'no_failure_marker': 'FAILURES!!!' not in output and 'INSTRUMENTATION_FAILED' not in output,
+    'no_failed_test_status': not re.search(r'^INSTRUMENTATION_STATUS_CODE: -[1-9][0-9]*$', output, re.M),
+    'completed_instrumentation': bool(re.search(r'^INSTRUMENTATION_CODE: -1\s*$', output, re.M)),
+    'selected_class': set(re.findall(r'^INSTRUMENTATION_STATUS: class=(.*)$', output, re.M)) == {os.environ['MOTH_DIRECT_CLASS']},
+    'selected_method': set(re.findall(r'^INSTRUMENTATION_STATUS: test=(.*)$', output, re.M)) == {os.environ['MOTH_DIRECT_METHOD']},
+    'result_reported': facts.get(os.environ['MOTH_DIRECT_RESULT_KEY']) == os.environ['MOTH_DIRECT_RESULT_VALUE'],
+    'owned_fixture': facts.get(os.environ['MOTH_DIRECT_NONCE_KEY']) == os.environ['MOTH_DIRECT_NONCE'],
+    'source_revision': facts.get('moth_source_sha') == os.environ['GITHUB_SHA'],
+}
+result = {'class': os.environ['MOTH_DIRECT_CLASS'], 'method': os.environ['MOTH_DIRECT_METHOD'],
+          'checks': checks, 'facts': facts, 'passed': all(checks.values())}
+(destination / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
+print(json.dumps(result, indent=2))
+if not result['passed']:
+    print(output[-16000:])
+    raise SystemExit('The explicitly selected isolated method did not pass.')
+PY
+}
+
+stop_fixture_process() {
+  local moth_output="$1"
+  mkdir -p "$moth_output"
+  adb shell 'pidof com.moth.app.debug || true' > "$moth_output/before-force-stop-pids.txt"
+  adb shell am force-stop com.moth.app.debug
+  adb get-state | grep -qx device
+  adb shell 'pidof com.moth.app.debug || true' | tr -d '\r\n' > "$moth_output/after-force-stop-pids.txt"
+  test ! -s "$moth_output/after-force-stop-pids.txt"
+  sleep 2
+}
+
 "$ANDROID_HOME/emulator/emulator" -accel-check > artifacts/device/acceleration.txt 2>&1
 "$ANDROID_HOME/emulator/emulator" -version > artifacts/device/emulator-version.txt 2>&1
 moth_page_size="$(adb shell getconf PAGE_SIZE | tr -d '\r')"
@@ -166,6 +220,56 @@ run_recovery_phase recover recoverCheckpointInNewProcess RECOVERED
 stop_recovery_process recover
 run_recovery_phase verify verifyIdempotenceAndCleanOwnedFixture CLEANED
 unset MOTH_RECOVERY_NONCE
+
+# Retention must expire in the original surviving process even when its real disk write
+# fails. This isolated method creates its bounded, explicitly generated historic fixture.
+stop_fixture_process artifacts/device/retention-expiry/before
+moth_expiry_nonce="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+run_direct_case artifacts/device/retention-expiry \
+  com.moth.app.MothRetentionExpiryInstrumentedTest \
+  failedNaturalPruneHidesOnlyExpiredHistoryAndLocksUntilExplicitCleanup \
+  moth_retention_expiry_result PASS moth_retention_expiry_nonce "$moth_expiry_nonce" \
+  -e mothRetentionExpiryRun natural-prune-failure -e mothRetentionExpiryNonce "$moth_expiry_nonce"
+unset moth_expiry_nonce
+
+# Each mode starts from saved seven-day policy and generated encrypted history, then
+# injects its own fault in a different cold process. No reinstall or clear between phases.
+for moth_fault in corrupt missing empty io_directory; do
+  moth_settings_nonce="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+  for moth_phase_spec in \
+    'prepare preparePolicyAndEncryptedHistory PREPARED' \
+    'lock verifyUnreadableSettingsKeepHistoryClosed LOCKED' \
+    'reset verifyColdLockAndExplicitReset CLEANED'; do
+    read -r moth_phase moth_method moth_stage <<< "$moth_phase_spec"
+    moth_settings_output="artifacts/device/settings-recovery/$moth_fault/$moth_phase"
+    stop_fixture_process "$moth_settings_output/before"
+    run_direct_case "$moth_settings_output" com.moth.app.MothSettingsRecoveryInstrumentedTest \
+      "$moth_method" moth_settings_stage "$moth_stage" moth_settings_nonce "$moth_settings_nonce" \
+      -e mothSettingsPhase "$moth_phase" -e mothSettingsFault "$moth_fault" -e mothSettingsNonce "$moth_settings_nonce"
+  done
+done
+unset moth_settings_nonce
+python3 - <<'PY'
+from pathlib import Path
+import json
+root = Path('artifacts/device/settings-recovery')
+facts = {}
+for fault in ('corrupt', 'missing', 'empty', 'io_directory'):
+    phases = [json.loads((root / fault / phase / 'result.json').read_text()) for phase in ('prepare', 'lock', 'reset')]
+    assert all(phase['passed'] is True for phase in phases)
+    rows = [phase['facts'] for phase in phases]
+    for key in ('moth_settings_nonce', 'moth_source_sha', 'moth_original_history_sha256',
+                'moth_original_preferences_sha256', 'moth_generated_expired_id', 'moth_generated_retained_id'):
+        assert len({row[key] for row in rows}) == 1, (fault, key)
+    assert all(row['moth_settings_fault'] == fault and row['moth_original_retention_days'] == '7' and
+               row['moth_generated_fixture_only'] == 'true' for row in rows)
+    starts = [int(row['moth_process_started_elapsed_ms']) for row in rows]
+    assert starts[0] < starts[1] < starts[2], (fault, starts)
+    assert rows[-1]['moth_final_storage_empty'] == 'true'
+    facts[fault] = {'passed': True, 'process_start_elapsed_ms': starts, 'phases': 3,
+                    'scope': 'Generated aggregates; cold settings fault, closed retry and explicit reset'}
+(root / 'result.json').write_text(json.dumps(facts, indent=2) + '\n')
+PY
 
 # Exercise the real Application, controller and Activity after the Compose fixtures.
 # This is a fresh emulator containing only test installations, never user devices.

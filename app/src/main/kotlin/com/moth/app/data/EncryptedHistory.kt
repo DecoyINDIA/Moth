@@ -30,6 +30,14 @@ class EncryptedHistory(
     private val file = AtomicFile(File(context.noBackupFilesDir, fileName))
     private val lock = Mutex()
 
+    /** Presence only: privacy settings must be trusted before any history is decrypted. */
+    suspend fun hasStoredData(): Boolean = withContext(Dispatchers.IO) {
+        lock.withLock {
+            file.baseFile.exists() || File(file.baseFile.path + ".bak").exists() ||
+                File(file.baseFile.path + ".new").exists()
+        }
+    }
+
     suspend fun read(): HistorySnapshot = withContext(Dispatchers.IO) {
         lock.withLock {
             val source = try { file.openRead() } catch (missing: FileNotFoundException) {

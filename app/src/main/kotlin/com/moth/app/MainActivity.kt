@@ -49,7 +49,10 @@ class MainActivity : ComponentActivity() {
             }
             MothApp(state) { action ->
                 when (action) {
-                    MothAction.ExportData -> if (state.preferences.ageBand != AgeBand.UNDER_13) createExport.launch("moth-history.json")
+                    MothAction.ExportData -> if (!state.isLoading && !state.settingsRecoveryRequired &&
+                        !state.historyUnavailable && state.preferences.ageBand != AgeBand.UNDER_13) {
+                        createExport.launch("moth-history.json")
+                    } else model.dispatch(action)
                     MothAction.RefreshPermissions -> refreshPermissions()
                     else -> model.dispatch(action)
                 }
