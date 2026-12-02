@@ -13,7 +13,7 @@
 | Android feed observation | Implemented integration boundary; **disabled** | Manifest flag false, bundled approval profiles empty, no active permit issuer; no live feed observation available |
 | Whole-app time | Defined metric/storage contract only | A UsageStats collector has not been implemented or validated; no silent fallback to app time |
 | External measured bar | Controller implemented; **inactive** | It cannot be presented as a verified bar over Instagram/X; no external-window device evidence |
-| In-app floating example | Implemented and explicitly synthetic | Appears only within Moth; sample counts/time are not user activity. Native-window interaction needs device execution |
+| In-app floating example | Implemented and explicitly synthetic; placement, controls and milestone pulses exercised on an Android API 36 emulator at `11488ee` | Appears only within Moth; sample counts and time are not user activity. Physical-device and broader accessibility behavior remain open |
 | Live synthetic comparison | All six transport/controller/UI lab cases passed at current `1f158124` on API 30, actual 16 KiB API 35 and API 36 | Generated values are not users, measurement evidence or a privacy-approved rank; delayed-I/O cancellation remains a separate limit |
 | Exact rank and real comparisons | **Disabled for everyone** | No real admission/aggregation/disclosure implementation is approved; real service routes reject requests |
 | Regional wording | 225 draft research rows preserved; explicit preview gated | Six voice packs are not six complete interface translations or native/teen approval |

@@ -42,6 +42,8 @@ Each task closes only after implementation, proportional checks and an agent oth
 
 ## Integration log
 
+MTH-025 reached `main` at `11488ee01fbba3a153a8452234605d832851a6bc`. Its pill displays an eligible count when available, with time and other selected sample details accessible through the expanded preview. Sample 50- and 100-reel milestones exercise the pulse without recording activity. Independent review passed for the source and subsequent layout correction. The API 36 emulator and host checks are described in [Testing](TESTING.md). The external measured window, verified observation and real comparisons remain gated.
+
 MTH-024 records the synthetic floating preview and recent brand changes, reconciles the finished MTH-020 emulator failures and identifies later cancelled or running workflows. Independent review compared the walkthrough with source and checked the cited workflow statuses.
 
 MTH-023 removes the header logo's colored backing and uses the theme foreground for the symbol and wordmark. Independent source review checked the header's accessible name and contrast in both themes.

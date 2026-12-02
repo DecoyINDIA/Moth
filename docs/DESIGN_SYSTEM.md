@@ -90,6 +90,8 @@ Settings → Floating bar opens an application panel within Moth with a small **
 
 Top center is the default when no position was saved. Users can choose left or right or drag the pill. The preview closes when Moth loses window focus or the keyboard opens. Placement, milestone feedback and refresh cadence need evaluation. The external measured window uses the same pill presentation and accepts only qualified feed frames. Real feed observation, the external measured bar and real comparisons remain disabled until their documented gates pass.
 
+The compact icon-and-value arrangement was informed by iOS examples from [Yazio](https://mobbin.com/screens/cc5f51c4-c7cd-4280-8498-e538bf35e7c0) and [Apple Fitness](https://mobbin.com/screens/b6cbddbe-a2f1-4050-8ee5-10fe30ccf937). The pill uses Moth's existing symbol and palette. The two sample thresholds and their in-pill pulse follow the requested behavior. See [Testing](TESTING.md) for the verified scope.
+
 ### Computed contrast
 
 Relative-luminance ratios use the literal sRGB tokens. Scroll position, system chrome and assistive technology are separate rendered checks.
