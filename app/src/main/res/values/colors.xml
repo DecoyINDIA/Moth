@@ -2,7 +2,10 @@
 <resources>
     <color name="pomelo_pink">#EB5C57</color>
     <color name="midnight_spruce">#555B53</color>
-    <color name="canary_volt">#FFE01A</color>
+    <color name="lilac_mist">#D9C9E8</color>
+    <color name="lilac_mist_pressed">#C5B1D8</color>
+    <color name="lilac_mist_highlight">#EDE5F5</color>
+    <color name="lilac_mist_foreground">#211D1B</color>
     <color name="moth_ink">#251C1A</color>
     <color name="spruce_foreground">#FFF3EC</color>
     <color name="moth_brand_pomelo">#CE8672</color>

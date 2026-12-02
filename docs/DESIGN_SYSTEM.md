@@ -57,15 +57,15 @@ The How We Feel iOS breathing preview shows one focal shape across stages and a 
 
 ## Visual tokens
 
-Pomelo Pink fills the light-mode canvas. Midnight Spruce fills the dark-mode canvas. Supporting surfaces use tonal steps. Canary Volt accents primary actions, active navigation, selected activities, the running indicator and the synthetic preview label. The 60% target guides the canvas and stays approximate as the amount of content, window size and font scale change.
+Pomelo Pink fills the light-mode canvas. Midnight Spruce fills the dark-mode canvas. Supporting surfaces use tonal steps. Lilac Mist accents primary actions, active navigation, selected activities, the running indicator and the synthetic preview label. The 60% target guides the canvas and stays approximate as the amount of content, window size and font scale change.
 
 | Semantic token | Light | Dark |
 |---|---|---|
 | Background / surface | Pomelo Pink `#EB5C57` | Midnight Spruce `#555B53` |
 | Primary text | `#251C1A` | `#FFF3EC` |
 | Supporting text | `#2E201E` | `#FFE5DB` |
-| Primary action / selected tab | Canary Volt `#FFE01A` | Canary Volt `#FFE01A` |
-| On primary action | `#251C1A` | `#251C1A` |
+| Primary action / selected tab | Lilac Mist `#D9C9E8` | Lilac Mist `#D9C9E8` |
+| On primary action | `#211D1B` | `#211D1B` |
 | Emphasized notice | `#FDA79B` | `#41493F` |
 | Session and selected activity panel | `#FFB8AB` | `#404A40` |
 | List and navigation surface | `#F17D73` | `#4D554B` |
@@ -73,6 +73,8 @@ Pomelo Pink fills the light-mode canvas. Midnight Spruce fills the dark-mode can
 | Control outline | `#52302D` | `#BAC3B7` |
 | Quiet separator | `#9D4F48` | `#747D71` |
 | Destructive action | `#450B07` | `#FFC8BE` |
+
+The proposed pressed token is `#C5B1D8` and subtle highlight is `#EDE5F5`; foreground is `#211D1B`. The pressed token is reserved, while controls retain their existing interaction indication. Lilac against the light navigation surface is 1.70:1; selection-state visibility and all interaction states require accessibility testing before release.
 
 `MothTheme.kt` assigns Compose roles. The interface palette also feeds the in-app floating-bar preview. Error color is reserved for destructive actions and errors. Duration and comparison state carry direct labels.
 
@@ -82,7 +84,7 @@ The [Moth logo kit](../assets/brand/moth/Usage%20Guide.md) is the source for And
 
 The main header uses a one-color symbol and wordmark directly on the app canvas, using the theme foreground for contrast. Other logo backings use the kit's exact Pomelo Pink `#CE8672` and Spruce Night `#252921`. In-app artwork follows the effective Moth appearance, including Light and Dark overrides. The Android 11 launch window shows the horizontal lockup in the system appearance. From Android 12, the system splash uses the adaptive launcher icon on the system-appearance background. Its one-color layer supports Android themed icons. The kit also contains favicons and web manifest exports.
 
-The timer places the full symbol on a circular backing inside the animated ring. The reduced-motion preference selects immediate phase changes. The running state also has a Canary dot and a text label.
+The timer places the full symbol on a circular backing inside the animated ring. The reduced-motion preference selects immediate phase changes. The running state also has a Lilac dot and a text label.
 
 ### Floating counter preview
 
@@ -102,7 +104,7 @@ Relative-luminance ratios use the literal sRGB tokens. Scroll position, system c
 | Supporting text / canvas | 4.62:1 | 5.81:1 |
 | Control outline / canvas | 3.41:1 | 3.85:1 |
 | Destructive action / canvas | 4.76:1 | 4.74:1 |
-| Action ink / Canary Volt | 12.65:1 | 12.65:1 |
+| Action ink / Lilac Mist | 10.72:1 | 10.72:1 |
 
 ### Type and layout
 
@@ -152,7 +154,7 @@ Mechanical source checks pass for all 225 rows, six locale counts, placeholders,
 
 ## Motion and accessibility
 
-A 190ms fade and 10dp rise bring in a new route. The outgoing route fades over 90ms. The ring around the timer mark changes size with the timer phase. The folded-moth artwork keeps its proportions. A Canary dot supports the running cue and the phase text remains visible at larger font sizes. Activity surfaces ease to their selected tint in 180ms and retain the checkbox mark.
+A 190ms fade and 10dp rise bring in a new route. The outgoing route fades over 90ms. The ring around the timer mark changes size with the timer phase. The folded-moth artwork keeps its proportions. A Lilac dot supports the running cue and the phase text remains visible at larger font sizes. Activity surfaces ease to their selected tint in 180ms and retain the checkbox mark.
 
 Reduced motion switches custom transitions to immediate changes. Compose follows Android's animation-duration scaling. Moth's haptics preference covers deliberate navigation and control presses, including activity selection and editing. Elapsed time updates leave the mark and haptics alone. The design avoids rewards tied to session length or frequency.
 

@@ -12,7 +12,7 @@ import com.moth.app.ui.OverlayEdge
 
 internal class CounterPill(context: Context) : TextView(context) {
     private val ink = context.getColor(R.color.spruce_foreground)
-    private val accent = context.getColor(R.color.canary_volt)
+    private val accent = context.getColor(R.color.lilac_mist)
     private val capsule = GradientDrawable().apply {
         setColor(context.getColor(R.color.moth_brand_spruce))
         cornerRadius = dp(40).toFloat()

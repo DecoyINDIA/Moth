@@ -39,15 +39,17 @@ private fun mothColors(dark: Boolean): ColorScheme {
     val spruce = colorResource(R.color.midnight_spruce)
     val ink = colorResource(R.color.moth_ink)
     val cream = colorResource(R.color.spruce_foreground)
-    val canary = colorResource(R.color.canary_volt)
-    return remember(dark, pomelo, spruce, ink, cream, canary) {
+    val lilac = colorResource(R.color.lilac_mist)
+    val lilacHighlight = colorResource(R.color.lilac_mist_highlight)
+    val lilacForeground = colorResource(R.color.lilac_mist_foreground)
+    return remember(dark, pomelo, spruce, ink, cream, lilac, lilacHighlight, lilacForeground) {
         if (dark) darkColorScheme(
             primary = Color(0xFFFFC4B8), onPrimary = ink,
             primaryContainer = Color(0xFF41493F), onPrimaryContainer = cream,
             secondary = Color(0xFFF0D3CA), onSecondary = ink,
             secondaryContainer = Color(0xFF63403A), onSecondaryContainer = cream,
-            tertiary = canary, onTertiary = ink,
-            tertiaryContainer = Color(0xFF514A24), onTertiaryContainer = cream,
+            tertiary = lilac, onTertiary = lilacForeground,
+            tertiaryContainer = lilacHighlight, onTertiaryContainer = lilacForeground,
             background = spruce, onBackground = cream,
             surface = spruce, onSurface = cream,
             surfaceVariant = Color(0xFF495347), onSurfaceVariant = Color(0xFFFFE5DB),
@@ -64,8 +66,8 @@ private fun mothColors(dark: Boolean): ColorScheme {
             primaryContainer = Color(0xFFFDA79B), onPrimaryContainer = ink,
             secondary = Color(0xFF553430), onSecondary = cream,
             secondaryContainer = Color(0xFFFFD6C9), onSecondaryContainer = ink,
-            tertiary = canary, onTertiary = ink,
-            tertiaryContainer = Color(0xFFFFEF9A), onTertiaryContainer = ink,
+            tertiary = lilac, onTertiary = lilacForeground,
+            tertiaryContainer = lilacHighlight, onTertiaryContainer = lilacForeground,
             background = pomelo, onBackground = ink,
             surface = pomelo, onSurface = ink,
             surfaceVariant = Color(0xFFFDA79B), onSurfaceVariant = Color(0xFF2E201E),

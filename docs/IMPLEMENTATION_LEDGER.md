@@ -158,6 +158,11 @@ Root independently reviewed the design agent's README, release record and limita
 
 M0/M1 host foundations and the available M2–M5 engineering work are implemented with the capability limits above. This is not completion of M6 or the complete public-release mandate. Real observation, exact rank and real comparisons stay disabled. Full interface translations, actual device compatibility, device performance and external expert approvals remain incomplete.
 
+
+## Lilac Mist palette update (2 December 2026)
+
+The shared UI accent, floating counter, Android logo vectors and tracked brand kit use Lilac Mist `#D9C9E8`. The foreground is `#211D1B`, the subtle highlight `#EDE5F5`, and the proposed pressed token `#C5B1D8` is reserved; existing interaction indications remain in use. Base colors, layout, typography and logo geometry are retained. Local debug Kotlin compilation and unit tests passed offline. Independent review returned PASS WITH NON-BLOCKING ACCESSIBILITY LIMITATION, including icon-frame and source checks. Calculated foreground contrast is 10.72:1 against the default accent; the light navigation fill contrasts 1.70:1 with its surrounding surface. Rendered interaction, selection-state and accessibility review remain open before release. Historical verification artifacts describe their original source, not this palette update.
+
 ## External gates
 
 Real-device feed validation; physical-device battery/OEM/overlay testing; qualified privacy mechanism review; behavioral research ethics and evidence; native language and age-specific review; region-specific legal/policy clearance; publisher/support/policy identity and source-license decisions; Play review; production signing and submission authorization. None is fulfilled by local synthetic tests.
