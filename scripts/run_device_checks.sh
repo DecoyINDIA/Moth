@@ -34,6 +34,24 @@ restore_appearance_configuration() {
   moth_appearance_changed=false
   printf 'PASS: original disposable AVD size, density and font settings restored.\n' > artifacts/device/appearance/restoration-result.txt
 }
+bound_diagnostic_file() {
+  local moth_diag_file="$1"
+  local moth_max_bytes=5242880
+  local moth_keep_bytes=2097152
+  local moth_size=0
+  if [ ! -f "$moth_diag_file" ]; then return 0; fi
+  moth_size=$(wc -c < "$moth_diag_file" 2>/dev/null || printf '0')
+  moth_size="${moth_size//[[:space:]]/}"
+  if [ "${moth_size:-0}" -gt "$moth_max_bytes" ]; then
+    local moth_tmp="${moth_diag_file}.tmp"
+    {
+      head -c "$moth_keep_bytes" "$moth_diag_file"
+      printf '\n\n--- TRUNCATED (%s bytes total; kept first %s and last %s bytes) ---\n\n' \
+        "$moth_size" "$moth_keep_bytes" "$moth_keep_bytes"
+      tail -c "$moth_keep_bytes" "$moth_diag_file"
+    } > "$moth_tmp" 2>/dev/null && mv -f "$moth_tmp" "$moth_diag_file" || rm -f "$moth_tmp"
+  fi
+}
 cleanup() {
   moth_exit_status=$?
   trap - EXIT
@@ -42,7 +60,12 @@ cleanup() {
     moth_exit_status=1
   fi
   adb logcat -d -t 1000 -v threadtime AndroidRuntime:E '*:S' > artifacts/device/android-runtime-tail.txt 2>&1 || true
-  adb logcat -b crash -d -t 400 -v threadtime > artifacts/device/crash-buffer-tail.txt 2>&1 || true
+  adb logcat -b crash -d -v threadtime > artifacts/device/crash-buffer-tail.txt 2>&1 || true
+  bound_diagnostic_file artifacts/device/crash-buffer-tail.txt || true
+  adb shell dumpsys dropbox --print SYSTEM_TOMBSTONE > artifacts/device/dropbox-tombstones.txt 2>&1 || true
+  bound_diagnostic_file artifacts/device/dropbox-tombstones.txt || true
+  adb shell dumpsys dropbox --print data_app_native_crash > artifacts/device/dropbox-native-crash.txt 2>&1 || true
+  bound_diagnostic_file artifacts/device/dropbox-native-crash.txt || true
   adb reverse --remove tcp:8765 > /dev/null 2>&1 || true
   if [ -n "$moth_lab_pid" ]; then
     kill "$moth_lab_pid" 2> /dev/null || true
@@ -64,7 +87,12 @@ run_suite() {
   mkdir -p "artifacts/device/$moth_variant"
   # These disposable AVDs contain only owned fixtures. Preserve bounded native diagnostics
   # before another launch can clear logcat; an empty XML failure is not a diagnosed cause.
-  adb logcat -b crash -d -t 400 -v threadtime > "artifacts/device/$moth_variant/crash-buffer.txt" 2>&1 || true
+  adb logcat -b crash -d -v threadtime > "artifacts/device/$moth_variant/crash-buffer.txt" 2>&1 || true
+  bound_diagnostic_file "artifacts/device/$moth_variant/crash-buffer.txt" || true
+  adb shell dumpsys dropbox --print SYSTEM_TOMBSTONE > "artifacts/device/$moth_variant/dropbox-tombstones.txt" 2>&1 || true
+  bound_diagnostic_file "artifacts/device/$moth_variant/dropbox-tombstones.txt" || true
+  adb shell dumpsys dropbox --print data_app_native_crash > "artifacts/device/$moth_variant/dropbox-native-crash.txt" 2>&1 || true
+  bound_diagnostic_file "artifacts/device/$moth_variant/dropbox-native-crash.txt" || true
   adb logcat -d -t 800 -v threadtime AndroidRuntime:E libc:F DEBUG:I '*:S' > "artifacts/device/$moth_variant/fatal-diagnostics.txt" 2>&1 || true
   MOTH_RESULT_VARIANT="$moth_variant" python3 - <<'PY'
 from pathlib import Path
