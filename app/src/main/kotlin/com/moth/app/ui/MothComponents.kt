@@ -25,6 +25,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -68,7 +69,7 @@ internal fun MothPage(content: @Composable ColumnScope.() -> Unit) {
         Column(
             modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()
                 .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(22.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
             content = content,
         )
     }
@@ -99,7 +100,7 @@ internal fun MothPrimaryButton(label: String, onClick: () -> Unit, modifier: Mod
         colors = ButtonDefaults.buttonColors(containerColor = colors.tertiary, contentColor = colors.onTertiary),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 16.dp),
     ) {
-        if (glyph != null) { MothGlyph(glyph, tint = colors.onTertiary); Spacer(Modifier.width(10.dp)) }
+        if (glyph != null) { MothGlyph(glyph, tint = LocalContentColor.current); Spacer(Modifier.width(8.dp)) }
         Text(label, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
     }
 }
@@ -109,11 +110,11 @@ internal fun MothSecondaryButton(label: String, onClick: () -> Unit, modifier: M
     val touchFeedback = mothTouchFeedback()
     OutlinedButton(
         onClick = { touchFeedback(); onClick() },
-        modifier = modifier.fillMaxWidth().heightIn(min = 52.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
         enabled = enabled,
         shape = RoundedCornerShape(18.dp),
         border = if (enabled) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else ButtonDefaults.outlinedButtonBorder(false),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 16.dp),
     ) {
         Text(label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
@@ -132,8 +133,8 @@ internal fun MothNotice(
         color = if (emphasized) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(if (emphasized) 24.dp else 18.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            Modifier.fillMaxWidth().padding(if (emphasized) 24.dp else 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (emphasized) {
                 Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
@@ -162,11 +163,11 @@ internal fun MothRow(title: String, subtitle: String? = null, glyph: Glyph? = nu
         modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(role = Role.Button) {
             touchFeedback()
             onClick()
-        }.padding(vertical = 14.dp),
+        }.padding(vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         if (glyph != null) MothGlyph(glyph)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -181,7 +182,7 @@ internal fun MothSwitch(title: String, detail: String? = null, checked: Boolean,
         modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)
             .toggleable(value = checked, enabled = enabled, role = Role.Switch) { touchFeedback(); onCheckedChange(it) }
             .padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
@@ -200,8 +201,8 @@ internal fun ChoiceRow(label: String, detail: String? = null, selected: Boolean,
         border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 62.dp)
-                .selectable(selected, role = Role.RadioButton) { touchFeedback(); onClick() }.padding(14.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)
+                .selectable(selected, role = Role.RadioButton) { touchFeedback(); onClick() }.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {

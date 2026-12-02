@@ -42,6 +42,8 @@ Each task closes only after implementation, proportional checks and an agent oth
 
 ## Integration log
 
+Shared-control polish (2 December 2026): primary and secondary buttons share a 56dp minimum and padding; notice and row spacing is aligned, and primary glyphs inherit the button's enabled or disabled content color. Independent source review passed for `MothComponents.kt`; it noted that no current screen uses a disabled primary glyph. Local debug and instrumentation APKs built, 46 app JVM tests passed, lint passed, and all 10 synthetic `MothSafetyUiTest` cases passed on the API 36 emulator, including the 320dp/200% recovery fixture. These tests do not constitute a visual review of every screen, full accessibility verification, or physical-device approval. Existing observation and comparison gates remain unchanged.
+
 MTH-025 reached `main` at `11488ee01fbba3a153a8452234605d832851a6bc`. Its pill displays an eligible count when available, with time and other selected sample details accessible through the expanded preview. Sample 50- and 100-reel milestones exercise the pulse without recording activity. Independent review passed for the source and subsequent layout correction. The API 36 emulator and host checks are described in [Testing](TESTING.md). The external measured window, verified observation and real comparisons remain gated.
 
 MTH-024 records the synthetic floating preview and recent brand changes, reconciles the finished MTH-020 emulator failures and identifies later cancelled or running workflows. Independent review compared the walkthrough with source and checked the cited workflow statuses.
