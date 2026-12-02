@@ -189,10 +189,7 @@
     <string name="overlay_title">A little perspective.</string>
     <string name="overlay_body">Choose which verified metrics the bar can display. If a metric is unavailable, it stays out of the bar.</string>
     <string name="overlay_preview_label">SYNTHETIC PREVIEW · NO REAL ACTIVITY</string>
-    <string name="overlay_sample">42 exposures · 18 min</string>
-    <string name="overlay_sample_count">42 exposures</string>
-    <string name="overlay_sample_time">18 min</string>
-    <string name="overlay_sample_city">%1$s · synthetic comparison</string>
+    <string name="overlay_preview_help">Tap the pill for sample milestones, session details, and controls.</string>
     <string name="overlay_empty">All metrics hidden</string>
     <string name="overlay_time">Session time</string>
     <string name="overlay_time_detail">Show the available metric with its correct label.</string>
@@ -200,7 +197,8 @@
     <string name="overlay_count_detail">Only when a detector passes validation.</string>
     <string name="overlay_comparison">Live city comparison</string>
     <string name="overlay_comparison_detail">Only when eligible, fresh, and independently cleared.</string>
-    <string name="overlay_edge">Starting edge</string>
+    <string name="overlay_edge">Starting position</string>
+    <string name="edge_center">Top center</string>
     <string name="edge_left">Left</string>
     <string name="edge_right">Right</string>
     <string name="show_overlay_preview">Try the synthetic floating preview</string>

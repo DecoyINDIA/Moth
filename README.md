@@ -21,7 +21,7 @@ Complete setup to reach **Today**. The following walkthrough assumes local histo
 3. In **History**, tap a date for its daily recap or tap a session to open its individual recap. **History period** appears when stored sessions span more than one month. Your selection stays in place when you return from a recap.
 4. In **Activities**, choose activities you want to see in your recaps. The control on the right of each row edits its estimated duration. Recaps show what could fit into the same time.
 5. Under **Settings → Privacy & data**, review what Moth stores on this device, choose a retention period, export history through Android’s document picker, or delete local data.
-6. Under **Settings → Floating bar**, choose the metrics and starting edge, then select **Try the synthetic floating preview**. The preview uses synthetic count and time values. Tap the floating bar to reveal pause and close controls, or use **Close floating preview** on the page. The preview stays within Moth.
+6. Under **Settings → Floating bar**, select **Try the synthetic floating preview**. The pill shows the Moth symbol and a sample count. Tap it for session details, pause and hide controls, or to try the 50- and 100-reel pulses. Choose a starting position in Settings or drag the pill to move it. The preview stays within Moth.
 
 [Build the debug APK](#build-a-local-test-apk) · [Design notes and screen states](docs/DESIGN_SYSTEM.md#navigation-and-surfaces)
 

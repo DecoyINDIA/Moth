@@ -59,24 +59,11 @@ internal fun OverlayScreen(state: MothUiState, onAction: (MothAction) -> Unit) {
     val prefs = state.preferences
     val anyVisible = prefs.showOverlayTime || prefs.showOverlayCount || prefs.showOverlayComparison
     MothPage {
+        if (state.overlayPreviewShowing) Spacer(Modifier.height(64.dp))
         PageHeading(stringResource(R.string.overlay_title), stringResource(R.string.overlay_body))
-        Surface(shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
-            Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                Text(stringResource(R.string.overlay_preview_label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.primaryContainer) {
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (prefs.showOverlayCount || prefs.showOverlayTime) Text(
-                            listOfNotNull(
-                                if (prefs.showOverlayCount) stringResource(R.string.overlay_sample_count) else null,
-                                if (prefs.showOverlayTime) stringResource(R.string.overlay_sample_time) else null,
-                            ).joinToString(" · "), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                        if (prefs.showOverlayComparison) Text(stringResource(R.string.overlay_sample_city, cityLabel(state.comparison.city)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                        if (!anyVisible) Text(stringResource(R.string.overlay_empty), style = MaterialTheme.typography.bodyLarge)
-                    }
-                }
-            }
-        }
+        if (state.overlayPreviewShowing) MothSecondaryButton(stringResource(R.string.hide_overlay_preview), { onAction(MothAction.HideOverlayPreview) })
+        else MothPrimaryButton(stringResource(R.string.show_overlay_preview), { onAction(MothAction.ShowOverlayPreview) }, enabled = anyVisible)
+        Text(stringResource(if (anyVisible) R.string.overlay_preview_help else R.string.overlay_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Column {
             MothSwitch(stringResource(R.string.overlay_time), stringResource(R.string.overlay_time_detail), prefs.showOverlayTime) { onAction(MothAction.SetOverlayTime(it)) }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -85,12 +72,16 @@ internal fun OverlayScreen(state: MothUiState, onAction: (MothAction) -> Unit) {
             MothSwitch(stringResource(R.string.overlay_comparison), stringResource(R.string.overlay_comparison_detail), prefs.showOverlayComparison) { onAction(MothAction.SetOverlayComparison(it)) }
         }
         SectionHeading(stringResource(R.string.overlay_edge))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.weight(1f)) { ChoiceRow(stringResource(R.string.edge_left), selected = prefs.overlayEdge == OverlayEdge.LEFT) { onAction(MothAction.SetOverlayEdge(OverlayEdge.LEFT)) } }
-            Column(Modifier.weight(1f)) { ChoiceRow(stringResource(R.string.edge_right), selected = prefs.overlayEdge == OverlayEdge.RIGHT) { onAction(MothAction.SetOverlayEdge(OverlayEdge.RIGHT)) } }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (edge in OverlayEdge.entries) {
+                val label = when (edge) {
+                    OverlayEdge.LEFT -> R.string.edge_left
+                    OverlayEdge.CENTER -> R.string.edge_center
+                    OverlayEdge.RIGHT -> R.string.edge_right
+                }
+                ChoiceRow(stringResource(label), selected = prefs.overlayEdge == edge) { onAction(MothAction.SetOverlayEdge(edge)) }
+            }
         }
-        if (state.overlayPreviewShowing) MothSecondaryButton(stringResource(R.string.hide_overlay_preview), { onAction(MothAction.HideOverlayPreview) })
-        else MothPrimaryButton(stringResource(R.string.show_overlay_preview), { onAction(MothAction.ShowOverlayPreview) }, enabled = anyVisible)
         Text(stringResource(R.string.overlay_testing_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         PermissionEducation(state, onAction)
     }

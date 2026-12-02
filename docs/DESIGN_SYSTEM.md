@@ -86,7 +86,9 @@ The timer places the full symbol on a circular backing inside the animated ring.
 
 ### Floating counter preview
 
-Settings → Floating bar offers a labeled synthetic preview of the proposed count, time and comparison display. The page shows example values of 42 exposures and 18 minutes when those options are selected. The floating example is an application panel within Moth. Tap its value to reveal pause and close controls, or drag it to reposition it. The example closes when Moth loses window focus or the keyboard opens. Placement and refresh cadence remain research hypotheses. Real feed observation, the external measured bar and real comparisons remain disabled until their documented gates pass.
+Settings → Floating bar opens an application panel within Moth with a small **Sample** label below the pill. When count is visible, the pill shows the approved Moth symbol and the sample count. Tap the pill for session time, synthetic city comparison when selected, and pause and hide controls. Time is the compact value when count is hidden. The **Try 50 reels** and **Try 100 reels** controls demonstrate a brief color and border pulse contained by the pill. Reduced motion uses a static highlight. The sample can be reset to 42.
+
+Top center is the default when no position was saved. Users can choose left or right or drag the pill. The preview closes when Moth loses window focus or the keyboard opens. Placement, milestone feedback and refresh cadence need evaluation. The external measured window uses the same pill presentation and accepts only qualified feed frames. Real feed observation, the external measured bar and real comparisons remain disabled until their documented gates pass.
 
 ### Computed contrast
 
@@ -124,7 +126,7 @@ Four primary destinations: Today, History, Activities, Settings. At text scales 
 | Recap | Time, actual metric type, available count, interruption note, personal alternatives, useful-session mark, delete | Missing session explained. No selected activities leads to Activities. Estimated equivalents say “about” and use editable assumptions. |
 | Activities | Independently select alternatives and edit durations, validated 1–180 minutes | No choices required. Games, music, rest, and friends remain legitimate alternatives. |
 | Supported feeds | Per-detector status, version, explanation, eligible enable callback | Unverified/unsupported adapters have no misleading enable switch. No app-time count substitution. |
-| Floating bar | Metric visibility choices, starting edge, synthetic in-app floating preview, close preview | Sample values are explicitly synthetic. The preview requires no special overlay access. External-feed placement remains disabled. All-hidden state is explicit. Placement/cadence remain proposals. |
+| Floating bar | Metric visibility choices, starting position, synthetic in-app count pill, milestone examples, detail and close controls | Sample values are explicitly synthetic. The preview requires no special overlay access. External-feed placement remains disabled. All-hidden state is explicit. Placement and feedback need evaluation. |
 | City comparison | City chosen manually, typed real status, live eligible band contract | Off, gated, loading, sparse, stale, offline, malformed/unverified result. No stale band or fallback to invented rank. |
 | Synthetic lab | Explicit fixture controls for live, sparse, stale, offline; synthetic-minute changes; matching snapshot cutoff amount; Stop action | Lab availability supplied by the build/integration layer. Leaving the screen dispatches Stop. No real participants or personal history. |
 | Privacy | Data inventory, available local-session count, retention choice, export, destructive confirmation, permission status | Unavailable history gets an explanation instead of a zero count; export is disabled. Does not claim deletion of exported copies or automatic revocation of OS permissions. |

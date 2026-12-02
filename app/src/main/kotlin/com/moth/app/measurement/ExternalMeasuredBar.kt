@@ -17,6 +17,11 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.moth.app.R
+import com.moth.app.overlay.CounterPill
+import com.moth.app.overlay.crossedReelMilestone
+import com.moth.app.overlay.pillLeft
+import com.moth.app.ui.OverlayEdge
+import com.moth.core.FeedId
 import java.text.NumberFormat
 import java.time.Duration
 import java.time.Instant
@@ -34,11 +39,14 @@ internal class ExternalMeasuredBar(
     private val manager = service.getSystemService(WindowManager::class.java)
     private val handler = Handler(Looper.getMainLooper())
     private var panel: LinearLayout? = null
-    private var summary: TextView? = null
+    private var summary: CounterPill? = null
+    private var detail: TextView? = null
     private var pauseButton: Button? = null
     private var params: WindowManager.LayoutParams? = null
     private var latest: MeasuredOverlayState? = null
-    private var lastDockRight: Boolean? = null
+    private var edge: OverlayEdge? = null
+    private var moved = false
+    private var lastReelCount: Long? = null
     private val expire = Runnable { hide(); unsafeContext() }
 
     fun show(state: MeasuredOverlayState, options: ObservationOverlayOptions) {
@@ -48,25 +56,33 @@ internal class ExternalMeasuredBar(
         if (panel == null) create()
         if (panel == null) return
         val format = NumberFormat.getIntegerInstance(service.resources.configuration.locales[0])
-        val text = if (state.paused) service.getString(R.string.observation_bar_paused) else listOfNotNull(
-            state.exposures?.takeIf { options.showCount }?.let {
-                service.resources.getQuantityString(R.plurals.observation_bar_exposures, it.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), format.format(it))
-            },
-            if (options.showTime) service.getString(R.string.observation_bar_time, format.format(state.durationMs / 60_000)) else null,
-        ).joinToString(" · ")
-        summary?.text = text
-        summary?.contentDescription = service.getString(R.string.observation_bar_label) + ". " + text + ". " +
-            service.getString(R.string.observation_bar_controls)
-        pauseButton?.text = service.getString(if (state.paused) R.string.observation_bar_resume else R.string.observation_bar_pause)
-        if (lastDockRight != options.dockRight) {
-            lastDockRight = options.dockRight
-            panel?.post {
-                if (lastDockRight != options.dockRight) return@post
-                val root = panel ?: return@post
-                params?.x = if (options.dockRight) manager.currentWindowMetrics.bounds.width() - root.width - dp(12) else dp(12)
-                clamp()
-            }
+        val count = state.exposures?.takeIf { options.showCount }
+        val countLabel = count?.let {
+            service.resources.getQuantityString(R.plurals.observation_bar_exposures, it.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), format.format(it))
         }
+        val time = if (options.showTime) service.getString(R.string.observation_bar_time, format.format(state.durationMs / 60_000)) else null
+        val paused = service.getString(R.string.observation_bar_paused)
+        val compact = if (state.paused) paused else count?.let(format::format) ?: time.orEmpty()
+        val reelCount = count?.takeIf { state.feed == FeedId.INSTAGRAM_REELS }
+        summary?.let { pill ->
+            if (state.paused || reelCount == null) pill.clearEmphasis()
+            pill.showValue(compact, options.reducedMotion)
+            if (reelCount != null && !state.paused && crossedReelMilestone(lastReelCount, reelCount)) {
+                pill.emphasize(options.reducedMotion)
+            }
+            pill.contentDescription = listOf(service.getString(R.string.observation_bar_label),
+                if (state.paused) paused else countLabel ?: time.orEmpty(),
+                service.getString(R.string.observation_bar_controls)).joinToString(". ")
+        }
+        lastReelCount = reelCount
+        detail?.text = listOfNotNull(countLabel, time).joinToString("\n")
+        pauseButton?.text = service.getString(if (state.paused) R.string.observation_bar_resume else R.string.observation_bar_pause)
+        if (edge != options.edge) {
+            moved = false
+            edge = options.edge
+            clamp()
+        }
+        if (panel == null) return
         handler.removeCallbacks(expire)
         // A one-shot lease prevents stale display even when observation heartbeats have stopped.
         handler.postDelayed(expire, remaining.coerceAtMost(5_000))
@@ -75,29 +91,25 @@ internal class ExternalMeasuredBar(
     private fun create() {
         val root = LinearLayout(service).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(6), dp(12), dp(6))
+            gravity = Gravity.CENTER_HORIZONTAL
+            filterTouchesWhenObscured = true
+        }
+        val handle = CounterPill(service).apply { filterTouchesWhenObscured = true }
+        val controls = LinearLayout(service).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+            setPadding(dp(12), dp(8), dp(12), dp(8))
             background = GradientDrawable().apply {
                 setColor(service.getColor(R.color.observation_bar_surface))
                 cornerRadius = dp(20).toFloat()
             }
             filterTouchesWhenObscured = true
         }
-        val title = TextView(service).apply {
-            text = service.getString(R.string.observation_bar_label)
-            textSize = 12f
-            setTextColor(service.getColor(R.color.observation_bar_label_color))
-        }
-        val handle = TextView(service).apply {
-            textSize = 16f
+        detail = TextView(service).apply {
+            textSize = 14f
             setTextColor(service.getColor(R.color.observation_bar_on_surface))
-            minHeight = dp(48)
-            minWidth = dp(160)
-            maxWidth = dp(280)
-            gravity = Gravity.CENTER_VERTICAL
-            isClickable = true
-            isFocusable = true
-        }
-        val controls = LinearLayout(service).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
+            maxWidth = dp(240)
+        }.also(controls::addView)
         pauseButton = Button(service).apply {
             minHeight = dp(48)
             setOnClickListener { if (latest?.paused == true) resume() else pause() }
@@ -113,7 +125,6 @@ internal class ExternalMeasuredBar(
         })
         handle.setOnClickListener {
             controls.visibility = if (controls.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-            root.post { clamp() }
         }
         installMoveActions(handle)
         var downX = 0f; var downY = 0f; var originX = 0; var originY = 0; var dragging = false
@@ -126,7 +137,7 @@ internal class ExternalMeasuredBar(
                 }
                 MotionEvent.ACTION_MOVE -> {
                     if (abs(event.rawX - downX) > slop || abs(event.rawY - downY) > slop) dragging = true
-                    if (dragging) { p.x = originX + (event.rawX - downX).toInt(); p.y = originY + (event.rawY - downY).toInt(); clamp() }
+                    if (dragging) { moved = true; p.x = originX + (event.rawX - downX).toInt(); p.y = originY + (event.rawY - downY).toInt(); clamp(force = true) }
                     true
                 }
                 MotionEvent.ACTION_UP -> { if (!dragging) view.performClick(); true }
@@ -134,7 +145,9 @@ internal class ExternalMeasuredBar(
                 else -> false
             }
         }
-        root.addView(title); root.addView(handle); root.addView(controls)
+        root.addView(handle, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        root.addView(controls, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
+        root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> clamp() }
         root.setOnApplyWindowInsetsListener { _, insets ->
             if (insets.isVisible(WindowInsets.Type.ime())) { hide(); unsafeContext() }
             else root.post { clamp() }
@@ -144,7 +157,10 @@ internal class ExternalMeasuredBar(
         params = WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
-            PixelFormat.TRANSLUCENT).apply { gravity = Gravity.TOP or Gravity.LEFT; x = dp(12); y = dp(120) }
+            PixelFormat.TRANSLUCENT).apply {
+            gravity = Gravity.TOP or Gravity.LEFT
+            setFitInsetsTypes(0)
+        }
         try { manager.addView(root, params); root.post { clamp() } }
         catch (_: RuntimeException) { hide(); unsafeContext() }
     }
@@ -168,31 +184,43 @@ internal class ExternalMeasuredBar(
                     R.id.observation_move_down -> p.y += dp(48)
                     else -> return super.performAccessibilityAction(host, action, args)
                 }
-                clamp(); return true
+                moved = true
+                clamp(force = true)
+                return true
             }
         }
     }
 
-    private fun clamp() {
+    private fun clamp(force: Boolean = false) {
         val root = panel ?: return
         val p = params ?: return
         val metrics = manager.currentWindowMetrics
         val safe = metrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
         val availableWidth = metrics.bounds.width() - safe.left - safe.right - dp(16)
         val availableHeight = metrics.bounds.height() - safe.top - safe.bottom - dp(16)
-        if (availableWidth < dp(160) || availableHeight < dp(72) || root.height > availableHeight) {
+        if (availableWidth < dp(88) || availableHeight < dp(48) || root.height > availableHeight) {
             hide(); unsafeContext(); return
         }
-        p.width = if (root.measuredWidth > availableWidth) availableWidth else WindowManager.LayoutParams.WRAP_CONTENT
-        p.x = p.x.coerceIn(safe.left + dp(8), (metrics.bounds.width() - safe.right - root.width - dp(8)).coerceAtLeast(safe.left + dp(8)))
-        p.y = p.y.coerceIn(safe.top + dp(8), (metrics.bounds.height() - safe.bottom - root.height - dp(8)).coerceAtLeast(safe.top + dp(8)))
+        val left = safe.left + dp(8)
+        val right = metrics.bounds.width() - safe.right - dp(8)
+        val top = safe.top + dp(8)
+        val nextWidth = if (root.measuredWidth > availableWidth) availableWidth else p.width
+        val nextX = (if (moved) p.x else edge?.pillLeft(left, right, root.width) ?: left)
+            .coerceIn(left, (right - root.width).coerceAtLeast(left))
+        val nextY = (if (moved) p.y else top)
+            .coerceIn(top, (metrics.bounds.height() - safe.bottom - root.height - dp(8)).coerceAtLeast(top))
+        if (!force && p.x == nextX && p.y == nextY && p.width == nextWidth) return
+        p.width = nextWidth
+        p.x = nextX
+        p.y = nextY
         try { manager.updateViewLayout(root, p) } catch (_: RuntimeException) { hide(); unsafeContext() }
     }
 
     fun hide() {
         handler.removeCallbacks(expire)
         val old = panel
-        panel = null; summary = null; pauseButton = null; params = null; latest = null; lastDockRight = null
+        panel = null; summary = null; detail = null; pauseButton = null; params = null
+        latest = null; edge = null; moved = false; lastReelCount = null
         if (old != null) try { manager.removeViewImmediate(old) } catch (_: RuntimeException) { /* Already detached. */ }
     }
 

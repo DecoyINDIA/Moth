@@ -15,7 +15,7 @@ enum class TimerPhase { IDLE, RUNNING, PAUSED }
 enum class FeedKind { INSTAGRAM_REELS, X }
 enum class CapabilityStatus { UNVERIFIED, AVAILABLE, DISABLED, PERMISSION_REQUIRED, UNSUPPORTED }
 enum class PermissionKind { ACCESSIBILITY, USAGE_ACCESS, OVERLAY }
-enum class OverlayEdge { LEFT, RIGHT }
+enum class OverlayEdge { LEFT, CENTER, RIGHT }
 enum class ComparisonStatus { RELEASE_GATED, OFF, LOADING, AVAILABLE, SPARSE, STALE, OFFLINE, ERROR }
 enum class LabScenario { LIVE, SPARSE, STALE, OFFLINE }
 enum class LabStatus { IDLE, LOADING, READY, SPARSE, STALE, OFFLINE, ERROR }
@@ -37,7 +37,7 @@ data class MothPreferencesUi(
     val showOverlayTime: Boolean = true,
     val showOverlayCount: Boolean = true,
     val showOverlayComparison: Boolean = true,
-    val overlayEdge: OverlayEdge = OverlayEdge.RIGHT,
+    val overlayEdge: OverlayEdge = OverlayEdge.CENTER,
 )
 
 data class MothActivityUi(

@@ -14,6 +14,7 @@ import com.moth.core.SessionRecord
 import com.moth.core.SessionSnapshot
 import com.moth.core.SessionState
 import com.moth.core.StructuralLayout
+import com.moth.app.ui.OverlayEdge
 import java.time.Instant
 
 /** Implement only in an application-scoped owner that serializes with erase and consent changes. */
@@ -37,7 +38,8 @@ interface ObservationOwner {
 data class ObservationOverlayOptions(
     val showCount: Boolean = true,
     val showTime: Boolean = true,
-    val dockRight: Boolean = true,
+    val edge: OverlayEdge = OverlayEdge.CENTER,
+    val reducedMotion: Boolean = false,
 )
 
 /** A local permit is not age assurance, legal approval, or permission to upload anything. */

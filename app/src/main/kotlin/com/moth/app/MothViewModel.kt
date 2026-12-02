@@ -156,7 +156,7 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
 
     override fun overlayOptions(): ObservationOverlayOptions = state.value.preferences.let {
         ObservationOverlayOptions(showCount = it.showOverlayCount, showTime = it.showOverlayTime,
-            dockRight = it.overlayEdge == OverlayEdge.RIGHT)
+            edge = it.overlayEdge, reducedMotion = it.reducedMotion)
     }
 
     override fun addPermitInvalidationListener(listener: () -> Unit): AutoCloseable {

@@ -17,6 +17,7 @@ import com.moth.app.R
 import com.moth.app.ui.LabStatus
 import com.moth.app.ui.MothUiState
 import com.moth.app.ui.OverlayEdge
+import java.text.NumberFormat
 import kotlin.math.abs
 
 /**
@@ -27,10 +28,12 @@ import kotlin.math.abs
 class FloatingBarWindow private constructor(private val activity: Activity, private val dismissed: () -> Unit) {
     private val manager = activity.getSystemService(WindowManager::class.java)
     private var panel: LinearLayout? = null
-    private var summary: TextView? = null
-    private var controls: LinearLayout? = null
+    private var summary: CounterPill? = null
+    private var detail: TextView? = null
+    private var milestoneButton: Button? = null
     private var params: WindowManager.LayoutParams? = null
     private var paused = false
+    private var sampleCount = 42
     private var latest: MothUiState? = null
     private var lastEdge: OverlayEdge? = null
     private var moved = false
@@ -45,9 +48,8 @@ class FloatingBarWindow private constructor(private val activity: Activity, priv
         if (activity.isFinishing || activity.isDestroyed) return
         if (panel == null) create(state)
         render(state)
-        if (lastEdge != state.preferences.overlayEdge) {
-            moved = false; lastEdge = state.preferences.overlayEdge; dock(state.preferences.overlayEdge)
-        }
+        if (lastEdge != state.preferences.overlayEdge) moved = false
+        lastEdge = state.preferences.overlayEdge
         clampPosition()
     }
 
@@ -55,27 +57,42 @@ class FloatingBarWindow private constructor(private val activity: Activity, priv
         val token = activity.window.decorView.windowToken ?: return
         val column = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(8), dp(12), dp(8))
-            background = GradientDrawable().apply { setColor(activity.getColor(R.color.midnight_spruce)); cornerRadius = dp(22).toFloat() }
+            gravity = Gravity.CENTER_HORIZONTAL
             elevation = dp(3).toFloat()
         }
         val label = TextView(activity).apply {
-            text = activity.getString(R.string.overlay_synthetic_title)
-            setTextColor(activity.getColor(R.color.canary_volt)); textSize = 12f
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+            text = activity.getString(R.string.overlay_sample_badge)
+            setPadding(dp(8), dp(2), dp(8), dp(2))
+            setTextColor(activity.getColor(R.color.spruce_foreground))
+            textSize = 12f
+            background = panelBackground(12)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
-        val value = TextView(activity).apply {
-            setTextColor(activity.getColor(R.color.spruce_foreground)); textSize = 16f
-            minHeight = dp(48)
-            gravity = Gravity.CENTER_VERTICAL
-            maxWidth = dp(280)
-            isClickable = true; isFocusable = true
-            contentDescription = activity.getString(R.string.overlay_drag_handle)
-        }
+        val value = CounterPill(activity)
         val row = LinearLayout(activity).apply {
-            orientation = if (resources.configuration.fontScale > 1.3f) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            background = panelBackground(20)
             visibility = View.GONE
         }
+        detail = TextView(activity).apply {
+            setTextColor(activity.getColor(R.color.spruce_foreground))
+            textSize = 14f
+            maxWidth = dp(240)
+        }.also(row::addView)
+        milestoneButton = Button(activity).apply {
+            minHeight = dp(48)
+            setOnClickListener {
+                val current = latest ?: return@setOnClickListener
+                val before = sampleCount
+                sampleCount = when (before) { 42 -> 50; 50 -> 100; else -> 42 }
+                row.visibility = View.GONE
+                render(current)
+                if (crossedReelMilestone(before.toLong(), sampleCount.toLong())) {
+                    value.emphasize(current.preferences.reducedMotion)
+                }
+            }
+        }.also(row::addView)
         row.addView(Button(activity).apply {
             text = activity.getString(R.string.overlay_pause_action)
             minHeight = dp(48)
@@ -92,7 +109,6 @@ class FloatingBarWindow private constructor(private val activity: Activity, priv
         })
         value.setOnClickListener {
             row.visibility = if (row.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-            column.post { clampPosition() }
         }
         var downX = 0f; var downY = 0f; var originX = 0; var originY = 0; var dragging = false
         val slop = ViewConfiguration.get(activity).scaledTouchSlop
@@ -106,7 +122,7 @@ class FloatingBarWindow private constructor(private val activity: Activity, priv
                     if (abs(event.rawX - downX) > slop || abs(event.rawY - downY) > slop) dragging = true
                     if (dragging) {
                         moved = true; p.x = originX + (event.rawX - downX).toInt(); p.y = originY + (event.rawY - downY).toInt()
-                        clampPosition()
+                        clampPosition(force = true)
                     }; true
                 }
                 MotionEvent.ACTION_UP -> { if (!dragging) view.performClick(); true }
@@ -114,66 +130,97 @@ class FloatingBarWindow private constructor(private val activity: Activity, priv
                 else -> false
             }
         }
-        column.addView(label); column.addView(value); column.addView(row)
-        panel = column; summary = value; controls = row
+        column.addView(value, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        column.addView(label, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(3) })
+        column.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
+        column.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> clampPosition() }
+        panel = column; summary = value
         params = WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_PANEL,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
             PixelFormat.TRANSLUCENT).apply {
             this.token = token
             gravity = Gravity.TOP or Gravity.LEFT
-            y = dp(120)
+            setFitInsetsTypes(0)
         }
+        lastEdge = state.preferences.overlayEdge
         try {
             manager.addView(column, params)
             activity.window.decorView.viewTreeObserver.addOnGlobalLayoutListener(layoutListener)
-            lastEdge = state.preferences.overlayEdge
-            column.post { dock(state.preferences.overlayEdge) }
         } catch (_: RuntimeException) { hide(); dismissed() }
     }
 
     private fun render(state: MothUiState) {
         val p = state.preferences
         val parts = mutableListOf<String>()
-        if (p.showOverlayCount) parts += activity.getString(R.string.overlay_fixture_exposures)
+        val number = NumberFormat.getIntegerInstance(activity.resources.configuration.locales[0])
+        val count = number.format(sampleCount).takeIf { p.showOverlayCount }
+        val countLabel = count?.let { activity.getString(R.string.overlay_fixture_reels, it) }
+        if (countLabel != null) parts += countLabel
         val comparison = state.comparison
         val hasLiveFixture = comparison.labStatus == LabStatus.READY && comparison.labCutoffMinutes != null
-        if (p.showOverlayTime) parts += activity.getString(R.string.overlay_fixture_time,
-            if (hasLiveFixture) comparison.labCutoffMinutes else 18)
-        if (p.showOverlayComparison) {
+        val time = if (p.showOverlayTime) activity.getString(R.string.overlay_fixture_time,
+            if (hasLiveFixture) comparison.labCutoffMinutes else 18) else null
+        if (time != null) parts += time
+        val city = if (p.showOverlayComparison) {
             val c = state.comparison
             if (c.labStatus == LabStatus.READY && c.labBandLower != null && c.labBandUpper != null) {
-                parts += activity.getString(R.string.city_band, c.labBandLower, c.labBandUpper)
-            } else parts += activity.getString(R.string.overlay_fixture_city)
+                activity.getString(R.string.city_band, c.labBandLower, c.labBandUpper)
+            } else activity.getString(R.string.overlay_fixture_city)
+        } else null
+        if (city != null) parts += city
+        val pausedLabel = activity.getString(R.string.overlay_paused)
+        val compact = if (paused) pausedLabel else count ?: time ?: activity.getString(R.string.overlay_city_short)
+        summary?.let { pill ->
+            if (paused || count == null) pill.clearEmphasis()
+            pill.showValue(compact, p.reducedMotion)
+            pill.contentDescription = listOf(activity.getString(R.string.overlay_synthetic_title),
+                if (paused) pausedLabel else countLabel ?: time ?: city.orEmpty(),
+                activity.getString(R.string.overlay_drag_handle)).joinToString(". ")
         }
-        summary?.text = if (paused) activity.getString(R.string.overlay_paused) else parts.joinToString(" · ")
-        summary?.contentDescription = activity.getString(R.string.overlay_synthetic_title) + ". " + summary?.text + ". " + activity.getString(R.string.overlay_drag_handle)
+        detail?.text = if (paused) pausedLabel else parts.joinToString("\n")
+        milestoneButton?.apply {
+            visibility = if (p.showOverlayCount && !paused) View.VISIBLE else View.GONE
+            text = when (sampleCount) {
+                42 -> activity.getString(R.string.overlay_try_milestone, number.format(50))
+                50 -> activity.getString(R.string.overlay_try_milestone, number.format(100))
+                else -> activity.getString(R.string.overlay_reset_sample)
+            }
+        }
         if (parts.isEmpty()) { hide(); dismissed() }
     }
 
-    private fun dock(edge: OverlayEdge) {
-        val p = params ?: return
-        if (!moved) p.x = if (edge == OverlayEdge.LEFT) dp(12) else manager.currentWindowMetrics.bounds.width() - (panel?.width ?: dp(280)) - dp(12)
-        clampPosition()
+    private fun panelBackground(radius: Int) = GradientDrawable().apply {
+        setColor(activity.getColor(R.color.moth_brand_spruce))
+        cornerRadius = dp(radius).toFloat()
     }
 
-    private fun clampPosition() {
+    private fun clampPosition(force: Boolean = false) {
         val window = panel ?: return
         val p = params ?: return
         val metrics = manager.currentWindowMetrics
         val safe = metrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
         val width = metrics.bounds.width()
         val height = metrics.bounds.height()
-        val maximumWidth = (width - safe.left - safe.right - dp(16)).coerceAtLeast(dp(48))
-        if (window.measuredWidth > maximumWidth) p.width = maximumWidth
-        p.x = p.x.coerceIn(safe.left + dp(8), (width - safe.right - window.width - dp(8)).coerceAtLeast(safe.left + dp(8)))
-        p.y = p.y.coerceIn(safe.top + dp(8), (height - safe.bottom - window.height - dp(8)).coerceAtLeast(safe.top + dp(8)))
+        val left = safe.left + dp(8)
+        val right = width - safe.right - dp(8)
+        val top = safe.top + dp(8)
+        val nextWidth = if (window.measuredWidth > right - left) (right - left).coerceAtLeast(dp(48)) else p.width
+        val nextX = (if (moved) p.x else lastEdge?.pillLeft(left, right, window.width) ?: left)
+            .coerceIn(left, (right - window.width).coerceAtLeast(left))
+        val nextY = (if (moved) p.y else top + dp(56))
+            .coerceIn(top, (height - safe.bottom - window.height - dp(8)).coerceAtLeast(top))
+        if (!force && p.x == nextX && p.y == nextY && p.width == nextWidth) return
+        p.x = nextX
+        p.y = nextY
+        p.width = nextWidth
         try { manager.updateViewLayout(window, p) } catch (_: RuntimeException) { hide(); dismissed() }
     }
 
     fun hide() {
         val old = panel
-        panel = null; summary = null; controls = null; params = null; paused = false; moved = false; lastEdge = null
+        panel = null; summary = null; detail = null; milestoneButton = null; params = null
+        paused = false; moved = false; lastEdge = null; latest = null; sampleCount = 42
         val observer = activity.window.decorView.viewTreeObserver
         if (observer.isAlive) observer.removeOnGlobalLayoutListener(layoutListener)
         if (old != null) try { manager.removeViewImmediate(old) } catch (_: RuntimeException) { /* Already detached. */ }
