@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.toggleable
@@ -25,6 +26,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -162,24 +164,37 @@ internal fun ActivitiesScreen(state: MothUiState, onAction: (MothAction) -> Unit
 @Composable
 internal fun ActivitiesContent(activities: List<MothActivityUi>, onAction: (MothAction) -> Unit) {
     var editing by rememberSaveable { mutableStateOf<ActivityKind?>(null) }
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         activities.forEach { activity ->
             val label = activityLabel(activity.kind)
-            Row(Modifier.fillMaxWidth().heightIn(min = 80.dp), verticalAlignment = Alignment.CenterVertically) {
-                Row(
-                    Modifier.weight(1f).toggleable(activity.selected, role = Role.Checkbox) { onAction(MothAction.SetActivitySelected(activity.kind, it)) }.padding(vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Checkbox(activity.selected, onCheckedChange = null)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                        Text(stringResource(R.string.activity_duration, activity.minutes), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val colors = MaterialTheme.colorScheme
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = if (activity.selected) colors.primaryContainer else colors.surfaceContainer,
+                contentColor = if (activity.selected) colors.onPrimaryContainer else colors.onSurface,
+            ) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 72.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.weight(1f)
+                            .toggleable(activity.selected, role = Role.Checkbox) {
+                                onAction(MothAction.SetActivitySelected(activity.kind, it))
+                            }
+                            .padding(horizontal = 12.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Checkbox(activity.selected, onCheckedChange = null)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                            Text(stringResource(R.string.activity_duration, activity.minutes), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    val editDescription = stringResource(R.string.activity_duration_edit, label)
+                    IconButton(onClick = { editing = activity.kind }, modifier = Modifier.size(48.dp).semantics { contentDescription = editDescription }) {
+                        MothGlyph(Glyph.SETTINGS, tint = if (activity.selected) colors.onPrimaryContainer else colors.onSurfaceVariant)
                     }
                 }
-                val editDescription = stringResource(R.string.activity_duration_edit, label)
-                IconButton(onClick = { editing = activity.kind }, modifier = Modifier.size(48.dp).semantics { contentDescription = editDescription }) { MothGlyph(Glyph.SETTINGS, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
     }
     activities.firstOrNull { it.kind == editing }?.let { activity ->

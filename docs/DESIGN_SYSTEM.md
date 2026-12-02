@@ -1,6 +1,8 @@
 # Moth design system
 
-Status: implemented Compose source and original vector artwork. The current host build, aggregate `1731ce5a22ca64414528658745fae7ec41ba7bc97bda6e8c06be0b33f40bd6a1`, passes and all 32 previews were regenerated against 18 UI/resource inputs. Independent review verified the binding and returned **PASS WITH NON-BLOCKING VIEWPORT LIMITATIONS**: 30 PNGs are unchanged and both changed large-text frames were individually opened. The preceding `306fe908` API 36 native assertion reported a 372px semantic paragraph with a 211px stored layout. The full-cell label allocation at `1f158124` now passes the unchanged actual API 36 320dp/200% appearance assertions, real tab/theme navigation and AVD restoration. All 14 current native/Compose-root captures were independently opened, with **PASS WITH NON-BLOCKING VIEWPORT LIMITATIONS** for their captured states. Physical-device, TalkBack, keyboard, motion and external-overlay gates remain open.
+Status: implemented Compose source and original vector artwork. See MTH-018 in the [implementation ledger](IMPLEMENTATION_LEDGER.md) for the How We Feel adaptation and its verification scope.
+
+The `1f158124` reference baseline, build aggregate `1731ce5a22ca64414528658745fae7ec41ba7bc97bda6e8c06be0b33f40bd6a1`, included 32 regenerated host previews and 14 independently opened native/Compose-root captures. Review returned **PASS WITH NON-BLOCKING VIEWPORT LIMITATIONS**. The API 36 run passed actual 320dp/200% navigation and appearance checks and restored the AVD. The preceding `306fe908` run recorded a 372px semantic paragraph with a 211px stored layout. Physical-device, TalkBack, keyboard, motion and external-overlay gates remain open.
 
 ## Product decisions
 
@@ -10,7 +12,7 @@ The interface puts session time first, with ordinary text labels for what was me
 
 ## References inspected
 
-Mobbin currently exposes iOS and web references through this connection. Every reference below is **iOS**, adapted as a structural reference for native Android. Static screenshots do not establish animation behavior, usability, accessibility compliance, user preference, or behavioral benefit. No third-party branding, screenshots, typefaces, or interface assets are bundled.
+Mobbin exposes iOS and web references through this connection. The Mobbin references in the table are **iOS**. Static images document visible structure. Moth ships original assets and keeps its own Material color roles and copy.
 
 | Reference inspected | Visible evidence | Moth decision |
 |---|---|---|
@@ -25,6 +27,20 @@ Mobbin currently exposes iOS and web references through this connection. Every r
 | [Atoms home](https://mobbin.com/screens/40bfa1f9-bfd4-43fc-9dae-4ec671814404?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) | A single prominent activity dominates the page above a short bottom navigation. | One session surface on Today. Exclude the reference's streak badge, decorative shadow, and habit-performance framing. This is a layout structure reference. |
 
 Two targeted Roblox searches returned other apps, so no Roblox screen is claimed as inspected. Opal home returned no results. The broader wellbeing query returned Atoms and Headspace. These gaps do not justify invented reference observations.
+
+### How We Feel for Android
+
+The shared Mobbin app link displayed its public landing page, and the connector has no Android gallery access. The adaptation uses the eight publicly visible Android images published by How We Feel. [Google Play listing](https://play.google.com/store/apps/details?id=org.howwefeel.moodmeter&hl=en_GB)
+
+| Published image | Moth adaptation |
+|---|---|
+| Emotion choices with distinct shapes and colors | Activity choices use Moth's selection tint and checkboxes. Editing an activity estimate has its own control. |
+| Dated check-in cards | Today gives the latest session a dedicated surface with its date and measurement type. The session recap places provenance beside its duration. |
+| Monthly calendar | History can narrow to a recorded month and retains that choice on return from a recap. Day entries open the existing daily recap. |
+| Guided exercise detail | Activity equivalents remain the practical follow-up in the session recap. |
+| Friend-sharing feed | Moth's corresponding product boundary is private reflection. City context remains governed by session eligibility and comparison gates. |
+| Privacy illustration | Privacy leads with the existing on-device data inventory and its section heading. |
+| Donation and award images | Both describe the reference publisher. Moth's About page describes Moth's own engineering and release status. |
 
 ## Visual tokens
 
@@ -79,7 +95,7 @@ Four primary destinations: Today, History, Activities, Settings. At text scales 
 | Settings recovery | Persistent result text, retry and explicit destructive reset confirmation | Takes precedence over onboarding/navigation when settings cannot be verified; history remains closed. Reset failure keeps the recovery route and its explanation visible. |
 | Onboarding | Welcome, age/residence, voice, activities, permission education | Manual tools do not require an account or optional permissions. Under-13 continues to information only. Unknown age is never assumed adult. |
 | Today | Manual timer start, pause, resume, finish; latest recap; today's recap when sessions exist; links to feeds/comparison | Explicitly says manual time is not a feed measurement and is ineligible for comparison. Under-13 has information only. |
-| History | Local sessions grouped by date, clickable day headings, correct metric/source labels, open recap | A fresh-page state; no fake history, streaks, or empty numeric chart. |
+| History | Local sessions grouped by date, month selection when records span multiple months, tappable day headings, correct metric/source labels, open recap | A fresh-page state; no fake history, streaks, or empty numeric chart. |
 | Daily recap | Separate totals for each metric and feed; chosen approximate equivalents; individual session links | Uses the session's start date in the current device time zone, with explicit overnight disclosure. Unknown non-manual sources stay separate per session. No combined incompatible total. Empty/deleted days do not reconstruct records. |
 | Recap | Time, actual metric type, available count, interruption note, personal alternatives, useful-session mark, delete | Missing session explained. No selected activities leads to Activities. Estimated equivalents say “about” and use editable assumptions. |
 | Activities | Independently select alternatives and edit durations, validated 1–180 minutes | No choices required. Games, music, rest, and friends remain legitimate alternatives. |

@@ -100,7 +100,13 @@ internal fun MothSecondaryButton(label: String, onClick: () -> Unit, modifier: M
 }
 
 @Composable
-internal fun MothNotice(title: String, body: String, glyph: Glyph = Glyph.ABOUT, emphasized: Boolean = false) {
+internal fun MothNotice(
+    title: String,
+    body: String,
+    glyph: Glyph = Glyph.ABOUT,
+    emphasized: Boolean = false,
+    titleIsHeading: Boolean = false,
+) {
     Surface(
         shape = RoundedCornerShape(20.dp),
         color = if (emphasized) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
@@ -108,7 +114,11 @@ internal fun MothNotice(title: String, body: String, glyph: Glyph = Glyph.ABOUT,
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 MothGlyph(glyph)
-                Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f).semantics { if (titleIsHeading) heading() },
+                )
             }
             Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

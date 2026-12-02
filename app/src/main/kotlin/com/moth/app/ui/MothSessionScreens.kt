@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,28 +22,33 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.moth.app.R
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 import kotlin.math.min
 
 @Composable
 internal fun TodayScreen(state: MothUiState, onAction: (MothAction) -> Unit, navigate: (MothRoute) -> Unit, openSession: (String) -> Unit, openDay: (String) -> Unit = {}) {
     val restricted = state.preferences.ageBand == AgeBand.UNDER_13
     MothPage {
-        PageHeading(stringResource(R.string.home_title), stringResource(R.string.home_subtitle))
+        PageHeading(stringResource(R.string.home_title))
         if (restricted) {
             MothNotice(stringResource(R.string.restricted_title), stringResource(R.string.restricted_body), Glyph.PRIVACY)
             MothPrimaryButton(stringResource(R.string.privacy_read), { navigate(MothRoute.PRIVACY) })
@@ -55,6 +61,7 @@ internal fun TodayScreen(state: MothUiState, onAction: (MothAction) -> Unit, nav
                     }
                     MothClock(state.timer.elapsedSeconds, state.timer.metric)
                     Text(stringResource(when (state.timer.phase) { TimerPhase.IDLE -> R.string.manual_timer_idle; TimerPhase.RUNNING -> R.string.manual_timer_running; TimerPhase.PAUSED -> R.string.manual_timer_paused }), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text(stringResource(R.string.manual_timer_description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
                     when (state.timer.phase) {
                         TimerPhase.IDLE -> MothPrimaryButton(stringResource(R.string.timer_start), { onAction(MothAction.StartTimer) }, glyph = Glyph.PLAY)
                         TimerPhase.RUNNING -> {
@@ -68,16 +75,25 @@ internal fun TodayScreen(state: MothUiState, onAction: (MothAction) -> Unit, nav
                     }
                 }
             }
-            Text(stringResource(R.string.manual_timer_description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             val today = DailyRecaps.todayKey()
-            if (state.sessions.any { DailyRecaps.dateKey(it.startedAtEpochMillis) == today }) {
-                MothRow(stringResource(R.string.daily_recap_today), DailyRecaps.dateLabel(today), Glyph.HISTORY) { openDay(today) }
-            }
             state.sessions.maxByOrNull { it.startedAtEpochMillis }?.let { latest ->
-                Column {
-                    SectionHeading(stringResource(R.string.latest_session))
-                    MothRow(durationLabel(latest.durationSeconds), "${measurementLabel(latest.metric, latest.feed)} · ${dateLabel(latest.startedAtEpochMillis)}", Glyph.HISTORY) { openSession(latest.id) }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        shape = RoundedCornerShape(20.dp),
+                    ) {
+                        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                            SectionHeading(stringResource(R.string.latest_session))
+                            MothRow(
+                                durationLabel(latest.durationSeconds),
+                                "${measurementLabel(latest.metric, latest.feed)} · ${dateLabel(latest.startedAtEpochMillis)}",
+                                Glyph.HISTORY,
+                            ) { openSession(latest.id) }
+                        }
+                    }
+                    if (state.sessions.any { DailyRecaps.dateKey(it.startedAtEpochMillis) == today }) {
+                        MothRow(stringResource(R.string.daily_recap_today), DailyRecaps.dateLabel(today), Glyph.HISTORY) { openDay(today) }
+                    }
                 }
             }
             Column {
@@ -110,6 +126,15 @@ internal fun MothClock(seconds: Long, metric: MetricKind) {
 
 @Composable
 internal fun HistoryScreen(state: MothUiState, openSession: (String) -> Unit, goToday: () -> Unit, openDay: (String) -> Unit = {}) {
+    var selectedMonth by rememberSaveable { mutableStateOf<String?>(null) }
+    val groups = state.sessions.sortedByDescending { it.startedAtEpochMillis }.groupBy { DailyRecaps.dateKey(it.startedAtEpochMillis) }
+    val monthsByDay = groups.keys.associateWith { YearMonth.from(LocalDate.parse(it)).toString() }
+    val months = monthsByDay.values.distinct()
+    val visibleMonth = selectedMonth?.takeIf { it in months }
+    var showMonths by remember(months.size > 1) { mutableStateOf(false) }
+    LaunchedEffect(selectedMonth, visibleMonth) {
+        if (selectedMonth != visibleMonth) selectedMonth = visibleMonth
+    }
     if (state.sessions.isEmpty()) {
         MothPage {
             PageHeading(stringResource(R.string.history_title), stringResource(R.string.history_body))
@@ -120,17 +145,35 @@ internal fun HistoryScreen(state: MothUiState, openSession: (String) -> Unit, go
         }
         return
     }
-    val groups = state.sessions.sortedByDescending { it.startedAtEpochMillis }.groupBy { DailyRecaps.dateKey(it.startedAtEpochMillis) }
+    val visibleGroups = groups.filterKeys { visibleMonth == null || monthsByDay[it] == visibleMonth }
+    val visibleCount = visibleGroups.values.sumOf { it.size }
+    val allMonths = stringResource(R.string.history_all_months)
+    val monthLabels = if (months.size > 1) {
+        val locale = LocalLocale.current.platformLocale
+        val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, "yMMMM")
+        val formatter = DateTimeFormatter.ofPattern(pattern, locale)
+        months.associateWith { YearMonth.parse(it).format(formatter) }
+    } else emptyMap()
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        LazyColumn(Modifier.widthIn(max = 640.dp).fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(Modifier.widthIn(max = 640.dp).fillMaxWidth(), contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 PageHeading(stringResource(R.string.history_title), stringResource(R.string.history_body))
                 Spacer(Modifier.height(18.dp))
-                Text(pluralStringResource(R.plurals.session_count, state.sessions.size, state.sessions.size), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(12.dp))
+                if (months.size > 1) {
+                    MothRow(stringResource(R.string.history_period), monthLabels[visibleMonth] ?: allMonths) {
+                        showMonths = true
+                    }
+                }
+                Text(pluralStringResource(R.plurals.session_count, visibleCount, visibleCount), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            groups.forEach { (date, sessions) ->
-                item(key = "day:$date") { MothRow(DailyRecaps.dateLabel(date), stringResource(R.string.daily_recap_title)) { openDay(date) } }
+            visibleGroups.forEach { (date, sessions) ->
+                item(key = "day:$date") {
+                    Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(16.dp)) {
+                        Box(Modifier.padding(horizontal = 12.dp)) {
+                            MothRow(DailyRecaps.dateLabel(date), stringResource(R.string.daily_recap_title)) { openDay(date) }
+                        }
+                    }
+                }
                 items(sessions, key = { it.id }) { session ->
                     Column {
                         MothRow(durationLabel(session.durationSeconds), "${measurementLabel(session.metric, session.feed)} · ${timeLabel(session.startedAtEpochMillis)}", Glyph.HISTORY) { openSession(session.id) }
@@ -139,6 +182,15 @@ internal fun HistoryScreen(state: MothUiState, openSession: (String) -> Unit, go
                 }
             }
         }
+    }
+    if (showMonths && months.size > 1) {
+        ChoiceDialog<String?>(
+            title = stringResource(R.string.history_period),
+            choices = listOf(null to allMonths) + monthLabels.toList(),
+            selected = visibleMonth,
+            onSelect = { selectedMonth = it },
+            onDismiss = { showMonths = false },
+        )
     }
 }
 
@@ -150,10 +202,16 @@ internal fun RecapScreen(session: MothSessionUi?, activities: List<MothActivityU
             PageHeading(stringResource(R.string.session_missing))
             MothPrimaryButton(stringResource(R.string.done_label), onDeleted)
         } else {
-            Text("${dateLabel(session.startedAtEpochMillis)} · ${timeLabel(session.startedAtEpochMillis)}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            MothClock(session.durationSeconds, session.metric)
-            Text(measurementLabel(session.metric, session.feed), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-            if (session.metric == MetricKind.FEED_TIME && session.itemCount != null && session.itemCount >= 0) Text(pluralStringResource(R.plurals.items_measured, session.itemCount, session.itemCount), style = MaterialTheme.typography.bodyLarge)
+            Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(20.dp)) {
+                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("${dateLabel(session.startedAtEpochMillis)} · ${timeLabel(session.startedAtEpochMillis)}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(measurementLabel(session.metric, session.feed), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                    MothClock(session.durationSeconds, session.metric)
+                    if (session.metric == MetricKind.FEED_TIME && session.itemCount != null && session.itemCount >= 0) {
+                        Text(pluralStringResource(R.plurals.items_measured, session.itemCount, session.itemCount), style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
             Text(stringResource(R.string.recap_body), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             DraftVoicePreview(preferences)
             if (session.interrupted) MothNotice(stringResource(R.string.recap_title), stringResource(R.string.session_interrupted))

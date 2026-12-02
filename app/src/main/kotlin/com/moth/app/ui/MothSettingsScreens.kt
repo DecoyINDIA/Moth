@@ -62,11 +62,15 @@ internal fun PrivacyScreen(state: MothUiState, onAction: (MothAction) -> Unit) {
     var deleteConfirm by rememberSaveable { mutableStateOf(false) }
     val restricted = state.preferences.ageBand == AgeBand.UNDER_13
     MothPage {
-        MothMark(size = 60.dp)
         PageHeading(stringResource(R.string.privacy_title))
+        MothNotice(
+            stringResource(R.string.privacy_data_title),
+            stringResource(R.string.privacy_local_data),
+            Glyph.PRIVACY,
+            emphasized = true,
+            titleIsHeading = true,
+        )
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SectionHeading(stringResource(R.string.privacy_data_title))
-            Text(stringResource(R.string.privacy_local_data), style = MaterialTheme.typography.bodyLarge)
             if (state.historyUnavailable) {
                 MothNotice(stringResource(R.string.privacy_history_unavailable_title), stringResource(R.string.privacy_history_unavailable_body), Glyph.PRIVACY)
             } else {

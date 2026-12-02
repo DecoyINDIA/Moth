@@ -114,7 +114,7 @@ jobs:
           from pathlib import Path
           import json, os, xml.etree.ElementTree as ET
           variants = {}
-          for variant, expected in (('local', 22), ('lab', 6)):
+          for variant, expected in (('local', 23), ('lab', 6)):
               files = sorted((Path('artifacts/device') / variant / 'xml').rglob('TEST-*.xml'))
               cases = []
               for path in files:

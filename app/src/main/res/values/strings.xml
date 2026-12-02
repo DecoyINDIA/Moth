@@ -113,7 +113,6 @@
     <string name="permission_overlay_preview">The in-app preview needs no special access</string>
     <string name="begin_local">Use Moth locally</string>
     <string name="home_title">A moment to notice.</string>
-    <string name="home_subtitle">Make your time visible. The next move is yours.</string>
     <string name="manual_timer_title">Manual awareness timer</string>
     <string name="manual_timer_description">This manual timer runs while Moth is visible and pauses when you leave. It does not measure a feed, count posts, or join a city comparison.</string>
     <string name="manual_timer_idle">Ready when you are</string>
@@ -153,6 +152,8 @@
     <string name="measurement_explainer">A missing measurement is shown as unavailable, never as a guessed count or a false zero. Manual and app time are excluded from feed comparisons.</string>
     <string name="history_title">Your time, remembered.</string>
     <string name="history_body">Private session history on this device. Open a session to reflect, change its useful-session mark, or delete it.</string>
+    <string name="history_period">History period</string>
+    <string name="history_all_months">All months</string>
     <string name="history_empty_title">A fresh page.</string>
     <string name="history_empty_body">Your completed sessions will appear here. There is no daily streak to keep up with.</string>
     <string name="go_today">Go to Today</string>

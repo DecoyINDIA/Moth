@@ -40,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -82,6 +83,7 @@ fun MothApp(state: MothUiState, onAction: (MothAction) -> Unit) {
 
 @Composable
 private fun MothNavigation(state: MothUiState, onAction: (MothAction) -> Unit) {
+    val historyState = rememberSaveableStateHolder()
     var route by rememberSaveable { mutableStateOf(MothRoute.TODAY) }
     var backStack by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var selectedSession by rememberSaveable { mutableStateOf<String?>(null) }
@@ -169,7 +171,9 @@ private fun MothNavigation(state: MothUiState, onAction: (MothAction) -> Unit) {
                         if (action == MothAction.FinishTimer) { priorSession = state.sessions.maxByOrNull { it.startedAtEpochMillis }?.id; pendingRecap = true }
                         onAction(action)
                     }, navigate = ::navigate, openSession = ::openSession, openDay = ::openDay)
-                    MothRoute.HISTORY -> HistoryScreen(state, openSession = ::openSession, goToday = { navigate(MothRoute.TODAY) }, openDay = ::openDay)
+                    MothRoute.HISTORY -> historyState.SaveableStateProvider(MothRoute.HISTORY.name) {
+                        HistoryScreen(state, openSession = ::openSession, goToday = { navigate(MothRoute.TODAY) }, openDay = ::openDay)
+                    }
                     MothRoute.ACTIVITIES -> ActivitiesScreen(state, onAction)
                     MothRoute.SETTINGS -> SettingsScreen(state, ::navigate)
                     MothRoute.RECAP -> RecapScreen(state.sessions.firstOrNull { it.id == selectedSession }, state.activities, onAction, { navigate(MothRoute.ACTIVITIES) }, preferences = state.preferences, onDeleted = ::goBack)

@@ -21,6 +21,10 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.moth.app.R
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -158,6 +162,32 @@ class MothSafetyUiTest {
         compose.onNodeWithText(text(R.string.done_label)).performScrollTo().performClick()
         compose.onNodeWithText(text(R.string.daily_day_rule)).assertExists()
         compose.runOnIdle { assertTrue("Reading recaps must not mutate history", actions.isEmpty()) }
+    }
+
+    @Test fun historyMonthFiltersLocalSessionsAndSurvivesRecapNavigation() {
+        val actions = mutableListOf<MothAction>()
+        val newerDay = LocalDate.of(2026, 11, 4)
+        val olderDay = LocalDate.of(2026, 10, 28)
+        val zone = ZoneId.systemDefault()
+        val newer = MothSessionUi("synthetic-history-newer", newerDay.atStartOfDay(zone).toInstant().toEpochMilli(), 65, MetricKind.MANUAL_TIME)
+        val older = MothSessionUi("synthetic-history-older", olderDay.atStartOfDay(zone).toInstant().toEpochMilli(), 120, MetricKind.MANUAL_TIME)
+        val locale = context.resources.configuration.locales[0]
+        val monthPattern = android.text.format.DateFormat.getBestDateTimePattern(locale, "yMMMM")
+        val olderMonthLabel = YearMonth.from(olderDay).format(DateTimeFormatter.ofPattern(monthPattern, locale))
+        compose.setContent { MothApp(configured.copy(sessions = listOf(newer, older)), actions::add) }
+
+        compose.onNodeWithText(text(R.string.history_tab)).performClick()
+        compose.onNodeWithText(text(R.string.history_period)).performClick()
+        compose.onNodeWithText(olderMonthLabel).performScrollTo().performClick()
+        compose.onNodeWithText(DailyRecaps.dateLabel(newerDay.toString())).assertDoesNotExist()
+        compose.onNodeWithText(DailyRecaps.dateLabel(olderDay.toString())).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.daily_day_rule)).assertExists()
+        compose.onNodeWithContentDescription(text(R.string.back_label)).performClick()
+        compose.onNodeWithText(olderMonthLabel).assertExists()
+        compose.onNodeWithText(text(R.string.history_period)).performClick()
+        compose.onNodeWithText(text(R.string.history_all_months)).performScrollTo().performClick()
+        compose.onNodeWithText(DailyRecaps.dateLabel(newerDay.toString())).assertExists()
+        compose.runOnIdle { assertTrue(actions.isEmpty()) }
     }
 
     @Test fun staleSyntheticSnapshotDoesNotExposeItsOldBand() = assertSuppressed(
