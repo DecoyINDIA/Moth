@@ -1,8 +1,14 @@
 # Testing and verification
 
+MTH-022 at `213f7d0` corrected the timer mark's ring overlap. The local debug APK, app JVM tests, lint and merged-manifest guard passed. The normal-size Android 36 idle screen was visually inspected. Independent review checked the rendered idle state and source geometry across timer phases. [Standard CI](https://github.com/DecoyINDIA/Moth/actions/runs/46813552936) passed. Its emulator workflow was cancelled after a newer revision was pushed.
+
+MTH-023 at `256dc17` removed the header backing and applied the theme foreground to the symbol and wordmark. Local debug build, app JVM tests, lint and merged-manifest guard passed. Android 36 Light and Dark screens at normal text size were visually inspected and independently reviewed. [Standard CI](https://github.com/DecoyINDIA/Moth/actions/runs/46814056708) passed. The [emulator matrix](https://github.com/DecoyINDIA/Moth/actions/runs/46814056896) was running when this documentation was updated.
+
 MTH-021 verified the approved brand artwork on Android. The host checks reported 81 JVM cases, successful local and lab debug and local test builds, and zero lint errors with 29 warnings. The source and merged-manifest checks passed. Android 36 passed 10 selected Compose UI cases and a native appearance case in Light and Dark at 320dp and 200% text. The first native attempt stopped at the existing-settings ownership check. A fresh disposable AVD passed, and the original size, density and font scale were restored after each attempt. APK resource inspection and independent review covered the Android 11 starting-window fallback and the adaptive icon's monochrome layer.
 
-MTH-020 source `fdf1671` passed [standard CI](https://github.com/DecoyINDIA/Moth/actions/runs/46807182598). Its [Android emulator matrix](https://github.com/DecoyINDIA/Moth/actions/runs/46807182605) was running when this record was updated.
+MTH-021 `b82a037` passed [standard CI](https://github.com/DecoyINDIA/Moth/actions/runs/46812622588). Its [emulator workflow](https://github.com/DecoyINDIA/Moth/actions/runs/46812622655) was cancelled after a newer revision was pushed.
+
+MTH-020 source `fdf1671` passed [standard CI](https://github.com/DecoyINDIA/Moth/actions/runs/46807182598). Its [Android emulator matrix](https://github.com/DecoyINDIA/Moth/actions/runs/46807182605) failed on API 30 and API 35/16 KiB. API 36 passed. The failures remain part of the record and were not independently diagnosed for this documentation update.
 
 MTH-020 passed 81 JVM cases, 10 selected Compose UI tests and the separate native Android 36 appearance case in Light and Dark at 320dp and 200% text. The disposable AVD's size, density and font scale were restored. Local and lab debug APKs and the local instrumentation APK built. Lint reported zero errors and 29 warnings. The source and merged-manifest guard checks passed. The Windows run of the supplemental guard fixtures encountered path-separator assertion mismatches. The emulator walk used local manual timer data. Physical haptic and full assistive-technology verification remain open.
 

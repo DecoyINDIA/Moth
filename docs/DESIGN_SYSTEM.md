@@ -82,6 +82,12 @@ The [Moth logo kit](../assets/brand/moth/Usage%20Guide.md) is the source for And
 
 The main header uses a one-color symbol and wordmark directly on the app canvas, using the theme foreground for contrast. Other logo backings use the kit's exact Pomelo Pink `#CE8672` and Spruce Night `#252921`. In-app artwork follows the effective Moth appearance, including Light and Dark overrides. The Android 11 launch window shows the horizontal lockup in the system appearance. From Android 12, the system splash uses the adaptive launcher icon on the system-appearance background. Its one-color layer supports Android themed icons. The kit also contains favicons and web manifest exports.
 
+The timer places the full symbol on a circular backing inside the animated ring. The reduced-motion preference selects immediate phase changes. The running state also has a Canary dot and a text label.
+
+### Floating counter preview
+
+Settings → Floating bar offers a labeled synthetic preview of the proposed count, time and comparison display. The page shows example values of 42 exposures and 18 minutes when those options are selected. The floating example is an application panel within Moth. Tap its value to reveal pause and close controls, or drag it to reposition it. The example closes when Moth loses window focus or the keyboard opens. Placement and refresh cadence remain research hypotheses. Real feed observation, the external measured bar and real comparisons remain disabled until their documented gates pass.
+
 ### Computed contrast
 
 Relative-luminance ratios use the literal sRGB tokens. Scroll position, system chrome and assistive technology are separate rendered checks.

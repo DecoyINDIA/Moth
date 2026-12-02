@@ -8,7 +8,7 @@ A native Android digital well-being app being developed to make scrolling visibl
 
 ## Current status
 
-**Version 0.1.0 is an engineering test build. Public-release gates and M6 remain open.** The session UI update at `e0d321e` passed 81 JVM tests, 10 selected Compose UI tests on a local Android 36 emulator, and standard CI. Its CI emulator matrix passed all 145 instrumented invocations across API 30, API 35 with 16 KiB pages, and API 36. [Standard CI](https://github.com/DecoyINDIA/Moth/actions/runs/46801922308) · [Emulator matrix](https://github.com/DecoyINDIA/Moth/actions/runs/46801922418)
+**Version 0.1.0 is an engineering test build. Public-release gates and M6 remain open.** The approved logo is integrated across Android. The header and timer artwork refinements were independently reviewed and checked on an Android 36 emulator. Standard CI passed for the header revision `256dc17`. Its emulator matrix was running when this documentation was updated. [Testing details](docs/TESTING.md) · [Standard CI](https://github.com/DecoyINDIA/Moth/actions/runs/46814056708) · [Emulator matrix](https://github.com/DecoyINDIA/Moth/actions/runs/46814056896)
 
 The local experience works offline and requires no account. Real Instagram Reels/X observation, the external measured bar, exact city rank and all real comparisons remain disabled. Physical-device verification and real-feed validation remain open. [Release status](docs/RELEASE.md) · [Known limitations](docs/KNOWN_LIMITATIONS.md)
 
@@ -21,6 +21,7 @@ Complete setup to reach **Today**. The following walkthrough assumes local histo
 3. In **History**, tap a date for its daily recap or tap a session to open its individual recap. **History period** appears when stored sessions span more than one month. Your selection stays in place when you return from a recap.
 4. In **Activities**, choose activities you want to see in your recaps. The control on the right of each row edits its estimated duration. Recaps show what could fit into the same time.
 5. Under **Settings → Privacy & data**, review what Moth stores on this device, choose a retention period, export history through Android’s document picker, or delete local data.
+6. Under **Settings → Floating bar**, choose the metrics and starting edge, then select **Try the synthetic floating preview**. The preview uses synthetic count and time values. Tap the floating bar to reveal pause and close controls, or use **Close floating preview** on the page. The preview stays within Moth.
 
 [Build the debug APK](#build-a-local-test-apk) · [Design notes and screen states](docs/DESIGN_SYSTEM.md#navigation-and-surfaces)
 
