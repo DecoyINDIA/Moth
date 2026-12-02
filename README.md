@@ -6,9 +6,21 @@ A native Android digital well-being app being developed to make scrolling visibl
 
 ## Current status
 
-**Version 0.1.0 is an engineering test build. It is not ready for public release, and M6 is not complete.** Source `1f15812491db78e38dd753a49d4a539167808bf9` passes the current clean host build, ordinary CI and selected three-image Android matrix: **142 of 142 instrumentation invocations**, using 36 authored methods. All three images passed debug and disposable TEST-signed minified startup; API 36 also passed the unchanged native large-text appearance assertions. Ninety separate launch/PSS observations were collected. The [independent integrated audit](docs/reviews/INTEGRATED_AUDIT.md) returns **PASS WITH NON-BLOCKING FINDINGS** for the reviewed development integration and selected host/emulator scope; public-release gates remain open.
+**Version 0.1.0 is an engineering test build. Public-release gates and M6 remain open.** The session UI update at `e0d321e` passed 81 JVM tests, 10 selected Compose UI tests on a local Android 36 emulator, and standard CI. Its CI emulator matrix passed all 145 instrumented invocations across API 30, API 35 with 16 KiB pages, and API 36. [Standard CI](https://github.com/DecoyINDIA/Moth/actions/runs/46801922308) · [Emulator matrix](https://github.com/DecoyINDIA/Moth/actions/runs/46801922418)
 
-The implemented local experience includes a user-started **foreground manual timer**, saved history, individual and daily recaps, configurable activity equivalents, privacy controls and configuration screens. Standard GitHub-hosted emulators have executed local, storage, recovery and synthetic-transport tests on API 30, API 36 and an actual 16 KiB API 35 image. Earlier failed runs remain recorded; the current matrix passes its selected scope. Real Instagram Reels/X observation, the external measured bar, exact city rank and all real comparisons remain disabled. No physical device or verified real-feed configuration is available. [Release status](docs/RELEASE.md) and [known limitations](docs/KNOWN_LIMITATIONS.md) distinguish implementation from verification.
+The local experience works offline and requires no account. Real Instagram Reels/X observation, the external measured bar, exact city rank and all real comparisons remain disabled. Physical-device verification and real-feed validation remain open. [Release status](docs/RELEASE.md) · [Known limitations](docs/KNOWN_LIMITATIONS.md)
+
+## Walk through the Android UI
+
+Complete setup to reach **Today**. The following walkthrough assumes local history is enabled.
+
+1. On **Today**, start a manual session. Moth pauses the timer when you leave the app. Choose **Finish & reflect** to end the timer and open the recap when the session is saved.
+2. In the **session recap**, review the duration and how it was measured. You can mark the session as worthwhile or delete it with confirmation.
+3. In **History**, tap a date for its daily recap or tap a session to open its individual recap. **History period** appears when stored sessions span more than one month. Your selection stays in place when you return from a recap.
+4. In **Activities**, choose activities you want to see in your recaps. The control on the right of each row edits its estimated duration. Recaps show what could fit into the same time.
+5. Under **Settings → Privacy & data**, review what Moth stores on this device, choose a retention period, export history through Android’s document picker, or delete local data.
+
+[Build the debug APK](#build-a-local-test-apk) · [Design notes and screen states](docs/DESIGN_SYSTEM.md#navigation-and-surfaces)
 
 ## What is implemented
 
@@ -17,7 +29,7 @@ The implemented local experience includes a user-started **foreground manual tim
 | Local Android app | Accountless, offline manual awareness tools; history and recaps; activity selection and duration assumptions; export and deletion |
 | Local storage | Aggregate session history encrypted with Android Keystore AES-GCM; app-private DataStore preferences; bounded storage, migration and interrupted-prefix handling |
 | Product surfaces | Onboarding; age/residence and voice choices; Today; History; daily/session recaps; Activities; supported-feed status; overlay configuration; city configuration; privacy; settings-recovery route; accessibility; troubleshooting; About and bundled notices |
-| Design and accessibility source | Original Moth artwork and Compose tokens; light/dark themes, reduced-motion option, scalable text and adaptive navigation; 32 fresh host renders independently reviewed, with 30 unchanged PNGs and two newly inspected frames; actual API 36 320dp/200% navigation/theme checks passed. Captured-viewport and broader accessibility limits remain |
+| Design and accessibility source | Original Moth artwork and Compose tokens, light/dark themes, reduced motion, scalable text and adaptive navigation. The pre-update baseline had 32 independently reviewed host renders and passed actual API 36 320dp/200% navigation and theme checks |
 | Measurement foundation | Independently testable Kotlin session/measurement contracts, separate Reels/X feasibility adapters and synthetic regression events; no approved real detector profile |
 | Floating experience | Explicitly synthetic preview inside Moth; external measured-window integration exists but remains inactive |
 | Live comparison laboratory | Separate lab flavor and loopback Python/SQLite service; live fixture updates, matching contribution cutoffs, stop, sparse, stale and offline handling; no personal history upload |
@@ -25,19 +37,19 @@ The implemented local experience includes a user-started **foreground manual tim
 
 Manual time, whole-app time, measured feed activity and synthetic fixtures have different provenance. The app does not turn one into another. Whole-app time is currently a contract, not an implemented UsageStats collector. Daily recaps keep metric/feed totals separate and assign a session to its start date in the current device time zone. See [measurement](docs/MEASUREMENT.md) and [comparison](docs/COMPARISON.md).
 
-## Verification snapshot
+## Audited pre-update baseline
 
 | Evidence | Actual result and scope |
 |---|---|
-| Completed host verification | Current label-width revision: 4 min 21 sec, 81 JVM cases (37 core, 44 app), zero lint errors and 25 warnings; 85 recorded inputs unchanged, aggregate `1731ce5a22ca64414528658745fae7ec41ba7bc97bda6e8c06be0b33f40bd6a1`. Separate records show 34 backend, six copy-preservation and nine repository-guard cases passing |
-| Current CI | [Verify run 46728110687](https://github.com/DecoyINDIA/Moth/actions/runs/46728110687) passed both Android and comparison jobs at `1f158124`, with explicit six copy, nine guard and 34 backend passes. [Device run 46728111353](https://github.com/DecoyINDIA/Moth/actions/runs/46728111353) passed all three jobs at the same source revision |
+| Completed host verification | Label-width revision: 4 min 21 sec, 81 JVM cases (37 core, 44 app), zero lint errors and 25 warnings; 85 recorded inputs unchanged, aggregate `1731ce5a22ca64414528658745fae7ec41ba7bc97bda6e8c06be0b33f40bd6a1`. Separate records show 34 backend, six copy-preservation and nine repository-guard cases passing |
+| Baseline CI | [Verify run 46728110687](https://github.com/DecoyINDIA/Moth/actions/runs/46728110687) passed both Android and comparison jobs at `1f158124`, with explicit six copy, nine guard and 34 backend passes. [Device run 46728111353](https://github.com/DecoyINDIA/Moth/actions/runs/46728111353) passed all three jobs at the same source revision |
 | Initial emulator matrix | [MTH-012 run](https://github.com/DecoyINDIA/Moth/actions/runs/46701077258): 15 local and three lab cases, plus debug/TEST-signed minified startup, passed on API 30 and API 36. The actual 16 KiB API 35 image crashed during its local suite |
 | Expanded emulator matrix | [MTH-013 run](https://github.com/DecoyINDIA/Moth/actions/runs/46704463819): all 20 regular local cases and three separate recovery phases passed on all three images. Four of six lab cases passed; two failed to find a control after navigation. The earlier native crash did not recur, but its cause remains unknown |
 | Preserved preceding failure | [Run 46723321337](https://github.com/DecoyINDIA/Moth/actions/runs/46723321337), source `306fe908`: 135 of 136 invocations passed; API 36 appearance failed. That failure and the earlier lab timeouts remain historical evidence, not passing results |
-| Current emulator matrix | [Run 46728111353](https://github.com/DecoyINDIA/Moth/actions/runs/46728111353), source `1f158124`: API 30 and actual 16 KiB API 35 each passed 47 invocations; API 36 passed 48, including strict native appearance. Total **142/142**, zero failures/skips, with debug/minified startup complete on every image |
-| Visual review | 32 regenerated host renders bound to 18 UI/resource inputs; independent verdict **PASS WITH NON-BLOCKING VIEWPORT LIMITATIONS**. Current actual API 36 light/dark captures show intact tab labels and theme-matched system icons; strict geometry/overflow assertions and configuration restoration passed. All 14 current device captures were independently opened, with **PASS WITH NON-BLOCKING VIEWPORT LIMITATIONS** |
-| Verified correction | Labels fill their bounded cell while retaining measured column selection, height reservation, full text scale and strict assertions. The corrected native appearance case and all five cold-settings fault protocols passed at the current source revision |
-| Emulator observations | Current run: 30 returning process-cold launch/PSS observations on each image, **90 total**, separate from instrumentation counts. These are descriptive CI-emulator observations, with no physical-device performance-budget verdict |
+| Baseline emulator matrix | [Run 46728111353](https://github.com/DecoyINDIA/Moth/actions/runs/46728111353), source `1f158124`: API 30 and actual 16 KiB API 35 each passed 47 invocations; API 36 passed 48, including strict native appearance. Total **142/142**, zero failures/skips, with debug/minified startup complete on every image |
+| Visual review | 32 regenerated host renders bound to 18 UI/resource inputs. Actual API 36 light/dark captures show intact tab labels and theme-matched system icons. Strict geometry/overflow assertions and configuration restoration passed. Independent review of the 14 device captures passed with viewport limitations |
+| Verified correction | Labels fill their bounded cell while retaining measured column selection, height reservation, full text scale and strict assertions. The corrected native appearance case and all five cold-settings fault protocols passed at `1f158124` |
+| Emulator observations | 30 returning process-cold launch/PSS observations on each image, **90 total**, separate from instrumentation counts. Physical-device performance budgets remain unverified |
 
 The recovery phases use distinct real processes and check one durable generated prefix without adding the unobserved gap. They do not simulate real feed activity or establish abrupt-write/OEM recovery. Full TalkBack, physical-device measurement and representative performance budgets remain open. [Testing](docs/TESTING.md) records exact selections, revision boundaries and limitations; [release gates](docs/RELEASE.md#verification-and-release-gates) remain explicit.
 
@@ -75,4 +87,4 @@ Moth uses no advertising SDKs, public teen profiles, high-scroll rewards, GPS, f
 
 ## Release responsibility
 
-The selected current Android matrix passes. Representative physical-device accuracy, remaining interaction/accessibility/performance checks, disclosure-risk analysis, ethical behavioral evaluation, regional legal and platform review remain open. Real teen comparisons stay disabled. Paid infrastructure, public deployment, production signing and Google Play submission require separate authorization; none has occurred.
+Representative physical-device accuracy, remaining interaction/accessibility/performance checks, disclosure-risk analysis, ethical behavioral evaluation, regional legal and platform review remain open. Real teen comparisons stay disabled. Paid infrastructure, public deployment, production signing and Google Play submission require separate authorization.

@@ -1,5 +1,7 @@
 # Testing and verification
 
+The MTH-018 session UI revision `e0d321e` passed 81 JVM cases, 10 selected Compose UI tests on a local Android 36 emulator, and standard CI. Its CI emulator run recorded 145 passing invocations with zero failures or skips and 90 separate launch/PSS observations. The detailed raw-artifact review below belongs to the earlier `1f158124` baseline. [Standard CI](https://github.com/DecoyINDIA/Moth/actions/runs/46801922308) · [Emulator run](https://github.com/DecoyINDIA/Moth/actions/runs/46801922418)
+
 ## Repeatable checks
 
 Use the committed Gradle wrapper with JDK 17 and the SDK versions in `docs/RELEASE.md`.
