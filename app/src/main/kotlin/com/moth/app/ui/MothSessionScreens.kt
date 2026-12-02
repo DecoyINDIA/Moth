@@ -47,6 +47,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.moth.app.R
@@ -54,7 +56,6 @@ import com.moth.core.RecapEquivalents
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
-import kotlin.math.min
 
 @Composable
 internal fun TodayScreen(state: MothUiState, onAction: (MothAction) -> Unit, navigate: (MothRoute) -> Unit, openSession: (String) -> Unit, openDay: (String) -> Unit = {}) {
@@ -173,14 +174,23 @@ private fun SessionMoth(phase: TimerPhase?) {
 }
 
 @Composable
-internal fun MothClock(seconds: Long, metric: MetricKind, modifier: Modifier = Modifier) {
+internal fun MothClock(seconds: Long, metric: MetricKind, modifier: Modifier = Modifier, onTextLayout: (TextLayoutResult) -> Unit = {}) {
     val label = stringResource(R.string.timer_accessible, durationLabel(seconds), metricLabel(metric))
     val clock = clockText(seconds)
-    val fontScale = LocalDensity.current.fontScale
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.displayLarge
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        // Keep numeric time complete at large font scale; explanatory labels still scale normally.
-        val font = min(64f, maxWidth.value / (clock.length.coerceAtLeast(4) * .65f * fontScale)).sp
-        Text(clock, style = MaterialTheme.typography.displayLarge.copy(fontSize = font, lineHeight = (font.value * 1.16f).sp), modifier = Modifier.clearAndSetSemantics { contentDescription = label }, maxLines = 1)
+        // Measure the actual face and clock value so it remains complete at large font scales.
+        val availableWidth = with(density) { maxWidth.toPx() }
+        var low = 1f
+        var high = 64f
+        repeat(8) {
+            val candidate = (low + high) / 2f
+            if (measurer.measure(clock, style = style.copy(fontSize = candidate.sp), maxLines = 1).size.width <= availableWidth) low = candidate else high = candidate
+        }
+        val font = low.sp
+        Text(clock, style = style.copy(fontSize = font, lineHeight = (font.value * 1.16f).sp), modifier = Modifier.clearAndSetSemantics { contentDescription = label }, maxLines = 1, onTextLayout = onTextLayout)
     }
 }
 

@@ -24,6 +24,9 @@ def retain(source, text):
     entry = license_sources.setdefault(digest, {'text': text, 'sources': set()})
     entry['sources'].add(source)
 
+retain('Audiowide — https://github.com/google/fonts/tree/main/ofl/audiowide',
+       (ROOT / 'docs/dependencies/licenses/Audiowide-OFL.txt').read_text(encoding='utf-8'))
+
 retain('Apache Software Foundation — https://www.apache.org/licenses/LICENSE-2.0.txt',
        (ROOT / 'docs/dependencies/licenses/Apache-2.0.txt').read_text(encoding='utf-8'))
 

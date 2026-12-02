@@ -106,8 +106,8 @@ Relative-luminance ratios use the literal sRGB tokens. Scroll position, system c
 
 ### Type and layout
 
-- System sans-serif fonts, with explicit tabular-number features for session time. No remote font download.
-- Numeric display: up to 64sp, 72sp nominal line height, semibold; numbers fit the available width without clipping. Full spoken duration is preserved in semantics. Body text follows device font scaling.
+- Prominent display, headline and large-title roles use bundled Audiowide Regular, with Android fallback for unsupported characters. These roles use its available regular weight. Smaller titles, body text, labels and the native floating counter use Android system sans (Roboto on standard Android). No runtime font download.
+- Numeric display: up to 64sp, 72sp nominal line height, regular; the timer measures text to fit the available width. The API 36 fixture checks three values at 148dp and 228dp and two font scales. Full spoken duration is preserved in semantics. Body text follows device font scaling.
 - Headings: 36/41sp, 28/36sp, and 24/32sp. Body: 16/25sp and 14/22sp. Supporting text: 12/18sp.
 - Content width: at most 640dp. Standard page horizontal inset: 24dp. Major vertical gaps: 22dp. Inline gaps: 8–16dp.
 - Shapes: 16dp choice rows, 18dp buttons, 20dp notices, 28dp primary session surface. No glass, gradients, arbitrary drop shadows, or full-screen touch layers.

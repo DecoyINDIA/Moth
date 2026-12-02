@@ -5,10 +5,14 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import android.graphics.Bitmap
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -16,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -41,6 +46,55 @@ class MothSafetyUiTest {
         onboardingCompleted = true, ageBand = AgeBand.ADULT_18_24,
         reducedMotion = true, haptics = false,
     ))
+
+    @Test fun audiowideClockFitsNarrowLargeTextForRepresentativeDurations() {
+        val seconds = mutableStateOf(0L)
+        val scale = mutableStateOf(1f)
+        val width = mutableStateOf(228)
+        var layout: TextLayoutResult? = null
+        compose.setContent {
+            val density = LocalDensity.current.density
+            CompositionLocalProvider(LocalDensity provides Density(density, fontScale = scale.value)) {
+                MothTheme(MothTheme.LIGHT) {
+                    Box(Modifier.width(width.value.dp)) {
+                        MothClock(seconds.value, MetricKind.MANUAL_TIME, onTextLayout = { layout = it })
+                    }
+                }
+            }
+        }
+        for (clockWidth in listOf(148, 228)) for (fontScale in listOf(1f, 2f)) {
+            for (value in listOf(0L, 5999L, 360000L)) {
+                compose.runOnIdle { width.value = clockWidth; scale.value = fontScale; seconds.value = value }
+                compose.waitForIdle()
+                compose.runOnIdle {
+                    val result = requireNotNull(layout) { "Clock did not lay out: $value at $fontScale" }
+                    assertEquals(clockText(value), result.layoutInput.text.text)
+                    assertEquals(1, result.lineCount)
+                    assertTrue("Clock overflowed: $value at $fontScale", !result.hasVisualOverflow)
+                }
+            }
+        }
+    }
+
+    @Test fun captureSyntheticTypographyForReview() {
+        val scale = mutableStateOf(1f)
+        val theme = mutableStateOf(MothTheme.LIGHT)
+        compose.setContent {
+            val density = LocalDensity.current.density
+            CompositionLocalProvider(LocalDensity provides Density(density, fontScale = scale.value)) {
+                Box(Modifier.width(320.dp).fillMaxHeight()) {
+                    MothApp(configured.copy(preferences = configured.preferences.copy(theme = theme.value),
+                        timer = MothTimerUi(TimerPhase.RUNNING, 6000, MetricKind.MANUAL_TIME)), {})
+                }
+            }
+        }
+        for (mode in listOf(MothTheme.LIGHT, MothTheme.DARK)) for (size in listOf(1f, 2f)) {
+            compose.runOnIdle { theme.value = mode; scale.value = size }
+            compose.waitForIdle()
+            val file = java.io.File(context.cacheDir, "moth-typography-${mode.name}-$size.png")
+            file.outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+    }
 
     @Test fun onboardingRequiresAnIntentionalStepBeforeAgeConfiguration() {
         val actions = mutableListOf<MothAction>()

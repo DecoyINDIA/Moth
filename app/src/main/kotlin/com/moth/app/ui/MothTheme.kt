@@ -24,6 +24,7 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
@@ -80,14 +81,16 @@ private fun mothColors(dark: Boolean): ColorScheme {
     }
 }
 
+private val Audiowide = FontFamily(Font(R.font.audiowide_regular))
+
 private val MothTypography = Typography(
-    displayLarge = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 64.sp, lineHeight = 72.sp, letterSpacing = (-2).sp, fontFeatureSettings = "tnum"),
-    displayMedium = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium, fontSize = 48.sp, lineHeight = 56.sp, letterSpacing = (-1.5).sp, fontFeatureSettings = "tnum"),
-    displaySmall = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium, fontSize = 38.sp, lineHeight = 46.sp, letterSpacing = (-1).sp),
-    headlineLarge = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 36.sp, lineHeight = 41.sp, letterSpacing = (-1.1).sp),
-    headlineMedium = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium, fontSize = 28.sp, lineHeight = 36.sp, letterSpacing = (-0.5).sp),
-    headlineSmall = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium, fontSize = 24.sp, lineHeight = 32.sp),
-    titleLarge = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium, fontSize = 22.sp, lineHeight = 30.sp),
+    displayLarge = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = Audiowide, fontWeight = FontWeight.Normal, fontSize = 64.sp, lineHeight = 72.sp, letterSpacing = (-2).sp, fontFeatureSettings = "tnum"),
+    displayMedium = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = Audiowide, fontWeight = FontWeight.Normal, fontSize = 48.sp, lineHeight = 56.sp, letterSpacing = (-1.5).sp, fontFeatureSettings = "tnum"),
+    displaySmall = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = Audiowide, fontWeight = FontWeight.Normal, fontSize = 38.sp, lineHeight = 46.sp, letterSpacing = (-1).sp),
+    headlineLarge = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = Audiowide, fontWeight = FontWeight.Normal, fontSize = 36.sp, lineHeight = 41.sp, letterSpacing = (-1.1).sp),
+    headlineMedium = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = Audiowide, fontWeight = FontWeight.Normal, fontSize = 28.sp, lineHeight = 36.sp, letterSpacing = (-0.5).sp),
+    headlineSmall = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = Audiowide, fontWeight = FontWeight.Normal, fontSize = 24.sp, lineHeight = 32.sp),
+    titleLarge = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = Audiowide, fontWeight = FontWeight.Normal, fontSize = 22.sp, lineHeight = 30.sp),
     titleMedium = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 24.sp),
     titleSmall = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp),
     bodyLarge = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = FontFamily.SansSerif, fontSize = 16.sp, lineHeight = 25.sp),
