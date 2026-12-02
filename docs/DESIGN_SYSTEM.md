@@ -80,7 +80,7 @@ Pomelo Pink fills the light-mode canvas. Midnight Spruce fills the dark-mode can
 
 The [Moth logo kit](../assets/brand/moth/Usage%20Guide.md) is the source for Android vectors and repository artwork. Loading, welcome and About use the horizontal lockup. The main header uses the small symbol and custom wordmark. Recovery, the timer and empty history use the full symbol. The wordmark has the app name in accessibility semantics wherever it identifies Moth. The remaining symbols are decorative.
 
-Logo backgrounds use the kit's exact Pomelo Pink `#CE8672` and Spruce Night `#252921`. In-app artwork follows the effective Moth appearance, including Light and Dark overrides. The Android 11 launch window shows the horizontal lockup in the system appearance. From Android 12, the system splash uses the adaptive launcher icon on the system-appearance background. Its one-color layer supports Android themed icons. The kit also contains favicons and web manifest exports.
+The main header uses a one-color symbol and wordmark directly on the app canvas, using the theme foreground for contrast. Other logo backings use the kit's exact Pomelo Pink `#CE8672` and Spruce Night `#252921`. In-app artwork follows the effective Moth appearance, including Light and Dark overrides. The Android 11 launch window shows the horizontal lockup in the system appearance. From Android 12, the system splash uses the adaptive launcher icon on the system-appearance background. Its one-color layer supports Android themed icons. The kit also contains favicons and web manifest exports.
 
 ### Computed contrast
 

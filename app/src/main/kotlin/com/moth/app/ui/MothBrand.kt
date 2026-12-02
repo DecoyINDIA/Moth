@@ -9,12 +9,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -40,7 +42,7 @@ internal fun MothMark(size: Dp, shape: Shape = RoundedCornerShape(30)) {
 }
 
 @Composable
-private fun MothSymbol(size: Dp, modifier: Modifier = Modifier) {
+private fun MothSymbol(size: Dp, modifier: Modifier = Modifier, colorFilter: ColorFilter? = null) {
     val dark = LocalMothDarkTheme.current
     val symbol = if (size < 48.dp) {
         if (dark) R.drawable.moth_brand_small_symbol_dark else R.drawable.moth_brand_small_symbol_light
@@ -51,6 +53,7 @@ private fun MothSymbol(size: Dp, modifier: Modifier = Modifier) {
         painter = painterResource(symbol),
         contentDescription = null,
         modifier = modifier.size(size),
+        colorFilter = colorFilter,
     )
 }
 
@@ -68,18 +71,19 @@ internal fun MothLogo(contentDescription: String? = null) {
 @Composable
 internal fun MothHeaderBrand(modifier: Modifier = Modifier) {
     val wordmark = if (LocalMothDarkTheme.current) R.drawable.moth_brand_wordmark_dark else R.drawable.moth_brand_wordmark_light
+    val tint = ColorFilter.tint(MaterialTheme.colorScheme.onBackground)
     Box(modifier) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(
-                modifier = Modifier.background(brandBackground(), RoundedCornerShape(12.dp))
-                    .padding(horizontal = 8.dp, vertical = 3.dp),
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                MothSymbol(size = 30.dp)
+                MothSymbol(size = 30.dp, colorFilter = tint)
                 Image(
                     painter = painterResource(wordmark),
                     contentDescription = stringResource(R.string.app_name),
                     modifier = Modifier.width(94.dp).aspectRatio(212f / 79f),
+                    colorFilter = tint,
                 )
             }
         }
