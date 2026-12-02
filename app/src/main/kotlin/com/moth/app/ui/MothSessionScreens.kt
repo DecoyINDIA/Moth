@@ -50,6 +50,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.moth.app.R
+import com.moth.core.RecapEquivalents
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -186,9 +187,11 @@ internal fun MothClock(seconds: Long, metric: MetricKind, modifier: Modifier = M
 @Composable
 internal fun HistoryScreen(state: MothUiState, openSession: (String) -> Unit, goToday: () -> Unit, openDay: (String) -> Unit = {}) {
     var selectedMonth by rememberSaveable { mutableStateOf<String?>(null) }
-    val groups = state.sessions.sortedByDescending { it.startedAtEpochMillis }.groupBy { DailyRecaps.dateKey(it.startedAtEpochMillis) }
-    val monthsByDay = groups.keys.associateWith { YearMonth.from(LocalDate.parse(it)).toString() }
-    val months = monthsByDay.values.distinct()
+    val (groups, monthsByDay, months) = remember(state.sessions) {
+        val grouped = state.sessions.sortedByDescending { it.startedAtEpochMillis }.groupBy { DailyRecaps.dateKey(it.startedAtEpochMillis) }
+        val byDay = grouped.keys.associateWith { YearMonth.from(LocalDate.parse(it)).toString() }
+        Triple(grouped, byDay, byDay.values.distinct())
+    }
     val visibleMonth = selectedMonth?.takeIf { it in months }
     var showMonths by remember(months.size > 1) { mutableStateOf(false) }
     LaunchedEffect(selectedMonth, visibleMonth) {
@@ -284,7 +287,7 @@ internal fun RecapScreen(session: MothSessionUi?, activities: List<MothActivityU
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     choices.forEach { activity ->
-                        val units = session.durationSeconds / (activity.minutes.coerceAtLeast(1) * 60L)
+                        val units = RecapEquivalents.units(session.durationSeconds * 1000L, activity.minutes.coerceAtLeast(1) * 60L)
                         Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
                             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 val name = activityLabel(activity.kind)

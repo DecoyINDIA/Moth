@@ -167,7 +167,10 @@ object ComparisonEligibility {
     }
 }
 
-/** Reference statistic for synthetic fixtures only. Rounding a true percentile does not provide privacy. */
+/**
+ * Reference statistic for synthetic fixtures only. Rounding a true percentile does not provide privacy.
+ * Mirrors `synthetic_band` in `server/moth_compare.py:112`.
+ */
 object SyntheticComparison {
     fun band(ownMinutes: Long, syntheticCohortMinutes: List<Long>, minimumCohort: Int = 100): PercentileBand? {
         require(ownMinutes >= 0)

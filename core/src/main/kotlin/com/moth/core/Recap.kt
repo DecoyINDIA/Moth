@@ -20,11 +20,18 @@ object RecapEquivalents {
     fun forSession(session: SessionRecord, activities: List<ActivityChoice>): List<ActivityEquivalent> =
         forDuration(session.measuredDurationMs, activities)
 
+    /** Returns whole activity units fitting into [durationMs] for [estimatedSeconds] per unit. */
+    fun units(durationMs: Long, estimatedSeconds: Long): Long {
+        require(durationMs >= 0)
+        require(estimatedSeconds in 1..86_400)
+        return durationMs / 1000 / estimatedSeconds
+    }
+
     fun forDuration(durationMs: Long, activities: List<ActivityChoice>): List<ActivityEquivalent> {
         require(durationMs >= 0)
         return activities.filter { it.selected }.distinctBy { it.id }.mapNotNull {
-            val units = durationMs / 1000 / it.estimatedSeconds
-            ActivityEquivalent(it, units).takeIf { equivalent -> equivalent.approximateUnits > 0 }
+            val approximate = units(durationMs, it.estimatedSeconds)
+            ActivityEquivalent(it, approximate).takeIf { equivalent -> equivalent.approximateUnits > 0 }
         }
     }
 }

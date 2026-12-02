@@ -39,7 +39,7 @@ The [inactive observation bridge](ANDROID_OBSERVATION.md) adds a disabled, bindi
 
 ## Android hardening criteria
 
-Inspect merged local debug and release manifests, not just source XML, for network and unrelated permissions. Keep backup/cloud/device-transfer exclusions complete; verify actual OEM restore behavior. Default transport is non-cleartext; the lab exception is limited to `127.0.0.1`, `localhost`, and `10.0.2.2`. No production HTTP endpoint is permitted. Launch-only activity exports are intentional; any future services/receivers/providers require the narrow appropriate binding permission and export setting.
+Inspect merged local debug and release manifests, not just source XML, for network and unrelated permissions. Keep backup/cloud/device-transfer exclusions complete; verify actual OEM restore behavior. Default transport is non-cleartext; the lab exception is limited to `127.0.0.1`. No production HTTP endpoint is permitted. Launch-only activity exports are intentional; any future services/receivers/providers require the narrow appropriate binding permission and export setting.
 
 Observation must stop on denied/revoked permissions, changed layouts, screen lock/off, and process interruption without estimating missing time. No self-regrant, repeated prompt to weaken Android protections, accessibility-tool mislabeling, gesture injection, automatic navigation, or security-surface overlay is allowed. The Android 17 restriction is documented in [Google's official security update](https://blog.google/security/whats-new-in-android-security-privacy-2026/).
 

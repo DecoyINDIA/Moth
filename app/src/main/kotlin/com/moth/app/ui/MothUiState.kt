@@ -2,6 +2,16 @@ package com.moth.app.ui
 
 /** Presentation contracts. No permission, storage, network, or measurement side effects live in UI. */
 enum class AgeBand { UNKNOWN, UNDER_13, TEEN_13_15, TEEN_16_17, ADULT_18_24, ADULT_25_PLUS }
+
+/** Maps UI age bands to core policy age bands without altering persisted enum names. */
+fun AgeBand.toCore(): com.moth.core.AgeBand = when (this) {
+    AgeBand.UNKNOWN -> com.moth.core.AgeBand.UNKNOWN
+    AgeBand.UNDER_13 -> com.moth.core.AgeBand.UNDER_13
+    AgeBand.TEEN_13_15 -> com.moth.core.AgeBand.AGE_13_15
+    AgeBand.TEEN_16_17 -> com.moth.core.AgeBand.AGE_16_17
+    AgeBand.ADULT_18_24 -> com.moth.core.AgeBand.AGE_18_24
+    AgeBand.ADULT_25_PLUS -> com.moth.core.AgeBand.AGE_25_PLUS
+}
 enum class ResidenceRegion { UNKNOWN, INDIA, EU_EEA, UK, USA, BRAZIL, AUSTRALIA, OTHER }
 enum class MothTone { PLAIN, PLAYFUL_PREVIEW }
 enum class MothTheme { SYSTEM, LIGHT, DARK }
