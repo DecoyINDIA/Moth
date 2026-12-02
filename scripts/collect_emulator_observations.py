@@ -150,7 +150,7 @@ class Recorder:
                 name + " produced unexpectedly large output")
         if "pidof" in argv:
             require(stderr.stat().st_size == 0, "PID query returned diagnostic errors; absence is unproven")
-        return stdout.read_text().replace("\r", "")
+        return stdout.read_text(encoding="utf-8").replace("\r", "")
 
     def adb(self, folder, name, *args, allowed=(0,)):
         return self.run(folder, name, ["adb", "-s", self.serial, *args], allowed)
@@ -208,15 +208,15 @@ def collect(args):
         (env / "avd-config.ini").write_bytes(avd_bytes)
         config = recorder.configuration(env, "initial")
         smoke = Path(args.smoke_directory)
-        signing = json.loads((smoke / "signing-status.json").read_text())
+        signing = json.loads((smoke / "signing-status.json").read_text(encoding="utf-8"))
         require(signing.get("production_signing") is False and signing.get("debuggable") is False and
                 signing.get("disposable_key") is True and signing.get("original_unsigned_preserved") is True,
                 "Prior smoke did not establish the disposable non-debuggable signature")
-        require((smoke / "launch-result.txt").read_text().startswith("PASS:"), "The separate first-install minified smoke has not passed")
+        require((smoke / "launch-result.txt").read_text(encoding="utf-8").startswith("PASS:"), "The separate first-install minified smoke has not passed")
         apk = Path(args.apk)
         require(apk.is_file() and 0 < apk.stat().st_size <= 100 * 1024 * 1024, "Missing bounded existing TEST-signed APK")
         apk_sha = hashlib.sha256(apk.read_bytes()).hexdigest()
-        require(any(line.split(maxsplit=1)[0] == apk_sha for line in (smoke / "hashes.sha256").read_text().splitlines() if line.strip()), "APK does not match the prior minified smoke hash record")
+        require(any(line.split(maxsplit=1)[0] == apk_sha for line in (smoke / "hashes.sha256").read_text(encoding="utf-8").splitlines() if line.strip()), "APK does not match the prior minified smoke hash record")
         paths = recorder.adb(env, "package-path", "shell", "pm", "path", PACKAGE).strip().splitlines()
         require(len(paths) == 1 and re.fullmatch(r"package:/data/app/[A-Za-z0-9_./=+~\-]+/base\.apk", paths[0]), "Unexpected installed package paths")
         installed = recorder.adb(env, "installed-apk-sha256", "shell", "sha256sum", paths[0][8:]).split()
@@ -330,7 +330,7 @@ def self_test():
                 runner.started -= GLOBAL_SECONDS - 0.1
                 with self.assertRaises(ValueError):
                     runner.run(root / "sample", "bounded", [sys.executable, "-c", "import time; time.sleep(2)"])
-                self.assertTrue(json.loads((root / "sample/bounded.command.json").read_text())["timed_out"])
+                self.assertTrue(json.loads((root / "sample/bounded.command.json").read_text(encoding="utf-8"))["timed_out"])
                 self.assertTrue((root / "sample/bounded.stdout.txt").exists())
 
     result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(ParserControls))

@@ -14,7 +14,7 @@ parser.add_argument('--inventory', type=Path, default=ROOT / 'artifacts/dependen
 parser.add_argument('--cache', type=Path, default=Path.home() / '.gradle/caches/modules-2/files-2.1')
 parser.add_argument('--check', action='store_true')
 args = parser.parse_args()
-data = json.loads(args.inventory.read_text())
+data = json.loads(args.inventory.read_text(encoding='utf-8'))
 components = {item['coordinates']: item for entries in data['configurations'].values() for item in entries}
 license_sources = {}
 
@@ -25,7 +25,7 @@ def retain(source, text):
     entry['sources'].add(source)
 
 retain('Apache Software Foundation — https://www.apache.org/licenses/LICENSE-2.0.txt',
-       (ROOT / 'docs/dependencies/licenses/Apache-2.0.txt').read_text())
+       (ROOT / 'docs/dependencies/licenses/Apache-2.0.txt').read_text(encoding='utf-8'))
 
 def inspect_zip(raw, source, nested=False):
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
@@ -69,9 +69,9 @@ content = '\n'.join(lines).rstrip() + '\n'
 assert len(content.encode()) <= 512 * 1024
 output = ROOT / 'app/src/main/assets/THIRD_PARTY_NOTICES.txt'
 if args.check:
-    assert output.read_text() == content, 'Bundled notices differ from the resolved inventory'
+    assert output.read_text(encoding='utf-8') == content, 'Bundled notices differ from the resolved inventory'
 else:
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(content)
+    output.write_text(content, encoding='utf-8', newline='\n')
 print(json.dumps({'components': len(components), 'distinct_license_texts': len(license_sources),
                   'bytes': len(content.encode()), 'status': 'verified' if args.check else 'generated'}))

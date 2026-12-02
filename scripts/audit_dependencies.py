@@ -11,11 +11,11 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--inventory', type=Path, default=ROOT / 'artifacts/dependencies/runtime-inventory.json')
 parser.add_argument('--output', type=Path, default=ROOT / 'artifacts/dependencies/osv-report.json')
 args = parser.parse_args()
-inventory = json.loads(args.inventory.read_text())
+inventory = json.loads(args.inventory.read_text(encoding='utf-8'))
 components = {item['coordinates']: item for entries in inventory['configurations'].values() for item in entries}
 queries = [{'package': {'ecosystem': 'Maven', 'name': item['group'] + ':' + item['name']}, 'version': item['version']}
            for _, item in sorted(components.items())]
-for line in (ROOT / 'server/requirements-run.txt').read_text().splitlines():
+for line in (ROOT / 'server/requirements-run.txt').read_text(encoding='utf-8').splitlines():
     if line and not line.startswith('#'):
         name, version = line.split('==')
         queries.append({'package': {'ecosystem': 'PyPI', 'name': name}, 'version': version})

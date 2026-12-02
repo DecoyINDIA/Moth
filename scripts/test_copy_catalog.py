@@ -15,7 +15,7 @@ class ResearchCopyTest(unittest.TestCase):
     def test_every_source_row_is_preserved_in_its_locale(self):
         actual = []
         for locale in LOCALES:
-            pack = json.loads((ASSETS / f"{locale}.json").read_text())
+            pack = json.loads((ASSETS / f"{locale}.json").read_text(encoding="utf-8"))
             self.assertFalse(pack["production_approved"])
             self.assertEqual(hashlib.sha256(SOURCE.read_bytes()).hexdigest(), pack["source_sha256"])
             self.assertEqual(100 if locale == "en-001" else 25, len(pack["entries"]))
@@ -49,10 +49,10 @@ class ResearchCopyTest(unittest.TestCase):
     def test_compiled_catalog_and_json_are_exact_generated_outputs(self):
         for path, expected in outputs().items():
             self.assertEqual(expected, path.read_text(encoding="utf-8"), str(path))
-        self.assertEqual(225, GENERATED.read_text().count("        CopyEntry("))
+        self.assertEqual(225, GENERATED.read_text(encoding="utf-8").count("        CopyEntry("))
 
     def test_schema_requires_draft_status_and_null_approval(self):
-        schema = json.loads((ASSETS / "schema.json").read_text())
+        schema = json.loads((ASSETS / "schema.json").read_text(encoding="utf-8"))
         self.assertEqual(False, schema["properties"]["production_approved"]["const"])
         entry = schema["properties"]["entries"]["items"]
         self.assertEqual(["draft", "draft_research_only"], entry["properties"]["review_status"]["enum"])

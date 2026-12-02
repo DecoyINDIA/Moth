@@ -16,7 +16,7 @@ The MTH-018 session UI revision `e0d321e` passed 81 JVM cases, 10 selected Compo
 
 ## Repeatable checks
 
-Use the committed Gradle wrapper with JDK 17 and the SDK versions in `docs/RELEASE.md`.
+Use the committed Gradle wrapper with JDK 17 and the SDK versions in `docs/RELEASE.md`. On Windows, install `server/requirements-test.txt` (`python -m pip install -r server/requirements-test.txt`) before running `server/tests` so `zoneinfo` has time zone data; `PYTHONUTF8` is no longer needed.
 
 ```sh
 python3 scripts/check_repository.py

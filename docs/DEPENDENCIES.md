@@ -4,7 +4,7 @@
 
 The sole artifact without an explicit child-POM license entry is `com.google.guava:listenablefuture:1.0`. Its actual POM declares `com.google.guava:guava-parent:26.0-android`; that parent declares Apache-2.0. The primary parent metadata is available at [Maven Central](https://repo.maven.apache.org/maven2/com/google/guava/guava-parent/26.0-android/guava-parent-26.0-android.pom). The raw inventory preserves the missing child field; the notices generator records the inherited source rather than silently inventing a declaration.
 
-The app bundles `THIRD_PARTY_NOTICES.txt` and displays it in About. The file contains all runtime coordinates, the [Apache-2.0 license](https://www.apache.org/licenses/LICENSE-2.0.txt), and matching archive license/notice text, including the BSD-3-Clause protobuf notice. A hash-matching archive must be present for regeneration. Build/test tools, Android itself and system fonts are outside this inventory; Moth's own source license has not been selected on the owner's behalf.
+The app bundles `THIRD_PARTY_NOTICES.txt` and displays it in About. The file contains all runtime coordinates, the [Apache-2.0 license](https://www.apache.org/licenses/LICENSE-2.0.txt), and matching archive license/notice text, including the BSD-3-Clause protobuf notice. A hash-matching archive must be present for regeneration. Build/test tools, Android itself and system fonts are outside this inventory; Moth's own source license has not been selected on the owner's behalf. `server/requirements-test.txt` pins `tzdata` for Windows `server/tests` execution only (`sys_platform == "win32"`); it is test-only and Windows-only, so `scripts/audit_dependencies.py` continues to read only `server/requirements-run.txt`.
 
 ## Advisory query
 

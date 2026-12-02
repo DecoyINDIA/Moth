@@ -43,7 +43,7 @@ for capability in ['canRetrieveWindowContent', 'canPerformGestures', 'canTakeScr
 for subscription in ['accessibilityEventTypes', 'accessibilityFlags']:
     if ANDROID + subscription in observer_xml.attrib:
         errors.append('Observation cannot subscribe by default: ' + subscription)
-profile_source = (ROOT / 'app/src/main/kotlin/com/moth/app/measurement/ObservationContracts.kt').read_text()
+profile_source = (ROOT / 'app/src/main/kotlin/com/moth/app/measurement/ObservationContracts.kt').read_text(encoding='utf-8')
 if not re.search(r'object BundledObservationProfiles\s*\{\s*val all:\s*List<StructuralProfile>\s*=\s*emptyList\(\)\s*}', profile_source):
     errors.append('Real observation profiles require a separately reviewed release-gate change.')
 
@@ -54,9 +54,9 @@ for base in ['app/src', 'core/src/main', 'server']:
     for path in directory.rglob('*'):
         if path.suffix not in {'.kt', '.java', '.py'} or 'tests' in path.parts:
             continue
-        source = path.read_text()
+        source = path.read_text(encoding='utf-8')
         if re.search(r'\b(?:event|node|sourceNode)\.(?:text|contentDescription|getText|getContentDescription)\b', source):
-            errors.append('Third-party content access: ' + str(path.relative_to(ROOT)))
+            errors.append('Third-party content access: ' + path.relative_to(ROOT).as_posix())
         reviewed_test_captures = 0
         for action in re.finditer(r'\b(dispatchGesture|performGlobalAction|takeScreenshot)\s*\(', source):
             # A single, independently reviewed Android-test call captures only the focused
@@ -76,9 +76,9 @@ for base in ['app/src', 'core/src/main', 'server']:
             if own_window_test:
                 reviewed_test_captures += 1
             else:
-                errors.append('Forbidden accessibility action: ' + str(path.relative_to(ROOT)))
+                errors.append('Forbidden accessibility action: ' + path.relative_to(ROOT).as_posix())
         if re.search(r'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{30,}', source):
-            errors.append('Potential committed credential: ' + str(path.relative_to(ROOT)))
+            errors.append('Potential committed credential: ' + path.relative_to(ROOT).as_posix())
 
 observation_definitions = 0
 for path in (ROOT / 'app/src').rglob('*.xml'):
@@ -89,9 +89,9 @@ for path in (ROOT / 'app/src').rglob('*.xml'):
                     node.attrib.get('name') == 'moth_observation_service_enabled':
                 observation_definitions += 1
                 if (node.text or '').strip() != 'false':
-                    errors.append('Observation enabled by resource override: ' + str(path.relative_to(ROOT)))
+                    errors.append('Observation enabled by resource override: ' + path.relative_to(ROOT).as_posix())
     except ET.ParseError as exc:
-        errors.append(str(path.relative_to(ROOT)) + ': ' + str(exc))
+        errors.append(path.relative_to(ROOT).as_posix() + ': ' + str(exc))
 if observation_definitions == 0:
     errors.append('Missing explicit disabled observation resource.')
 
@@ -105,18 +105,18 @@ if args.merged:
     for path in generated:
         root = ET.parse(path).getroot()
         if any(n.attrib.get(ANDROID + 'name') == 'android.permission.INTERNET' for n in root if n.tag.startswith('uses-permission')):
-            errors.append('Packaged local variant gained INTERNET: ' + str(path.relative_to(ROOT)))
+            errors.append('Packaged local variant gained INTERNET: ' + path.relative_to(ROOT).as_posix())
         application = root.find('application')
         if application is not None and application.attrib.get(ANDROID + 'allowBackup') != 'false':
-            errors.append('Packaged local variant enabled backup: ' + str(path.relative_to(ROOT)))
+            errors.append('Packaged local variant enabled backup: ' + path.relative_to(ROOT).as_posix())
         if application is not None and application.attrib.get(ANDROID + 'usesCleartextTraffic') != 'false':
-            errors.append('Packaged local variant enabled cleartext: ' + str(path.relative_to(ROOT)))
+            errors.append('Packaged local variant enabled cleartext: ' + path.relative_to(ROOT).as_posix())
         if application is not None:
             observers = [node for node in application.findall('service') if node.attrib.get(ANDROID + 'name') in {
                 '.measurement.MothObservationService', 'com.moth.app.measurement.MothObservationService'}]
             if len(observers) != 1 or observers[0].attrib.get(ANDROID + 'enabled') != '@bool/moth_observation_service_enabled' or \
                     observers[0].attrib.get(ANDROID + 'permission') != 'android.permission.BIND_ACCESSIBILITY_SERVICE':
-                errors.append('Packaged observation service lost its disabled/signature boundary: ' + str(path.relative_to(ROOT)))
+                errors.append('Packaged observation service lost its disabled/signature boundary: ' + path.relative_to(ROOT).as_posix())
 
 if errors:
     print('\n'.join(errors), file=sys.stderr)

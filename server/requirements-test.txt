@@ -1,0 +1,3 @@
+# Test-only time zone data for Windows (Linux/macOS CPython uses system tzdata).
+# Current release verified at https://pypi.org/project/tzdata/ on 2026-12-02.
+tzdata==2026.6; sys_platform == "win32"

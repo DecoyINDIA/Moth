@@ -1,4 +1,4 @@
-# Optional ASGI runner only; domain and unittest suite require Python 3.11+ stdlib.
+# Optional ASGI runner only; domain and unittest suite require Python 3.11+ stdlib on Linux/macOS (Windows needs tzdata; see requirements-test.txt).
 # Current release verified at https://pypi.org/project/uvicorn/ on 2026-12-01.
 uvicorn==0.55.0
 click==8.5.1
