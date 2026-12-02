@@ -1,6 +1,6 @@
 # Moth design system
 
-Moth uses original Compose artwork. See MTH-020 in the [implementation ledger](IMPLEMENTATION_LEDGER.md) for the Android palette and motion revision and its verification scope.
+Moth uses the approved folded-moth symbol and custom wordmark. See MTH-021 in the [implementation ledger](IMPLEMENTATION_LEDGER.md) for the Android logo integration and MTH-020 for the interface palette and motion revision.
 
 The `1f158124` reference baseline, build aggregate `1731ce5a22ca64414528658745fae7ec41ba7bc97bda6e8c06be0b33f40bd6a1`, included 32 regenerated host previews and 14 independently opened native/Compose-root captures. Review returned **PASS WITH NON-BLOCKING VIEWPORT LIMITATIONS**. The API 36 run passed actual 320dp/200% navigation and appearance checks and restored the AVD. The preceding `306fe908` run recorded a 372px semantic paragraph with a 211px stored layout. Physical-device, TalkBack, keyboard, motion and external-overlay gates remain open.
 
@@ -74,7 +74,13 @@ Pomelo Pink fills the light-mode canvas. Midnight Spruce fills the dark-mode can
 | Quiet separator | `#9D4F48` | `#747D71` |
 | Destructive action | `#450B07` | `#FFC8BE` |
 
-`MothTheme.kt` assigns Compose roles. The base color resources also feed the Android launch window, original launcher mark and in-app floating-bar preview. Error color is reserved for destructive actions and errors. Duration and comparison state carry direct labels.
+`MothTheme.kt` assigns Compose roles. The interface palette also feeds the in-app floating-bar preview. Error color is reserved for destructive actions and errors. Duration and comparison state carry direct labels.
+
+### Logo assets
+
+The [Moth logo kit](../assets/brand/moth/Usage%20Guide.md) is the source for Android vectors and repository artwork. Loading, welcome and About use the horizontal lockup. The main header uses the small symbol and custom wordmark. Recovery, the timer and empty history use the full symbol. The wordmark has the app name in accessibility semantics wherever it identifies Moth. The remaining symbols are decorative.
+
+Logo backgrounds use the kit's exact Pomelo Pink `#CE8672` and Spruce Night `#252921`. In-app artwork follows the effective Moth appearance, including Light and Dark overrides. The Android 11 launch window shows the horizontal lockup in the system appearance. From Android 12, the system splash uses the adaptive launcher icon on the system-appearance background. Its one-color layer supports Android themed icons. The kit also contains favicons and web manifest exports.
 
 ### Computed contrast
 
@@ -136,7 +142,7 @@ Mechanical source checks pass for all 225 rows, six locale counts, placeholders,
 
 ## Motion and accessibility
 
-A 190ms fade and 10dp rise bring in a new route. The outgoing route fades over 90ms. The manual timer changes the original moth mark's wing position when the timer phase changes. Its wings open when running and fold when paused. A stationary Canary dot supports the running cue and the phase text remains visible at larger font sizes. Activity surfaces ease to their selected tint in 180ms and retain the checkbox mark.
+A 190ms fade and 10dp rise bring in a new route. The outgoing route fades over 90ms. The ring around the timer mark changes size with the timer phase. The folded-moth artwork keeps its proportions. A Canary dot supports the running cue and the phase text remains visible at larger font sizes. Activity surfaces ease to their selected tint in 180ms and retain the checkbox mark.
 
 Reduced motion switches custom transitions to immediate changes. Compose follows Android's animation-duration scaling. Moth's haptics preference covers deliberate navigation and control presses, including activity selection and editing. Elapsed time updates leave the mark and haptics alone. The design avoids rewards tied to session length or frequency.
 

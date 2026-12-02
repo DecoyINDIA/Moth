@@ -1,5 +1,7 @@
 # Testing and verification
 
+MTH-021 verified the approved brand artwork on Android. The host checks reported 81 JVM cases, successful local and lab debug and local test builds, and zero lint errors with 29 warnings. The source and merged-manifest checks passed. Android 36 passed 10 selected Compose UI cases and a native appearance case in Light and Dark at 320dp and 200% text. The first native attempt stopped at the existing-settings ownership check. A fresh disposable AVD passed, and the original size, density and font scale were restored after each attempt. APK resource inspection and independent review covered the Android 11 starting-window fallback and the adaptive icon's monochrome layer.
+
 MTH-020 source `fdf1671` passed [standard CI](https://github.com/DecoyINDIA/Moth/actions/runs/46807182598). Its [Android emulator matrix](https://github.com/DecoyINDIA/Moth/actions/runs/46807182605) was running when this record was updated.
 
 MTH-020 passed 81 JVM cases, 10 selected Compose UI tests and the separate native Android 36 appearance case in Light and Dark at 320dp and 200% text. The disposable AVD's size, density and font scale were restored. Local and lab debug APKs and the local instrumentation APK built. Lint reported zero errors and 29 warnings. The source and merged-manifest guard checks passed. The Windows run of the supplemental guard fixtures encountered path-separator assertion mismatches. The emulator walk used local manual timer data. Physical haptic and full assistive-technology verification remain open.

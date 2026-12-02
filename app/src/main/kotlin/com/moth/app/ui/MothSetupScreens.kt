@@ -86,12 +86,7 @@ internal fun OnboardingScreen(state: MothUiState, onAction: (MothAction) -> Unit
                 when (visibleStep) {
                     0 -> {
                         Spacer(Modifier.height(16.dp))
-                        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.Center) {
-                                MothMark(size = 116.dp)
-                            }
-                        }
-                        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
+                        MothLogo(contentDescription = stringResource(R.string.app_name))
                         Text(stringResource(R.string.brand_title), style = MaterialTheme.typography.displayMedium)
                         Text(stringResource(R.string.welcome_body), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(stringResource(R.string.brand_line), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)

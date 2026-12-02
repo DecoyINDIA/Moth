@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="moth_window_background">@color/midnight_spruce</color>
+    <color name="moth_window_background">@color/moth_brand_spruce</color>
+    <item type="drawable" name="moth_launch_logo">@drawable/moth_brand_horizontal_dark</item>
     <bool name="moth_window_light_status_bar">false</bool>
 </resources>

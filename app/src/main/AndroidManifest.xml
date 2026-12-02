@@ -5,8 +5,9 @@
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
-        android:icon="@drawable/moth_mark"
-        android:label="Moth"
+        android:icon="@mipmap/moth_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/moth_launcher"
         android:supportsRtl="true"
         android:theme="@style/Theme.Moth"
         android:usesCleartextTraffic="false">

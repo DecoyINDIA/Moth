@@ -35,6 +35,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
@@ -142,18 +143,18 @@ private fun SessionPanelClock(seconds: Long, metric: MetricKind, phase: TimerPha
 @Composable
 private fun SessionMoth(phase: TimerPhase?) {
     val running = phase == TimerPhase.RUNNING
-    val wingSpread by animateFloatAsState(
+    val ringScale by animateFloatAsState(
         targetValue = when (phase) {
             TimerPhase.RUNNING -> 1f
-            TimerPhase.PAUSED -> 0.76f
-            else -> 0.9f
+            TimerPhase.PAUSED -> 0.92f
+            else -> 0.96f
         },
         animationSpec = if (LocalMothReducedMotion.current) snap() else spring(dampingRatio = 0.58f, stiffness = 250f),
-        label = "Moth wing spread",
+        label = "Moth timer ring",
     )
     val colors = MaterialTheme.colorScheme
     Box(Modifier.size(84.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.matchParentSize()) {
+        Canvas(Modifier.matchParentSize().scale(ringScale)) {
             val inset = 3.dp.toPx()
             val arc = Size(size.width - 2 * inset, size.height - 2 * inset)
             val stroke = Stroke(1.dp.toPx(), cap = StrokeCap.Round)
@@ -165,7 +166,7 @@ private fun SessionMoth(phase: TimerPhase?) {
                 drawCircle(colors.tertiary, 3.dp.toPx(), position)
             }
         }
-        MothMark(size = 66.dp, wingSpread = wingSpread)
+        MothMark(size = 66.dp)
     }
 }
 

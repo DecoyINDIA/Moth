@@ -5,6 +5,9 @@
     <color name="canary_volt">#FFE01A</color>
     <color name="moth_ink">#251C1A</color>
     <color name="spruce_foreground">#FFF3EC</color>
-    <color name="moth_window_background">@color/pomelo_pink</color>
+    <color name="moth_brand_pomelo">#CE8672</color>
+    <color name="moth_brand_spruce">#252921</color>
+    <color name="moth_window_background">@color/moth_brand_pomelo</color>
+    <item type="drawable" name="moth_launch_logo">@drawable/moth_brand_horizontal_light</item>
     <bool name="moth_window_light_status_bar">true</bool>
 </resources>

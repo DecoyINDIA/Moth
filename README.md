@@ -1,5 +1,7 @@
 # Moth
 
+<img src="assets/brand/moth/App%20Icons/dark/moth-icon-dark-96.png" width="72" height="72" alt="">
+
 **Moths have flames. We have feeds.**
 
 A native Android digital well-being app being developed to make scrolling visible while keeping the next choice yours.
@@ -74,6 +76,7 @@ Output: `app/build/outputs/apk/local/debug/app-local-debug.apk`. This debug vari
 | `app/` | Kotlin/Jetpack Compose app, Android storage/lifecycle integration and disabled observation boundary |
 | `core/` | Android-independent measurement, sessions, eligibility, recaps and comparison contracts |
 | `server/` and `spec/` | Synthetic comparison service, tests and API contract |
+| [`assets/brand/moth/`](assets/brand/moth/Usage%20Guide.md) | Approved Moth logo kit, app icons and web exports |
 | `docs/` | Research traceability, architecture, design, privacy, security, compliance, testing and evidence |
 | `scripts/` | Copy preservation, repository boundaries, dependency inventory, notices and advisory checks |
 

@@ -9,6 +9,7 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -19,7 +20,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -28,7 +28,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import com.moth.app.R
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -106,45 +105,8 @@ fun MothTheme(theme: MothTheme, content: @Composable () -> Unit) {
         MothTheme.DARK -> true
         MothTheme.LIGHT -> false
     }
-    MaterialTheme(colorScheme = mothColors(dark), typography = MothTypography, content = content)
-}
-
-/** Original geometric mark. Decorative wherever the Moth wordmark is already present. */
-@Composable
-fun MothMark(modifier: Modifier = Modifier, size: Dp = 48.dp, wingSpread: Float = 1f) {
-    val ink = MaterialTheme.colorScheme.onSurface
-    val wing = MaterialTheme.colorScheme.primaryContainer
-    Canvas(modifier.size(size).clearAndSetSemantics { }) {
-        val w = this.size.width
-        val h = this.size.height
-        val left = Path().apply {
-            moveTo(w * .47f, h * .41f)
-            cubicTo(w * .35f, h * .15f, w * .13f, h * .12f, w * .10f, h * .25f)
-            cubicTo(w * .08f, h * .40f, w * .20f, h * .53f, w * .34f, h * .54f)
-            cubicTo(w * .18f, h * .58f, w * .20f, h * .79f, w * .35f, h * .80f)
-            cubicTo(w * .44f, h * .73f, w * .47f, h * .60f, w * .47f, h * .41f)
-            close()
-        }
-        val right = Path().apply {
-            moveTo(w * .53f, h * .41f)
-            cubicTo(w * .65f, h * .15f, w * .87f, h * .12f, w * .90f, h * .25f)
-            cubicTo(w * .92f, h * .40f, w * .80f, h * .53f, w * .66f, h * .54f)
-            cubicTo(w * .82f, h * .58f, w * .80f, h * .79f, w * .65f, h * .80f)
-            cubicTo(w * .56f, h * .73f, w * .53f, h * .60f, w * .53f, h * .41f)
-            close()
-        }
-        val line = Stroke(width = w * .028f, cap = StrokeCap.Round)
-        scale(scaleX = wingSpread, scaleY = 1f) {
-            drawPath(left, wing)
-            drawPath(right, wing)
-            drawPath(left, ink, style = line)
-            drawPath(right, ink, style = line)
-            drawLine(ink, Offset(w * .20f, h * .31f), Offset(w * .39f, h * .44f), w * .022f, StrokeCap.Round)
-            drawLine(ink, Offset(w * .80f, h * .31f), Offset(w * .61f, h * .44f), w * .022f, StrokeCap.Round)
-        }
-        drawLine(ink, Offset(w * .50f, h * .35f), Offset(w * .50f, h * .72f), w * .06f, StrokeCap.Round)
-        drawLine(ink, Offset(w * .49f, h * .34f), Offset(w * .42f, h * .22f), w * .026f, StrokeCap.Round)
-        drawLine(ink, Offset(w * .51f, h * .34f), Offset(w * .58f, h * .22f), w * .026f, StrokeCap.Round)
+    CompositionLocalProvider(LocalMothDarkTheme provides dark) {
+        MaterialTheme(colorScheme = mothColors(dark), typography = MothTypography, content = content)
     }
 }
 

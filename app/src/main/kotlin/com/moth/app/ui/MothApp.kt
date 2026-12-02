@@ -74,7 +74,7 @@ fun MothApp(state: MothUiState, onAction: (MothAction) -> Unit) {
             when {
                 state.isLoading -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                        MothMark(size = 88.dp)
+                        MothLogo()
                         CircularProgressIndicator(modifier = Modifier.size(28.dp))
                         Text(stringResource(R.string.loading_label), style = MaterialTheme.typography.bodyLarge)
                     }
@@ -143,8 +143,7 @@ private fun MothNavigation(state: MothUiState, onAction: (MothAction) -> Unit) {
                 } else {
                     val localLabel = stringResource(R.string.local_label)
                     val compactStatus = LocalDensity.current.fontScale >= 1.5f
-                    MothMark(size = 34.dp)
-                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    MothHeaderBrand(Modifier.weight(1f))
                     Box(Modifier.clearAndSetSemantics { if (compactStatus) contentDescription = localLabel }) {
                         MothGlyph(Glyph.PRIVACY, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }

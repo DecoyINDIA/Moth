@@ -152,7 +152,7 @@ internal fun HelpScreen(state: MothUiState, onAction: (MothAction) -> Unit) {
 @Composable
 internal fun AboutScreen(state: MothUiState, openNotices: () -> Unit) {
     MothPage {
-        MothMark(size = 80.dp)
+        MothLogo(contentDescription = stringResource(R.string.app_name))
         PageHeading(stringResource(R.string.about_title), stringResource(R.string.about_body))
         Text(stringResource(R.string.brand_line), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
         Text(stringResource(R.string.about_version, state.versionName), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
