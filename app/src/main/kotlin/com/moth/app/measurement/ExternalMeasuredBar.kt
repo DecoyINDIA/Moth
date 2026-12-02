@@ -1,6 +1,7 @@
 package com.moth.app.measurement
 
 import android.accessibilityservice.AccessibilityService
+import android.annotation.SuppressLint
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -16,6 +17,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.isVisible
 import com.moth.app.R
 import com.moth.app.overlay.CounterPill
 import com.moth.app.overlay.crossedReelMilestone
@@ -88,6 +90,9 @@ internal class ExternalMeasuredBar(
         handler.postDelayed(expire, remaining.coerceAtMost(5_000))
     }
 
+    // ClickableViewAccessibility: ACTION_UP calls view.performClick() when not dragging.
+    // RtlHardcoded: p.x is computed from the absolute left edge in clamp(), so START would mirror RTL.
+    @SuppressLint("ClickableViewAccessibility", "RtlHardcoded")
     private fun create() {
         val root = LinearLayout(service).apply {
             orientation = LinearLayout.VERTICAL
@@ -124,7 +129,7 @@ internal class ExternalMeasuredBar(
             setOnClickListener { hide(); open() }
         })
         handle.setOnClickListener {
-            controls.visibility = if (controls.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+            controls.isVisible = !controls.isVisible
         }
         installMoveActions(handle)
         var downX = 0f; var downY = 0f; var originX = 0; var originY = 0; var dragging = false

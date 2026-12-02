@@ -98,7 +98,7 @@ class MothComparisonLifecycleInstrumentedTest {
         }
         assertEquals(23, increased.comparison.labOwnMinutes)
         assertTrue(requireNotNull(increased.comparison.labUpdatedEpochMillis) > requireNotNull(ready.comparison.labUpdatedEpochMillis))
-        ui.onNodeWithText(application.getString(R.string.lab_cutoff_minutes, 23)).performScrollTo()
+        ui.onNodeWithText(application.resources.getQuantityString(R.plurals.lab_cutoff_minutes, 23, 23)).performScrollTo()
         captureOwnSurface("moth-lab-live.png")
 
         ui.onNodeWithText(text(R.string.lab_stop)).performScrollTo().performClick()

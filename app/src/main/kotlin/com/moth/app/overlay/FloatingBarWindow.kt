@@ -1,5 +1,6 @@
 package com.moth.app.overlay
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
@@ -13,6 +14,7 @@ import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.isVisible
 import com.moth.app.R
 import com.moth.app.ui.LabStatus
 import com.moth.app.ui.MothUiState
@@ -53,6 +55,9 @@ class FloatingBarWindow private constructor(private val activity: Activity, priv
         clampPosition()
     }
 
+    // ClickableViewAccessibility: ACTION_UP calls view.performClick() when not dragging.
+    // RtlHardcoded: p.x is computed from the absolute left edge in dock()/clampPosition(), so START would mirror RTL.
+    @SuppressLint("ClickableViewAccessibility", "RtlHardcoded")
     private fun create(state: MothUiState) {
         val token = activity.window.decorView.windowToken ?: return
         val column = LinearLayout(activity).apply {
@@ -108,7 +113,7 @@ class FloatingBarWindow private constructor(private val activity: Activity, priv
             setOnClickListener { hide(); dismissed() }
         })
         value.setOnClickListener {
-            row.visibility = if (row.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+            row.isVisible = !row.isVisible
         }
         var downX = 0f; var downY = 0f; var originX = 0; var originY = 0; var dragging = false
         val slop = ViewConfiguration.get(activity).scaledTouchSlop

@@ -194,10 +194,13 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
         if (saved.entries.any { it.record.id == record.id }) return
         val previousCheckpoint = saved.observedActive
         var base = saved
+        var truncated = false
         if (previousCheckpoint != null && previousCheckpoint.id != record.id) {
             if (record.startedAt < previousCheckpoint.endedAt) return
-            base = saved.copy(entries = (saved.entries + HistoryEntry(previousCheckpoint.copy(
-                endReason = SessionEndReason.PROCESS_INTERRUPTED))).takeLast(HistoryCodec.MAX_ENTRIES), observedActive = null)
+            val combined = saved.entries + HistoryEntry(previousCheckpoint.copy(
+                endReason = SessionEndReason.PROCESS_INTERRUPTED))
+            if (combined.size > HistoryCodec.MAX_ENTRIES) truncated = true
+            base = saved.copy(entries = combined.takeLast(HistoryCodec.MAX_ENTRIES), observedActive = null)
         } else if (previousCheckpoint != null && (
                 previousCheckpoint.startedAt != record.startedAt || previousCheckpoint.feed != record.feed ||
                 previousCheckpoint.detectorVersion != record.detectorVersion || previousCheckpoint.endedAt > record.endedAt ||
@@ -206,8 +209,11 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
                 (!previousCheckpoint.countComplete && record.countComplete) ||
                 (previousCheckpoint.exposureCount == null) != (record.exposureCount == null) ||
                 (previousCheckpoint.exposureCount ?: 0) > (record.exposureCount ?: 0))) return
-        val changed = if (finished) base.copy(entries = (base.entries + HistoryEntry(record)).takeLast(HistoryCodec.MAX_ENTRIES),
-            observedActive = null) else base.copy(observedActive = record)
+        val changed = if (finished) {
+            val combined = base.entries + HistoryEntry(record)
+            if (combined.size > HistoryCodec.MAX_ENTRIES) truncated = true
+            base.copy(entries = combined.takeLast(HistoryCodec.MAX_ENTRIES), observedActive = null)
+        } else base.copy(observedActive = record)
         val next = HistoryCodec.retained(changed, Instant.now(), state.value.preferences.retentionDays)
         history.write(next)
         // Revocation is synchronous at dispatch; undo a late write before the next action.
@@ -217,6 +223,7 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
             return
         }
         saved = next
+        if (truncated) notice(R.string.notice_storage_full)
         refreshHistory()
     }
 
@@ -468,11 +475,14 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
         pruneHistory()
         active.tick(now)
         val record = active.checkpoint().copy(endReason = SessionEndReason.USER_FINISHED)
-        val next = HistoryCodec.retained(saved.copy(entries = (saved.entries + HistoryEntry(record)).takeLast(HistoryCodec.MAX_ENTRIES), active = null), Instant.now(), state.value.preferences.retentionDays)
+        val combined = saved.entries + HistoryEntry(record)
+        val truncated = combined.size > HistoryCodec.MAX_ENTRIES
+        val next = HistoryCodec.retained(saved.copy(entries = combined.takeLast(HistoryCodec.MAX_ENTRIES), active = null), Instant.now(), state.value.preferences.retentionDays)
         if (state.value.preferences.retentionDays > 0) { require(historyReadable); history.write(next) }
         active.finish(now)
         saved = next; timer = null
         mutableState.value = state.value.copy(timer = MothTimerUi())
+        if (truncated && state.value.preferences.retentionDays > 0) notice(R.string.notice_storage_full)
         refreshHistory()
     }
 

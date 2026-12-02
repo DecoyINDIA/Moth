@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Moth</string>
     <string name="brand_line">Moths have flames. We have feeds.</string>
     <string name="brand_title">Your time.\nYour call.</string>
@@ -102,7 +102,6 @@
     <string name="usage_disclosure_body">Usage Access can support app foreground time after device validation. It cannot tell whether you viewed Reels or count posts. App time is excluded from scroll-based city comparisons.</string>
     <string name="overlay_disclosure_title">A small bar above a feed</string>
     <string name="overlay_disclosure_body">The synthetic example works within Moth without special access. The bar above external feeds remains disabled until device, measurement, and policy checks pass. A future verified bar must respect protected screens, cover only its own controls, and be easy to close.</string>
-    <string name="learn_more">Read what this allows</string>
     <string name="open_android_settings">Open Android settings</string>
     <string name="refresh_permissions">Check permission status</string>
     <string name="permission_on">Granted</string>
@@ -125,12 +124,16 @@
     <string name="metric_app">App time</string>
     <string name="metric_feed">Measured feed time</string>
     <string name="timer_accessible">%1$s elapsed, %2$s</string>
-    <string name="duration_seconds">%1$d sec</string>
-    <string name="duration_minutes_seconds">%1$d min %2$d sec</string>
+    <plurals name="duration_seconds">
+        <item quantity="one">%1$d sec</item>
+        <item quantity="other">%1$d sec</item>
+    </plurals>
+    <plurals name="duration_minutes_seconds">
+        <item quantity="one">%1$d min %2$d sec</item>
+        <item quantity="other">%1$d min %2$d sec</item>
+    </plurals>
     <string name="duration_hours_minutes">%1$d hr %2$d min</string>
     <string name="latest_session">Last session</string>
-    <string name="see_history">See history</string>
-    <string name="view_recap">View recap</string>
     <string name="feed_gate_title">Feed measurement is not verified yet</string>
     <string name="feed_gate_body">Reels and X need real-device accuracy and policy checks. Counts stay unavailable until their own release gates pass.</string>
     <string name="supported_feeds">Supported feeds</string>
@@ -219,7 +222,8 @@
     <string name="city_new_york">New York</string>
     <string name="city_live_label">Live during your session</string>
     <string name="city_available_body">Private comparison among eligible participants. A reference, not a target.</string>
-    <string name="city_band">Around the %1$d–%2$d percentile band</string>
+    <!-- Percentile range label, not a countable noun. -->
+    <string name="city_band" tools:ignore="PluralsCandidate">Around the %1$d–%2$d percentile band</string>
     <string name="city_updated">Snapshot: %1$s</string>
     <string name="city_loading">Getting the eligible comparison…</string>
     <string name="city_sparse">Not enough compatible participants. No comparison is shown.</string>
@@ -237,7 +241,10 @@
     <string name="lab_run">Run synthetic scenario</string>
     <string name="lab_stop">Stop synthetic session</string>
     <string name="lab_minutes">Synthetic feed minutes: %1$d</string>
-    <string name="lab_cutoff_minutes">Comparison includes %1$d synthetic min at this update</string>
+    <plurals name="lab_cutoff_minutes">
+        <item quantity="one">Comparison includes %1$d synthetic min at this update</item>
+        <item quantity="other">Comparison includes %1$d synthetic min at this update</item>
+    </plurals>
     <string name="voice_preview_button">Preview this voice</string>
     <string name="voice_plain_fallback">PLAIN FALLBACK</string>
     <string name="lab_increase">Add 5 synthetic minutes</string>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <bool name="moth_observation_service_enabled">false</bool>
-    <string name="observation_service_label">Moth feed measurement — unavailable</string>
     <string name="observation_service_description">No feed detector is approved in this build. Moth keeps observation disabled. A future supported detector would use limited interface structure, without reading feed text, messages or media.</string>
     <string name="observation_bar_label">Moth · measured feed</string>
     <string name="observation_bar_time">%1$s min</string>
@@ -25,5 +24,4 @@
     <item name="observation_move_down" type="id" />
     <color name="observation_bar_surface">#1D211C</color>
     <color name="observation_bar_on_surface">#F5F4EB</color>
-    <color name="observation_bar_label_color">#D2DEAA</color>
 </resources>

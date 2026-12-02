@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:notificationTimeout="0"
     android:canRetrieveWindowContent="false"
     android:canPerformGestures="false"
     android:canTakeScreenshot="false"
     android:isAccessibilityTool="false"
+    tools:targetApi="31"
     android:description="@string/observation_service_description" />

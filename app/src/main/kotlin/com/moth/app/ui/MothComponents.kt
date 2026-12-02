@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -309,8 +310,8 @@ internal fun durationLabel(seconds: Long): String {
     val safe = seconds.coerceAtLeast(0)
     return when {
         safe >= 3600 -> stringResource(R.string.duration_hours_minutes, safe / 3600, safe / 60 % 60)
-        safe >= 60 -> stringResource(R.string.duration_minutes_seconds, safe / 60, safe % 60)
-        else -> stringResource(R.string.duration_seconds, safe)
+        safe >= 60 -> pluralStringResource(R.plurals.duration_minutes_seconds, (safe % 60).toInt(), safe / 60, safe % 60)
+        else -> pluralStringResource(R.plurals.duration_seconds, safe.toInt(), safe)
     }
 }
 

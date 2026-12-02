@@ -24,6 +24,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.moth.app.R
@@ -131,7 +132,7 @@ internal fun ComparisonScreen(state: MothUiState, onAction: (MothAction) -> Unit
                         LabStatus.READY -> {
                             if (validBand(comparison.labBandLower, comparison.labBandUpper)) Text(stringResource(R.string.city_band, requireNotNull(comparison.labBandLower), requireNotNull(comparison.labBandUpper)), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
                             else Text(stringResource(R.string.city_error), color = MaterialTheme.colorScheme.onSecondaryContainer)
-                            comparison.labCutoffMinutes?.let { Text(stringResource(R.string.lab_cutoff_minutes, it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer) }
+                            comparison.labCutoffMinutes?.let { Text(pluralStringResource(R.plurals.lab_cutoff_minutes, it, it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer) }
                             comparison.labUpdatedEpochMillis?.let { Text(stringResource(R.string.city_updated, timeLabel(it)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer) }
                         }
                         else -> Text(stringResource(when (comparison.labStatus) {

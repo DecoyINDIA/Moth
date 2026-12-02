@@ -65,7 +65,7 @@ class MothSafetyUiTest {
         compose.setContent {
             MothApp(configured.copy(timer = MothTimerUi(TimerPhase.RUNNING, 65, MetricKind.MANUAL_TIME)), {})
         }
-        val duration = context.getString(R.string.duration_minutes_seconds, 1, 5)
+        val duration = context.resources.getQuantityString(R.plurals.duration_minutes_seconds, 5, 1, 5)
         val description = context.getString(R.string.timer_accessible, duration, text(R.string.metric_manual))
         compose.onNodeWithContentDescription(description).assertExists()
         compose.onNodeWithText(text(R.string.manual_timer_description)).assertExists()

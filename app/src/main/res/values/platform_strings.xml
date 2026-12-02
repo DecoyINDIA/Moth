@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="notice_history_unreadable">Moth could not safely open or update saved history. Further history changes are locked. You can reset history with Delete local data in Privacy.</string>
     <string name="notice_save_failed">This change could not be saved. Please try again.</string>
     <string name="notice_settings_retry_failed">The privacy change is still unfinished. History stays closed. Try again or reset Moth.</string>
@@ -17,7 +17,6 @@
     <string name="notice_retention_partial">History was deleted and the timer was reset, but the history setting could not be saved. Settings are closed until you retry or reset Moth.</string>
     <string name="notice_delete_failed">Moth could not confirm deletion. History is locked against further changes. Try Delete local data again.</string>
     <string name="notice_lab_only">The synthetic comparison lab is available only in the separate lab build.</string>
-    <string name="notice_lab_failed">The local synthetic service is unavailable. No personal history was sent.</string>
     <string name="notice_lab_cleanup_pending">The synthetic service did not confirm cleanup. The temporary fixture expires automatically; no personal history was sent.</string>
     <string name="overlay_synthetic_title">Synthetic example</string>
     <string name="overlay_sample_badge">Sample</string>
@@ -31,11 +30,10 @@
     <string name="overlay_pause_action">Pause</string>
     <string name="overlay_resume_action">Resume</string>
     <string name="overlay_close_action">Hide</string>
-    <string name="overlay_open_action">Open Moth</string>
     <string name="overlay_drag_handle">Show preview details and controls. Drag to move the pill.</string>
-    <string name="overlay_preview_closed">The example bar was hidden.</string>
-    <string name="service_name">Moth feed measurement</string>
-    <string name="service_description">Moth can measure supported feed structure only after device and policy validation. This build has no approved feed detectors and does not observe feed content or perform actions.</string>
+    <!-- Retained for the inactive observation service until MTH-006/policy review decides final metadata. -->
+    <string name="service_name" tools:ignore="UnusedResources">Moth feed measurement</string>
+    <string name="service_description" tools:ignore="UnusedResources">Moth can measure supported feed structure only after device and policy validation. This build has no approved feed detectors and does not observe feed content or perform actions.</string>
     <string name="notice_storage_full">Oldest history was removed to keep local storage bounded.</string>
 </resources>
 
