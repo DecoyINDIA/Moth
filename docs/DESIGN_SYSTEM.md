@@ -1,6 +1,6 @@
 # Moth design system
 
-Status: implemented Compose source and original vector artwork. See MTH-018 in the [implementation ledger](IMPLEMENTATION_LEDGER.md) for the How We Feel adaptation and its verification scope.
+Moth uses original Compose artwork. See MTH-020 in the [implementation ledger](IMPLEMENTATION_LEDGER.md) for the Android palette and motion revision and its verification scope.
 
 The `1f158124` reference baseline, build aggregate `1731ce5a22ca64414528658745fae7ec41ba7bc97bda6e8c06be0b33f40bd6a1`, included 32 regenerated host previews and 14 independently opened native/Compose-root captures. Review returned **PASS WITH NON-BLOCKING VIEWPORT LIMITATIONS**. The API 36 run passed actual 320dp/200% navigation and appearance checks and restored the AVD. The preceding `306fe908` run recorded a 372px semantic paragraph with a 211px stored layout. Physical-device, TalkBack, keyboard, motion and external-overlay gates remain open.
 
@@ -30,7 +30,7 @@ Two targeted Roblox searches returned other apps, so no Roblox screen is claimed
 
 ### How We Feel for Android
 
-The shared Mobbin app link displayed its public landing page, and the connector has no Android gallery access. The adaptation uses the eight publicly visible Android images published by How We Feel. [Google Play listing](https://play.google.com/store/apps/details?id=org.howwefeel.moodmeter&hl=en_GB)
+MTH-018 used eight publicly visible Android images from the publisher. [Google Play listing](https://play.google.com/store/apps/details?id=org.howwefeel.moodmeter&hl=en_GB)
 
 | Published image | Moth adaptation |
 |---|---|
@@ -42,45 +42,57 @@ The shared Mobbin app link displayed its public landing page, and the connector 
 | Privacy illustration | Privacy leads with the existing on-device data inventory and its section heading. |
 | Donation and award images | Both describe the reference publisher. Moth's About page describes Moth's own engineering and release status. |
 
+### July 2024 Android archive
+
+For MTH-020, the supplied ZIP contained 285 numbered Android PNGs. The review covered the archive as contact sheets. The archive and Mobbin flow previews supply visible state sequences. They provide no playback timing or tactile evidence.
+
+| Frames | Visible pattern | Moth application |
+|---|---|---|
+| 047–053 | One focused entry action leads into dated entries. | Today has one manual timer panel with the start, pause and resume actions. The last session and daily recap follow it. |
+| 090–095, 113–121 | Recap frames give each result space and show context separately. | Individual recaps give elapsed time, measurement type and date a shared panel. Daily recaps group totals by measurement type and scope. |
+| 012–014, 134–142 | A choice has visible selection and a separate route for more detail. | Activities use distinct checkbox states and a pencil control for the editable time estimate. |
+| 244–249, 257–261 | The selected time span sits above dated results. Settings use rows for data controls. | History keeps the month filter above dated day and session entries. Privacy leads with the on-device inventory and keeps the export and retention controls together below. |
+
+The How We Feel iOS breathing preview shows one focal shape across stages and a haptics setting. The Insight Timer iOS preview shows the completed duration as the focal point of a follow-up screen. Moth uses its own moth mark and elapsed-time treatment to confirm state changes. [How We Feel iOS](https://mobbin.com/flows/5f845067-4202-474f-a75b-6fc1618681b1) · [Insight Timer iOS](https://mobbin.com/flows/6bccd698-2328-43e0-9857-b6562b1971aa)
+
 ## Visual tokens
 
-The palette is warm paper, charcoal, and a muted leaf accent. Violet identifies preview surfaces, not danger or performance. The original geometric moth has two broad upper wings, two smaller lower wings, and a central stem. It appears at entry, in the wordmark, and on a few empty/informational surfaces; it does not react to scrolling or deteriorate.
+Pomelo Pink fills the light-mode canvas. Midnight Spruce fills the dark-mode canvas. Supporting surfaces use tonal steps. Canary Volt accents primary actions, active navigation, selected activities, the running indicator and the synthetic preview label. The 60% target guides the canvas and stays approximate as the amount of content, window size and font scale change.
 
 | Semantic token | Light | Dark |
 |---|---|---|
-| Background / surface | `#F7F5EE` | `#191C17` |
-| Primary text | `#20231D` | `#EDEEE4` |
-| Secondary text | `#555A4D` | `#BFC5B5` |
-| Primary action | `#42561F` | `#CADF98` |
-| On primary action | `#FFFFFF` | `#26350F` |
-| Primary container | `#DCEAB4` | `#35451D` |
-| On primary container | `#1C2B0A` | `#DFEDBF` |
-| Secondary container | `#E8E2F4` | `#454055` |
-| On secondary container | `#29243B` | `#EAE3F7` |
-| Surface container | `#F0EEE6` | `#22261F` |
-| Outline | `#757A6B` | `#929B85` |
-| Quiet separator | `#CED1C2` | `#444C3C` |
-| Destructive action | `#A23432` | `#FFB4AA` |
+| Background / surface | Pomelo Pink `#EB5C57` | Midnight Spruce `#555B53` |
+| Primary text | `#251C1A` | `#FFF3EC` |
+| Supporting text | `#2E201E` | `#FFE5DB` |
+| Primary action / selected tab | Canary Volt `#FFE01A` | Canary Volt `#FFE01A` |
+| On primary action | `#251C1A` | `#251C1A` |
+| Emphasized notice | `#FDA79B` | `#41493F` |
+| Session and selected activity panel | `#FFB8AB` | `#404A40` |
+| List and navigation surface | `#F17D73` | `#4D554B` |
+| Preview panel | `#FFD6C9` | `#63403A` |
+| Control outline | `#52302D` | `#BAC3B7` |
+| Quiet separator | `#9D4F48` | `#747D71` |
+| Destructive action | `#450B07` | `#FFC8BE` |
 
-`MothTheme.kt` is the implementation source. Material semantic tokens are used throughout instead of per-screen hardcoded colors. Error color is reserved for destructive actions and actual errors; session duration and ranking never escalate to red.
+`MothTheme.kt` assigns Compose roles. The base color resources also feed the Android launch window, original launcher mark and in-app floating-bar preview. Error color is reserved for destructive actions and errors. Duration and comparison state carry direct labels.
 
 ### Computed contrast
 
-WCAG relative-luminance calculation from the literal sRGB token values, run on 2026-12-01. These calculations do not replace rendered-screen inspection or accessibility review.
+Relative-luminance ratios use the literal sRGB tokens. Scroll position, system chrome and assistive technology are separate rendered checks.
 
-| Pair | Light ratio | Dark ratio |
+| Pair | Light | Dark |
 |---|---:|---:|
-| Primary text / background | 14.59:1 | 14.72:1 |
-| Secondary text / background | 6.51:1 | 9.73:1 |
-| Primary action color / background | 7.45:1 | 11.90:1 |
-| On-primary text / primary button | 8.13:1 | 9.08:1 |
-| Secondary text / primary-container notice | 5.57:1 | 5.87:1 |
+| Primary text / canvas | 4.92:1 | 6.41:1 |
+| Supporting text / canvas | 4.62:1 | 5.81:1 |
+| Control outline / canvas | 3.41:1 | 3.85:1 |
+| Destructive action / canvas | 4.76:1 | 4.74:1 |
+| Action ink / Canary Volt | 12.65:1 | 12.65:1 |
 
 ### Type and layout
 
 - System sans-serif fonts, with explicit tabular-number features for session time. No remote font download.
-- Numeric display: up to 64sp, 72sp nominal line height, medium weight; numbers fit the available width without clipping. Full spoken duration is preserved in semantics. Body text follows device font scaling.
-- Headings: 32/40sp, 28/36sp, and 24/32sp. Body: 16/25sp and 14/22sp. Supporting text: 12/18sp.
+- Numeric display: up to 64sp, 72sp nominal line height, semibold; numbers fit the available width without clipping. Full spoken duration is preserved in semantics. Body text follows device font scaling.
+- Headings: 36/41sp, 28/36sp, and 24/32sp. Body: 16/25sp and 14/22sp. Supporting text: 12/18sp.
 - Content width: at most 640dp. Standard page horizontal inset: 24dp. Major vertical gaps: 22dp. Inline gaps: 8–16dp.
 - Shapes: 16dp choice rows, 18dp buttons, 20dp notices, 28dp primary session surface. No glass, gradients, arbitrary drop shadows, or full-screen touch layers.
 - Controls: at least 48dp touch targets, primary buttons at least 56dp, normal settings rows at least 64dp. Fixed height is avoided for text-bearing controls.
@@ -124,7 +136,9 @@ Mechanical source checks pass for all 225 rows, six locale counts, placeholders,
 
 ## Motion and accessibility
 
-Route transitions use 150ms fade-in and 90ms fade-out. The reduced-motion preference replaces these with direct state changes. Compose's platform animation-duration scaling remains respected. No counter roll, confetti, rank animation, countdown warning, or auto-dismiss while reading is introduced. Haptic preference affects intentional primary buttons and settings-row presses; metric updates never vibrate.
+A 190ms fade and 10dp rise bring in a new route. The outgoing route fades over 90ms. The manual timer changes the original moth mark's wing position when the timer phase changes. Its wings open when running and fold when paused. A stationary Canary dot supports the running cue and the phase text remains visible at larger font sizes. Activity surfaces ease to their selected tint in 180ms and retain the checkbox mark.
+
+Reduced motion switches custom transitions to immediate changes. Compose follows Android's animation-duration scaling. Moth's haptics preference covers deliberate navigation and control presses, including activity selection and editing. Elapsed time updates leave the mark and haptics alone. The design avoids rewards tied to session length or frequency.
 
 Timer semantics give the complete spoken duration and metric without a per-second live region. Choice rows expose radio/checkbox/switch roles with labels; decorative glyphs are hidden from accessibility. Back and next glyphs mirror under RTL. Delete actions require a confirmation with consequences. Retention and age pickers state their immediate deletion/reset consequences before a choice is made. Long disclosures and duration dialogs scroll. Permission education remains available with access declined. Accessibility and Usage Access grant actions are withheld while all corresponding detectors remain unverified; the synthetic in-app overlay requests no special access.
 

@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -25,10 +26,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -64,7 +67,10 @@ internal enum class MothRoute { TODAY, HISTORY, ACTIVITIES, SETTINGS, RECAP, DAI
 @Composable
 fun MothApp(state: MothUiState, onAction: (MothAction) -> Unit) {
     MothTheme(state.preferences.theme) {
-        CompositionLocalProvider(LocalMothHaptics provides state.preferences.haptics) {
+        CompositionLocalProvider(
+            LocalMothHaptics provides state.preferences.haptics,
+            LocalMothReducedMotion provides state.preferences.reducedMotion,
+        ) {
             when {
                 state.isLoading -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -93,6 +99,8 @@ private fun MothNavigation(state: MothUiState, onAction: (MothAction) -> Unit) {
     val rootRoutes = setOf(MothRoute.TODAY, MothRoute.HISTORY, MothRoute.ACTIVITIES, MothRoute.SETTINGS)
     val restricted = state.preferences.ageBand == AgeBand.UNDER_13
     val snackbarHost = remember { SnackbarHostState() }
+    val touchFeedback = mothTouchFeedback()
+    val routeOffset = with(LocalDensity.current) { 10.dp.roundToPx() }
     fun navigate(destination: MothRoute) {
         if (destination == route) return
         backStack = if (destination in rootRoutes) emptyList() else backStack + route.name
@@ -130,7 +138,7 @@ private fun MothNavigation(state: MothUiState, onAction: (MothAction) -> Unit) {
             Row(Modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 66.dp).padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (route !in rootRoutes) {
                     val back = stringResource(R.string.back_label)
-                    IconButton(onClick = ::goBack, modifier = Modifier.semantics { contentDescription = back }) { MothGlyph(Glyph.BACK) }
+                    IconButton(onClick = { touchFeedback(); goBack() }, modifier = Modifier.semantics { contentDescription = back }) { MothGlyph(Glyph.BACK) }
                     Text(routeTitle(route), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                 } else {
                     val localLabel = stringResource(R.string.local_label)
@@ -146,16 +154,27 @@ private fun MothNavigation(state: MothUiState, onAction: (MothAction) -> Unit) {
         },
         bottomBar = {
             if (route in rootRoutes) Column {
+                val selectTab: (MothRoute) -> Unit = { destination ->
+                    if (destination != route) { touchFeedback(); navigate(destination) }
+                }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 if (LocalDensity.current.fontScale >= 1.5f) {
-                    LargeTextNavigation(mainTabs, route, ::navigate)
+                    LargeTextNavigation(mainTabs, route, selectTab)
                 } else {
-                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
+                    val colors = MaterialTheme.colorScheme
+                    NavigationBar(containerColor = colors.surfaceContainerLow, tonalElevation = 0.dp) {
                         mainTabs.forEach { destination ->
                             NavigationBarItem(
                                 selected = route == destination,
-                                onClick = { navigate(destination) },
-                                icon = { MothGlyph(routeGlyph(destination)) },
+                                onClick = { selectTab(destination) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = colors.onTertiary,
+                                    selectedTextColor = colors.onSurface,
+                                    indicatorColor = colors.tertiary,
+                                    unselectedIconColor = colors.onSurfaceVariant,
+                                    unselectedTextColor = colors.onSurfaceVariant,
+                                ),
+                                icon = { MothGlyph(routeGlyph(destination), tint = LocalContentColor.current) },
                                 label = { Text(routeTitle(destination)) },
                             )
                         }
@@ -191,7 +210,13 @@ private fun MothNavigation(state: MothUiState, onAction: (MothAction) -> Unit) {
                 }
             }
             if (state.preferences.reducedMotion) RouteContent(route)
-            else AnimatedContent(targetState = route, transitionSpec = { fadeIn(tween(150)) togetherWith fadeOut(tween(90)) }, label = "Moth navigation") { RouteContent(it) }
+            else AnimatedContent(
+                targetState = route,
+                transitionSpec = {
+                    (fadeIn(tween(190)) + slideInVertically(tween(190)) { routeOffset }) togetherWith fadeOut(tween(90))
+                },
+                label = "Moth navigation",
+            ) { RouteContent(it) }
         }
     }
 }
@@ -210,7 +235,7 @@ private fun LargeTextNavigation(tabs: List<MothRoute>, selected: MothRoute, onSe
     val labelWidthsPx = labelLayouts.mapValues { (_, layout) -> ceil(layout.multiParagraph.maxIntrinsicWidth).toInt() }
     val labelHeightPx = labelLayouts.values.maxOf { ceil(it.multiParagraph.height).toInt() }
     val density = LocalDensity.current
-    BoxWithConstraints(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).navigationBarsPadding().padding(8.dp).selectableGroup()) {
+    BoxWithConstraints(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow).navigationBarsPadding().padding(8.dp).selectableGroup()) {
         val rowGapPx = with(density) { 8.dp.roundToPx() }
         val cellPaddingPx = with(density) { 12.dp.roundToPx() }
         val twoColumnLabelWidthPx = (constraints.maxWidth - rowGapPx) / 2 - 2 * cellPaddingPx
@@ -221,8 +246,8 @@ private fun LargeTextNavigation(tabs: List<MothRoute>, selected: MothRoute, onSe
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { destination ->
                         val active = destination == selected
-                        val background = if (active) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface
-                        val foreground = if (active) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                        val background = if (active) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surfaceContainerLow
+                        val foreground = if (active) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurfaceVariant
                         Column(
                             modifier = Modifier.weight(1f).heightIn(min = 76.dp).clip(RoundedCornerShape(16.dp)).background(background)
                                 .selectable(selected = active, role = Role.Tab, onClick = { onSelect(destination) })

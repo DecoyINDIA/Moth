@@ -1,7 +1,6 @@
 package com.moth.app.overlay
 
 import android.app.Activity
-import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
@@ -57,16 +56,16 @@ class FloatingBarWindow private constructor(private val activity: Activity, priv
         val column = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(8), dp(12), dp(8))
-            background = GradientDrawable().apply { setColor(Color.rgb(29, 33, 28)); cornerRadius = dp(22).toFloat() }
+            background = GradientDrawable().apply { setColor(activity.getColor(R.color.midnight_spruce)); cornerRadius = dp(22).toFloat() }
             elevation = dp(3).toFloat()
         }
         val label = TextView(activity).apply {
             text = activity.getString(R.string.overlay_synthetic_title)
-            setTextColor(Color.rgb(210, 222, 170)); textSize = 12f
+            setTextColor(activity.getColor(R.color.canary_volt)); textSize = 12f
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
         }
         val value = TextView(activity).apply {
-            setTextColor(Color.rgb(245, 244, 235)); textSize = 16f
+            setTextColor(activity.getColor(R.color.spruce_foreground)); textSize = 16f
             minHeight = dp(48)
             gravity = Gravity.CENTER_VERTICAL
             maxWidth = dp(280)

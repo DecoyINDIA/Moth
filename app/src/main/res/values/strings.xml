@@ -115,7 +115,6 @@
     <string name="home_title">A moment to notice.</string>
     <string name="manual_timer_title">Manual awareness timer</string>
     <string name="manual_timer_description">This manual timer runs while Moth is visible and pauses when you leave. It does not measure a feed, count posts, or join a city comparison.</string>
-    <string name="manual_timer_idle">Ready when you are</string>
     <string name="manual_timer_running">Timing your chosen session</string>
     <string name="manual_timer_paused">Paused</string>
     <string name="timer_start">Start a session</string>

@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.moth.app.R
 import java.time.Instant
@@ -51,6 +52,14 @@ import java.time.format.FormatStyle
 import java.util.Locale
 
 internal val LocalMothHaptics = compositionLocalOf { false }
+internal val LocalMothReducedMotion = compositionLocalOf { false }
+
+@Composable
+internal fun mothTouchFeedback(): () -> Unit {
+    val feedback = LocalHapticFeedback.current
+    val enabled = LocalMothHaptics.current
+    return { if (enabled) feedback.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+}
 
 @Composable
 internal fun MothPage(content: @Composable ColumnScope.() -> Unit) {
@@ -79,23 +88,33 @@ internal fun SectionHeading(title: String) {
 
 @Composable
 internal fun MothPrimaryButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, glyph: Glyph? = null) {
-    val feedback = LocalHapticFeedback.current
-    val haptics = LocalMothHaptics.current
+    val touchFeedback = mothTouchFeedback()
+    val colors = MaterialTheme.colorScheme
     Button(
-        onClick = { if (haptics) feedback.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() },
+        onClick = { touchFeedback(); onClick() },
         modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
         shape = RoundedCornerShape(18.dp), enabled = enabled,
+        border = if (enabled) BorderStroke(1.dp, colors.outline) else null,
+        colors = ButtonDefaults.buttonColors(containerColor = colors.tertiary, contentColor = colors.onTertiary),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 16.dp),
     ) {
-        if (glyph != null) { MothGlyph(glyph, tint = MaterialTheme.colorScheme.onPrimary); Spacer(Modifier.width(10.dp)) }
-        Text(label, style = MaterialTheme.typography.titleMedium)
+        if (glyph != null) { MothGlyph(glyph, tint = colors.onTertiary); Spacer(Modifier.width(10.dp)) }
+        Text(label, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
     }
 }
 
 @Composable
 internal fun MothSecondaryButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    OutlinedButton(onClick, modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = enabled, shape = RoundedCornerShape(18.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
-        Text(label, style = MaterialTheme.typography.labelLarge)
+    val touchFeedback = mothTouchFeedback()
+    OutlinedButton(
+        onClick = { touchFeedback(); onClick() },
+        modifier = modifier.fillMaxWidth().heightIn(min = 52.dp),
+        enabled = enabled,
+        shape = RoundedCornerShape(18.dp),
+        border = if (enabled) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else ButtonDefaults.outlinedButtonBorder(false),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+    ) {
+        Text(label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
 }
 
@@ -111,14 +130,24 @@ internal fun MothNotice(
         shape = RoundedCornerShape(20.dp),
         color = if (emphasized) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
     ) {
-        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MothGlyph(glyph)
-                Text(
-                    title,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f).semantics { if (titleIsHeading) heading() },
-                )
+        Column(
+            Modifier.fillMaxWidth().padding(if (emphasized) 24.dp else 18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (emphasized) {
+                Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+                    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { MothGlyph(glyph) }
+                }
+                Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { if (titleIsHeading) heading() })
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    MothGlyph(glyph)
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.weight(1f).semantics { if (titleIsHeading) heading() },
+                    )
+                }
             }
             Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -127,11 +156,10 @@ internal fun MothNotice(
 
 @Composable
 internal fun MothRow(title: String, subtitle: String? = null, glyph: Glyph? = null, onClick: () -> Unit) {
-    val feedback = LocalHapticFeedback.current
-    val haptics = LocalMothHaptics.current
+    val touchFeedback = mothTouchFeedback()
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(role = Role.Button) {
-            if (haptics) feedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            touchFeedback()
             onClick()
         }.padding(vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -147,9 +175,11 @@ internal fun MothRow(title: String, subtitle: String? = null, glyph: Glyph? = nu
 
 @Composable
 internal fun MothSwitch(title: String, detail: String? = null, checked: Boolean, enabled: Boolean = true, onCheckedChange: (Boolean) -> Unit) {
+    val touchFeedback = mothTouchFeedback()
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)
-            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange).padding(vertical = 12.dp),
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch) { touchFeedback(); onCheckedChange(it) }
+            .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -162,13 +192,15 @@ internal fun MothSwitch(title: String, detail: String? = null, checked: Boolean,
 
 @Composable
 internal fun ChoiceRow(label: String, detail: String? = null, selected: Boolean, onClick: () -> Unit) {
+    val touchFeedback = mothTouchFeedback()
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 62.dp).selectable(selected, role = Role.RadioButton, onClick = onClick).padding(14.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 62.dp)
+                .selectable(selected, role = Role.RadioButton) { touchFeedback(); onClick() }.padding(14.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {

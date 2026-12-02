@@ -3,11 +3,13 @@ package com.moth.app.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -17,56 +19,73 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
+import com.moth.app.R
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val LightColors = lightColorScheme(
-    primary = Color(0xFF42561F), onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFDCEAB4), onPrimaryContainer = Color(0xFF1C2B0A),
-    secondary = Color(0xFF5F597A), onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE8E2F4), onSecondaryContainer = Color(0xFF29243B),
-    tertiary = Color(0xFF615C4A), onTertiary = Color.White,
-    background = Color(0xFFF7F5EE), onBackground = Color(0xFF20231D),
-    surface = Color(0xFFF7F5EE), onSurface = Color(0xFF20231D),
-    surfaceVariant = Color(0xFFECEDE3), onSurfaceVariant = Color(0xFF555A4D),
-    surfaceContainer = Color(0xFFF0EEE6),
-    surfaceContainerLow = Color(0xFFF3F1E9),
-    surfaceContainerHigh = Color(0xFFE8E7DD),
-    outline = Color(0xFF757A6B), outlineVariant = Color(0xFFCED1C2),
-    error = Color(0xFFA23432), onError = Color.White,
-    errorContainer = Color(0xFFF8DEDA), onErrorContainer = Color(0xFF5B1717),
-)
-
-private val DarkColors = darkColorScheme(
-    primary = Color(0xFFCADF98), onPrimary = Color(0xFF26350F),
-    primaryContainer = Color(0xFF35451D), onPrimaryContainer = Color(0xFFDFEDBF),
-    secondary = Color(0xFFCEC4E9), onSecondary = Color(0xFF302945),
-    secondaryContainer = Color(0xFF454055), onSecondaryContainer = Color(0xFFEAE3F7),
-    tertiary = Color(0xFFD0C7AD), onTertiary = Color(0xFF332F22),
-    background = Color(0xFF191C17), onBackground = Color(0xFFEDEEE4),
-    surface = Color(0xFF191C17), onSurface = Color(0xFFEDEEE4),
-    surfaceVariant = Color(0xFF2B3025), onSurfaceVariant = Color(0xFFBFC5B5),
-    surfaceContainer = Color(0xFF22261F),
-    surfaceContainerLow = Color(0xFF1D211B),
-    surfaceContainerHigh = Color(0xFF2C3127),
-    outline = Color(0xFF929B85), outlineVariant = Color(0xFF444C3C),
-    error = Color(0xFFFFB4AA), onError = Color(0xFF5D1A17),
-    errorContainer = Color(0xFF71302B), onErrorContainer = Color(0xFFFFDAD4),
-)
+@Composable
+private fun mothColors(dark: Boolean): ColorScheme {
+    val pomelo = colorResource(R.color.pomelo_pink)
+    val spruce = colorResource(R.color.midnight_spruce)
+    val ink = colorResource(R.color.moth_ink)
+    val cream = colorResource(R.color.spruce_foreground)
+    val canary = colorResource(R.color.canary_volt)
+    return remember(dark, pomelo, spruce, ink, cream, canary) {
+        if (dark) darkColorScheme(
+            primary = Color(0xFFFFC4B8), onPrimary = ink,
+            primaryContainer = Color(0xFF41493F), onPrimaryContainer = cream,
+            secondary = Color(0xFFF0D3CA), onSecondary = ink,
+            secondaryContainer = Color(0xFF63403A), onSecondaryContainer = cream,
+            tertiary = canary, onTertiary = ink,
+            tertiaryContainer = Color(0xFF514A24), onTertiaryContainer = cream,
+            background = spruce, onBackground = cream,
+            surface = spruce, onSurface = cream,
+            surfaceVariant = Color(0xFF495347), onSurfaceVariant = Color(0xFFFFE5DB),
+            surfaceTint = Color(0xFFFFC4B8), surfaceDim = Color(0xFF42473F), surfaceBright = Color(0xFF666C64),
+            surfaceContainerLowest = Color(0xFF353D34), surfaceContainerLow = Color(0xFF4D554B),
+            surfaceContainer = Color(0xFF495147), surfaceContainerHigh = Color(0xFF404A40),
+            surfaceContainerHighest = Color(0xFF394239),
+            outline = Color(0xFFBAC3B7), outlineVariant = Color(0xFF747D71),
+            inverseSurface = cream, inverseOnSurface = ink, inversePrimary = Color(0xFF63302D),
+            error = Color(0xFFFFC8BE), onError = Color(0xFF5D1A17),
+            errorContainer = Color(0xFF71302B), onErrorContainer = Color(0xFFFFDAD4),
+        ) else lightColorScheme(
+            primary = ink, onPrimary = cream,
+            primaryContainer = Color(0xFFFDA79B), onPrimaryContainer = ink,
+            secondary = Color(0xFF553430), onSecondary = cream,
+            secondaryContainer = Color(0xFFFFD6C9), onSecondaryContainer = ink,
+            tertiary = canary, onTertiary = ink,
+            tertiaryContainer = Color(0xFFFFEF9A), onTertiaryContainer = ink,
+            background = pomelo, onBackground = ink,
+            surface = pomelo, onSurface = ink,
+            surfaceVariant = Color(0xFFFDA79B), onSurfaceVariant = Color(0xFF2E201E),
+            surfaceTint = ink, surfaceDim = Color(0xFFD85651), surfaceBright = cream,
+            surfaceContainerLowest = Color(0xFFFFD5C8), surfaceContainerLow = Color(0xFFF17D73),
+            surfaceContainer = Color(0xFFF6A095), surfaceContainerHigh = Color(0xFFFFB8AB),
+            surfaceContainerHighest = Color(0xFFFFC9BA),
+            outline = Color(0xFF52302D), outlineVariant = Color(0xFF9D4F48),
+            inverseSurface = ink, inverseOnSurface = cream, inversePrimary = Color(0xFFFFC4B8),
+            error = Color(0xFF450B07), onError = Color.White,
+            errorContainer = Color(0xFFFAD7D2), onErrorContainer = Color(0xFF5B1717),
+        )
+    }
+}
 
 private val MothTypography = Typography(
-    displayLarge = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium, fontSize = 64.sp, lineHeight = 72.sp, letterSpacing = (-2).sp, fontFeatureSettings = "tnum"),
+    displayLarge = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 64.sp, lineHeight = 72.sp, letterSpacing = (-2).sp, fontFeatureSettings = "tnum"),
     displayMedium = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium, fontSize = 48.sp, lineHeight = 56.sp, letterSpacing = (-1.5).sp, fontFeatureSettings = "tnum"),
     displaySmall = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium, fontSize = 38.sp, lineHeight = 46.sp, letterSpacing = (-1).sp),
-    headlineLarge = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium, fontSize = 32.sp, lineHeight = 40.sp, letterSpacing = (-0.7).sp),
+    headlineLarge = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 36.sp, lineHeight = 41.sp, letterSpacing = (-1.1).sp),
     headlineMedium = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium, fontSize = 28.sp, lineHeight = 36.sp, letterSpacing = (-0.5).sp),
     headlineSmall = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium, fontSize = 24.sp, lineHeight = 32.sp),
     titleLarge = TextStyle(textDirection = TextDirection.ContentOrLtr, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium, fontSize = 22.sp, lineHeight = 30.sp),
@@ -87,12 +106,12 @@ fun MothTheme(theme: MothTheme, content: @Composable () -> Unit) {
         MothTheme.DARK -> true
         MothTheme.LIGHT -> false
     }
-    MaterialTheme(colorScheme = if (dark) DarkColors else LightColors, typography = MothTypography, content = content)
+    MaterialTheme(colorScheme = mothColors(dark), typography = MothTypography, content = content)
 }
 
 /** Original geometric mark. Decorative wherever the Moth wordmark is already present. */
 @Composable
-fun MothMark(modifier: Modifier = Modifier, size: Dp = 48.dp) {
+fun MothMark(modifier: Modifier = Modifier, size: Dp = 48.dp, wingSpread: Float = 1f) {
     val ink = MaterialTheme.colorScheme.onSurface
     val wing = MaterialTheme.colorScheme.primaryContainer
     Canvas(modifier.size(size).clearAndSetSemantics { }) {
@@ -114,20 +133,22 @@ fun MothMark(modifier: Modifier = Modifier, size: Dp = 48.dp) {
             cubicTo(w * .56f, h * .73f, w * .53f, h * .60f, w * .53f, h * .41f)
             close()
         }
-        drawPath(left, wing)
-        drawPath(right, wing)
         val line = Stroke(width = w * .028f, cap = StrokeCap.Round)
-        drawPath(left, ink, style = line)
-        drawPath(right, ink, style = line)
+        scale(scaleX = wingSpread, scaleY = 1f) {
+            drawPath(left, wing)
+            drawPath(right, wing)
+            drawPath(left, ink, style = line)
+            drawPath(right, ink, style = line)
+            drawLine(ink, Offset(w * .20f, h * .31f), Offset(w * .39f, h * .44f), w * .022f, StrokeCap.Round)
+            drawLine(ink, Offset(w * .80f, h * .31f), Offset(w * .61f, h * .44f), w * .022f, StrokeCap.Round)
+        }
         drawLine(ink, Offset(w * .50f, h * .35f), Offset(w * .50f, h * .72f), w * .06f, StrokeCap.Round)
         drawLine(ink, Offset(w * .49f, h * .34f), Offset(w * .42f, h * .22f), w * .026f, StrokeCap.Round)
         drawLine(ink, Offset(w * .51f, h * .34f), Offset(w * .58f, h * .22f), w * .026f, StrokeCap.Round)
-        drawLine(ink, Offset(w * .20f, h * .31f), Offset(w * .39f, h * .44f), w * .022f, StrokeCap.Round)
-        drawLine(ink, Offset(w * .80f, h * .31f), Offset(w * .61f, h * .44f), w * .022f, StrokeCap.Round)
     }
 }
 
-internal enum class Glyph { TODAY, HISTORY, ACTIVITIES, SETTINGS, BACK, NEXT, PRIVACY, FEEDS, OVERLAY, CITY, VOICE, ACCESSIBILITY, HELP, ABOUT, CHECK, CLOSE, PLAY, PAUSE, STOP, EXPORT }
+internal enum class Glyph { TODAY, HISTORY, ACTIVITIES, SETTINGS, BACK, NEXT, PRIVACY, FEEDS, OVERLAY, CITY, VOICE, ACCESSIBILITY, HELP, ABOUT, CHECK, CLOSE, PLAY, PAUSE, STOP, EXPORT, EDIT }
 
 @Composable
 internal fun MothGlyph(glyph: Glyph, modifier: Modifier = Modifier, tint: Color = MaterialTheme.colorScheme.onSurface) {
@@ -159,6 +180,18 @@ internal fun MothGlyph(glyph: Glyph, modifier: Modifier = Modifier, tint: Color 
             Glyph.PAUSE -> { line(8f, 5f, 8f, 19f); line(16f, 5f, 16f, 19f) }
             Glyph.STOP -> box(5f, 5f, 14f, 14f)
             Glyph.EXPORT -> { box(4f, 12f, 16f, 9f); line(12f, 2f, 12f, 16f); line(7f, 7f, 12f, 2f); line(12f, 2f, 17f, 7f) }
+            Glyph.EDIT -> {
+                val path = Path().apply {
+                    moveTo(4f * s, 20f * s)
+                    lineTo(5f * s, 15f * s)
+                    lineTo(16f * s, 4f * s)
+                    lineTo(20f * s, 8f * s)
+                    lineTo(9f * s, 19f * s)
+                    close()
+                }
+                drawPath(path, tint, style = Stroke(stroke))
+                line(13f, 7f, 17f, 11f)
+            }
         }
     }
 }

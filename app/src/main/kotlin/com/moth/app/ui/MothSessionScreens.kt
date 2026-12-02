@@ -1,10 +1,14 @@
 package com.moth.app.ui
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -30,6 +35,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
@@ -53,26 +62,21 @@ internal fun TodayScreen(state: MothUiState, onAction: (MothAction) -> Unit, nav
             MothNotice(stringResource(R.string.restricted_title), stringResource(R.string.restricted_body), Glyph.PRIVACY)
             MothPrimaryButton(stringResource(R.string.privacy_read), { navigate(MothRoute.PRIVACY) })
         } else {
-            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(28.dp)) {
-                Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        MothGlyph(Glyph.TODAY, tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                        Text(stringResource(R.string.manual_timer_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    }
-                    MothClock(state.timer.elapsedSeconds, state.timer.metric)
-                    Text(stringResource(when (state.timer.phase) { TimerPhase.IDLE -> R.string.manual_timer_idle; TimerPhase.RUNNING -> R.string.manual_timer_running; TimerPhase.PAUSED -> R.string.manual_timer_paused }), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    Text(stringResource(R.string.manual_timer_description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    when (state.timer.phase) {
-                        TimerPhase.IDLE -> MothPrimaryButton(stringResource(R.string.timer_start), { onAction(MothAction.StartTimer) }, glyph = Glyph.PLAY)
-                        TimerPhase.RUNNING -> {
-                            MothPrimaryButton(stringResource(R.string.timer_pause), { onAction(MothAction.PauseTimer) }, glyph = Glyph.PAUSE)
-                            MothSecondaryButton(stringResource(R.string.timer_finish), { onAction(MothAction.FinishTimer) })
-                        }
-                        TimerPhase.PAUSED -> {
-                            MothPrimaryButton(stringResource(R.string.timer_resume), { onAction(MothAction.ResumeTimer) }, glyph = Glyph.PLAY)
-                            MothSecondaryButton(stringResource(R.string.timer_finish), { onAction(MothAction.FinishTimer) })
-                        }
-                    }
+            SessionPanel {
+                SectionHeading(stringResource(R.string.manual_timer_title))
+                SessionPanelClock(state.timer.elapsedSeconds, state.timer.metric, state.timer.phase)
+                if (state.timer.phase != TimerPhase.IDLE) {
+                    val label = if (state.timer.phase == TimerPhase.RUNNING) R.string.manual_timer_running else R.string.manual_timer_paused
+                    Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
+                }
+                Text(stringResource(R.string.manual_timer_description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                when (state.timer.phase) {
+                    TimerPhase.IDLE -> MothPrimaryButton(stringResource(R.string.timer_start), { onAction(MothAction.StartTimer) }, glyph = Glyph.PLAY)
+                    TimerPhase.RUNNING -> MothPrimaryButton(stringResource(R.string.timer_pause), { onAction(MothAction.PauseTimer) }, glyph = Glyph.PAUSE)
+                    TimerPhase.PAUSED -> MothPrimaryButton(stringResource(R.string.timer_resume), { onAction(MothAction.ResumeTimer) }, glyph = Glyph.PLAY)
+                }
+                if (state.timer.phase != TimerPhase.IDLE) {
+                    MothSecondaryButton(stringResource(R.string.timer_finish), { onAction(MothAction.FinishTimer) })
                 }
             }
             val today = DailyRecaps.todayKey()
@@ -113,11 +117,64 @@ internal fun TodayScreen(state: MothUiState, onAction: (MothAction) -> Unit, nav
 }
 
 @Composable
-internal fun MothClock(seconds: Long, metric: MetricKind) {
+internal fun SessionPanel(content: @Composable ColumnScope.() -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(28.dp)) {
+        Column(
+            Modifier.fillMaxWidth().padding(22.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            content = content,
+        )
+    }
+}
+
+@Composable
+private fun SessionPanelClock(seconds: Long, metric: MetricKind, phase: TimerPhase? = null) {
+    val fontScale = LocalDensity.current.fontScale
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val showMark = maxWidth >= 232.dp && fontScale < 1.5f
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            MothClock(seconds, metric, Modifier.weight(1f))
+            if (showMark) SessionMoth(phase)
+        }
+    }
+}
+
+@Composable
+private fun SessionMoth(phase: TimerPhase?) {
+    val running = phase == TimerPhase.RUNNING
+    val wingSpread by animateFloatAsState(
+        targetValue = when (phase) {
+            TimerPhase.RUNNING -> 1f
+            TimerPhase.PAUSED -> 0.76f
+            else -> 0.9f
+        },
+        animationSpec = if (LocalMothReducedMotion.current) snap() else spring(dampingRatio = 0.58f, stiffness = 250f),
+        label = "Moth wing spread",
+    )
+    val colors = MaterialTheme.colorScheme
+    Box(Modifier.size(84.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.matchParentSize()) {
+            val inset = 3.dp.toPx()
+            val arc = Size(size.width - 2 * inset, size.height - 2 * inset)
+            val stroke = Stroke(1.dp.toPx(), cap = StrokeCap.Round)
+            drawArc(colors.outline, 15f, 125f, false, Offset(inset, inset), arc, style = stroke)
+            drawArc(colors.outline, 195f, 125f, false, Offset(inset, inset), arc, style = stroke)
+            if (running) {
+                val position = Offset(size.width * 0.88f, size.height * 0.2f)
+                drawCircle(colors.onSurface, 4.dp.toPx(), position)
+                drawCircle(colors.tertiary, 3.dp.toPx(), position)
+            }
+        }
+        MothMark(size = 66.dp, wingSpread = wingSpread)
+    }
+}
+
+@Composable
+internal fun MothClock(seconds: Long, metric: MetricKind, modifier: Modifier = Modifier) {
     val label = stringResource(R.string.timer_accessible, durationLabel(seconds), metricLabel(metric))
     val clock = clockText(seconds)
     val fontScale = LocalDensity.current.fontScale
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    BoxWithConstraints(modifier.fillMaxWidth()) {
         // Keep numeric time complete at large font scale; explanatory labels still scale normally.
         val font = min(64f, maxWidth.value / (clock.length.coerceAtLeast(4) * .65f * fontScale)).sp
         Text(clock, style = MaterialTheme.typography.displayLarge.copy(fontSize = font, lineHeight = (font.value * 1.16f).sp), modifier = Modifier.clearAndSetSemantics { contentDescription = label }, maxLines = 1)
@@ -140,7 +197,10 @@ internal fun HistoryScreen(state: MothUiState, openSession: (String) -> Unit, go
             PageHeading(stringResource(R.string.history_title), stringResource(R.string.history_body))
             Spacer(Modifier.height(24.dp))
             MothMark(size = 72.dp)
-            PageHeading(stringResource(R.string.history_empty_title), stringResource(R.string.history_empty_body))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionHeading(stringResource(R.string.history_empty_title))
+                Text(stringResource(R.string.history_empty_body), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             MothPrimaryButton(stringResource(R.string.go_today), goToday)
         }
         return
@@ -168,15 +228,15 @@ internal fun HistoryScreen(state: MothUiState, openSession: (String) -> Unit, go
             }
             visibleGroups.forEach { (date, sessions) ->
                 item(key = "day:$date") {
-                    Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(16.dp)) {
-                        Box(Modifier.padding(horizontal = 12.dp)) {
-                            MothRow(DailyRecaps.dateLabel(date), stringResource(R.string.daily_recap_title)) { openDay(date) }
+                    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(16.dp)) {
+                        Box(Modifier.padding(horizontal = 16.dp)) {
+                            MothRow(DailyRecaps.dateLabel(date), stringResource(R.string.daily_recap_title), Glyph.HISTORY) { openDay(date) }
                         }
                     }
                 }
                 items(sessions, key = { it.id }) { session ->
                     Column {
-                        MothRow(durationLabel(session.durationSeconds), "${measurementLabel(session.metric, session.feed)} · ${timeLabel(session.startedAtEpochMillis)}", Glyph.HISTORY) { openSession(session.id) }
+                        MothRow(durationLabel(session.durationSeconds), "${measurementLabel(session.metric, session.feed)} · ${timeLabel(session.startedAtEpochMillis)}") { openSession(session.id) }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     }
                 }
@@ -202,14 +262,12 @@ internal fun RecapScreen(session: MothSessionUi?, activities: List<MothActivityU
             PageHeading(stringResource(R.string.session_missing))
             MothPrimaryButton(stringResource(R.string.done_label), onDeleted)
         } else {
-            Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(20.dp)) {
-                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("${dateLabel(session.startedAtEpochMillis)} · ${timeLabel(session.startedAtEpochMillis)}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(measurementLabel(session.metric, session.feed), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                    MothClock(session.durationSeconds, session.metric)
-                    if (session.metric == MetricKind.FEED_TIME && session.itemCount != null && session.itemCount >= 0) {
-                        Text(pluralStringResource(R.plurals.items_measured, session.itemCount, session.itemCount), style = MaterialTheme.typography.bodyLarge)
-                    }
+            SessionPanel {
+                SectionHeading(measurementLabel(session.metric, session.feed))
+                SessionPanelClock(session.durationSeconds, session.metric)
+                Text("${dateLabel(session.startedAtEpochMillis)} · ${timeLabel(session.startedAtEpochMillis)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (session.metric == MetricKind.FEED_TIME && session.itemCount != null && session.itemCount >= 0) {
+                    Text(pluralStringResource(R.plurals.items_measured, session.itemCount, session.itemCount), style = MaterialTheme.typography.bodyLarge)
                 }
             }
             Text(stringResource(R.string.recap_body), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -225,7 +283,7 @@ internal fun RecapScreen(session: MothSessionUi?, activities: List<MothActivityU
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     choices.forEach { activity ->
                         val units = session.durationSeconds / (activity.minutes.coerceAtLeast(1) * 60L)
-                        Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                        Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
                             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 val name = activityLabel(activity.kind)
                                 Text(when {

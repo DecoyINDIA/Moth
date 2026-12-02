@@ -33,10 +33,12 @@ internal fun DailyRecapScreen(
             groups.forEach { group ->
                 val scopeLabel = measurementLabel(group.metric, group.feed)
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SectionHeading(scopeLabel)
-                    Text(durationLabel(group.totalSeconds), style = MaterialTheme.typography.headlineLarge)
-                    Text(pluralStringResource(R.plurals.daily_group_sessions, group.sessions.size, group.sessions.size), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (!group.hasKnownScope) Text(stringResource(R.string.daily_unknown_scope), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    SessionPanel {
+                        SectionHeading(scopeLabel)
+                        Text(durationLabel(group.totalSeconds), style = MaterialTheme.typography.headlineLarge)
+                        Text(pluralStringResource(R.plurals.daily_group_sessions, group.sessions.size, group.sessions.size), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (!group.hasKnownScope) Text(stringResource(R.string.daily_unknown_scope), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     if (selected.isNotEmpty()) {
                         Spacer(Modifier.height(4.dp))
                         SectionHeading(stringResource(R.string.equivalent_title))

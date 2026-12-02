@@ -1,5 +1,8 @@
 package com.moth.app.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
@@ -18,6 +22,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -43,7 +48,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -67,7 +71,7 @@ internal fun OnboardingScreen(state: MothUiState, onAction: (MothAction) -> Unit
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(notices) },
         topBar = {
-            if (visibleStep > 0) Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            if (visibleStep > 0) Column(Modifier.statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val back = stringResource(R.string.back_label)
                     IconButton(onClick = { step = visibleStep - 1 }, modifier = Modifier.semantics { contentDescription = back }) { MothGlyph(Glyph.BACK) }
@@ -82,7 +86,11 @@ internal fun OnboardingScreen(state: MothUiState, onAction: (MothAction) -> Unit
                 when (visibleStep) {
                     0 -> {
                         Spacer(Modifier.height(16.dp))
-                        MothMark(size = 108.dp)
+                        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.Center) {
+                                MothMark(size = 116.dp)
+                            }
+                        }
                         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
                         Text(stringResource(R.string.brand_title), style = MaterialTheme.typography.displayMedium)
                         Text(stringResource(R.string.welcome_body), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -164,34 +172,46 @@ internal fun ActivitiesScreen(state: MothUiState, onAction: (MothAction) -> Unit
 @Composable
 internal fun ActivitiesContent(activities: List<MothActivityUi>, onAction: (MothAction) -> Unit) {
     var editing by rememberSaveable { mutableStateOf<ActivityKind?>(null) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val touchFeedback = mothTouchFeedback()
+    val reducedMotion = LocalMothReducedMotion.current
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         activities.forEach { activity ->
             val label = activityLabel(activity.kind)
             val colors = MaterialTheme.colorScheme
+            val background by animateColorAsState(
+                if (activity.selected) colors.surfaceContainerHigh else colors.surfaceContainerLow,
+                animationSpec = if (reducedMotion) snap() else tween(180),
+                label = "Activity selection",
+            )
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = if (activity.selected) colors.primaryContainer else colors.surfaceContainer,
-                contentColor = if (activity.selected) colors.onPrimaryContainer else colors.onSurface,
+                color = background,
+                contentColor = colors.onSurface,
             ) {
                 Row(Modifier.fillMaxWidth().heightIn(min = 72.dp), verticalAlignment = Alignment.CenterVertically) {
                     Row(
                         Modifier.weight(1f)
                             .toggleable(activity.selected, role = Role.Checkbox) {
+                                touchFeedback()
                                 onAction(MothAction.SetActivitySelected(activity.kind, it))
                             }
                             .padding(horizontal = 12.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Checkbox(activity.selected, onCheckedChange = null)
+                        Checkbox(
+                            activity.selected,
+                            onCheckedChange = null,
+                            colors = CheckboxDefaults.colors(checkedColor = colors.tertiary, checkmarkColor = colors.onTertiary),
+                        )
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                            Text(stringResource(R.string.activity_duration, activity.minutes), style = MaterialTheme.typography.bodyMedium)
+                            Text(label, style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.activity_duration, activity.minutes), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
                         }
                     }
                     val editDescription = stringResource(R.string.activity_duration_edit, label)
-                    IconButton(onClick = { editing = activity.kind }, modifier = Modifier.size(48.dp).semantics { contentDescription = editDescription }) {
-                        MothGlyph(Glyph.SETTINGS, tint = if (activity.selected) colors.onPrimaryContainer else colors.onSurfaceVariant)
+                    IconButton(onClick = { touchFeedback(); editing = activity.kind }, modifier = Modifier.size(48.dp).semantics { contentDescription = editDescription }) {
+                        MothGlyph(Glyph.EDIT, tint = colors.onSurfaceVariant)
                     }
                 }
             }

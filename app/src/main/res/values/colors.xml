@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pomelo_pink">#EB5C57</color>
+    <color name="midnight_spruce">#555B53</color>
+    <color name="canary_volt">#FFE01A</color>
+    <color name="moth_ink">#251C1A</color>
+    <color name="spruce_foreground">#FFF3EC</color>
+    <color name="moth_window_background">@color/pomelo_pink</color>
+    <bool name="moth_window_light_status_bar">true</bool>
+</resources>

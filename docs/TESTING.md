@@ -1,5 +1,7 @@
 # Testing and verification
 
+MTH-020 passed 81 JVM cases, 10 selected Compose UI tests and the separate native Android 36 appearance case in Light and Dark at 320dp and 200% text. The disposable AVD's size, density and font scale were restored. Local and lab debug APKs and the local instrumentation APK built. Lint reported zero errors and 29 warnings. The source and merged-manifest guard checks passed. The Windows run of the supplemental guard fixtures encountered path-separator assertion mismatches. The emulator walk used local manual timer data. Physical haptic and full assistive-technology verification remain open.
+
 The MTH-018 session UI revision `e0d321e` passed 81 JVM cases, 10 selected Compose UI tests on a local Android 36 emulator, and standard CI. Its CI emulator run recorded 145 passing invocations with zero failures or skips and 90 separate launch/PSS observations. The detailed raw-artifact review below belongs to the earlier `1f158124` baseline. [Standard CI](https://github.com/DecoyINDIA/Moth/actions/runs/46801922308) · [Emulator run](https://github.com/DecoyINDIA/Moth/actions/runs/46801922418)
 
 ## Repeatable checks
