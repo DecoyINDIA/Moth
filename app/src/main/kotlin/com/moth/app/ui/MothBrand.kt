@@ -14,6 +14,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -31,10 +32,10 @@ private fun brandBackground() = colorResource(
 )
 
 @Composable
-internal fun MothMark(size: Dp) {
+internal fun MothMark(size: Dp, shape: Shape = RoundedCornerShape(30)) {
     MothSymbol(
         size = size - size / 4,
-        modifier = Modifier.size(size).background(brandBackground(), RoundedCornerShape(30)).padding(size / 8),
+        modifier = Modifier.size(size).background(brandBackground(), shape).padding(size / 8),
     )
 }
 
