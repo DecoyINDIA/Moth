@@ -2,8 +2,8 @@
 <resources>
     <!-- Local capture build only. The repository guard permits this override solely under app/src/capture. -->
     <bool name="moth_observation_service_enabled">true</bool>
-    <string name="observation_service_description">Tester build. Shows an unverified reel count over Instagram. It reads only window class names and list positions, never text, media or messages. Nothing is stored or sent.</string>
+    <string name="observation_service_description">Tester build. Shows an unverified reel and short count over Instagram and YouTube. It reads only window class names, list positions and scroll timing, never text, media or messages. Nothing is stored or sent.</string>
     <string name="tester_reset">Reset count</string>
     <string name="tester_hide">Hide until next visit</string>
-    <string name="tester_pill_description">Unverified tester count: %1$d reels. Tap for controls. Drag to move.</string>
+    <string name="tester_pill_description">Unverified tester count: %1$d reels or shorts. Tap for controls. Drag to move.</string>
 </resources>

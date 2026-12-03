@@ -14,20 +14,24 @@ import android.view.accessibility.AccessibilityEvent
 import com.moth.core.FeedId
 
 /**
- * Local capture build only. For Instagram it reads Android structure (event kind, window class name,
- * window id, list indexes) and keeps an UNVERIFIED reel tally shown in a small floating pill. It never
- * touches event text, descriptions, nodes or screen content, stores nothing and sends nothing. For every
- * other app it looks only at the package name of a window change, to know when Instagram was left.
- * The tally is a tester aid, not verified measurement, and no history or comparison uses it.
+ * Local capture build only. For Instagram and YouTube it reads Android structure (event kind, window
+ * class name, list indexes, scroll distance) and keeps an UNVERIFIED reel/short tally shown in a small
+ * floating pill. It never touches event text, descriptions, nodes or screen content, stores nothing and
+ * sends nothing. For every other app it looks only at the package name of a window change, to know when
+ * the watched app was left. The tally is a tester aid, not verified measurement, and no history or
+ * comparison uses it.
  */
 internal object TesterCalibration {
     private const val TAG = "MothCalibration"
-    private val instagram = FeedId.INSTAGRAM_REELS.packageName
+    private val watched = setOf(FeedId.INSTAGRAM_REELS.packageName, "com.google.android.youtube")
+    // "android" raises system dialogs (for example "app isn't responding") over the current app.
+    private val systemOverlays = setOf("com.android.systemui", "android")
     private val identifier = Regex("[A-Za-z_][A-Za-z0-9_.$]{0,255}")
     private var service: AccessibilityService? = null
     private var bar: TesterBar? = null
     private var receiver: BroadcastReceiver? = null
-    private val tally = PagedReelTally()
+    private var tally = PagedReelTally(1)
+    private var current: String? = null
     private var hiddenByUser = false
     private var previous = ""
     private var repeats = 0
@@ -40,22 +44,22 @@ internal object TesterCalibration {
             feedbackType = AccessibilityServiceInfo.FEEDBACK_GENERIC
             notificationTimeout = 0
             flags = 0
-            // Other apps' window changes are needed only to notice that Instagram was left.
+            // Other apps' window changes are needed only to notice that the watched app was left.
             packageNames = null
         }
         receiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context?, intent: Intent?) { leaveInstagram() }
+            override fun onReceive(context: Context?, intent: Intent?) { leave() }
         }.also {
             val filter = IntentFilter(Intent.ACTION_SCREEN_OFF)
             if (Build.VERSION.SDK_INT >= 33) service.registerReceiver(it, filter, Context.RECEIVER_NOT_EXPORTED)
             else @Suppress("DEPRECATION") service.registerReceiver(it, filter)
         }
-        Log.i(TAG, "capture started for $instagram: structure only, tally is unverified")
+        Log.i(TAG, "capture started for $watched: structure only, tally is unverified")
         return true
     }
 
     fun stop() {
-        leaveInstagram()
+        leave()
         receiver?.let { try { service?.unregisterReceiver(it) } catch (_: RuntimeException) { } }
         receiver = null; service = null
     }
@@ -63,10 +67,8 @@ internal object TesterCalibration {
     fun record(event: AccessibilityEvent) {
         val host = service ?: return
         val packageName = event.packageName?.toString() ?: return
-        if (packageName != instagram) {
-            if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && !isTransient(host, packageName)) {
-                leaveInstagram()
-            }
+        if (packageName !in watched) {
+            if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && !isTransient(host, packageName)) leave()
             return
         }
         val kind = when (event.eventType) {
@@ -74,28 +76,35 @@ internal object TesterCalibration {
             AccessibilityEvent.TYPE_VIEW_SCROLLED -> "SCROLLED"
             else -> return
         }
+        if (packageName != current) {
+            leave()
+            current = packageName
+            tally = PagedReelTally(host.resources.displayMetrics.heightPixels)
+        }
         val className = event.className?.toString()?.takeIf(identifier::matches)
-        log("$kind cls=${className ?: "?"} win=${event.windowId} from=${event.fromIndex} to=${event.toIndex} items=${event.itemCount}")
-        if (event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED &&
-            tally.scrolled(className, event.windowId, event.fromIndex, event.toIndex)) {
-            Log.i(TAG, "TALLY ${tally.count} at page ${event.toIndex} cls=$className")
-            if (!hiddenByUser) {
-                val pill = bar ?: TesterBar(host, tally::reset, { hiddenByUser = true; bar?.hide(); bar = null }).also { bar = it }
-                pill.show(tally.count)
-            }
+        val dx = event.scrollDeltaX
+        val dy = event.scrollDeltaY
+        log("$packageName $kind cls=${className ?: "?"} from=${event.fromIndex} to=${event.toIndex} items=${event.itemCount} dx=$dx dy=$dy")
+        val counted = event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED &&
+            tally.scrolled(className, event.fromIndex, event.toIndex, dy, event.eventTime, dx)
+        if (counted) Log.i(TAG, "TALLY ${tally.count} cls=$className")
+        // The pill appears as soon as a watched app is open, so the tester can see the service is running.
+        if (!hiddenByUser && (bar == null || counted)) {
+            val pill = bar ?: TesterBar(host, { tally.reset() }, { hiddenByUser = true; bar?.hide(); bar = null }).also { bar = it }
+            pill.show(tally.count)
         }
     }
 
-    private fun leaveInstagram() {
+    private fun leave() {
         bar?.hide(); bar = null
-        tally.reset(); hiddenByUser = false
+        tally.reset(); current = null; hiddenByUser = false
         previous = ""; repeats = 0
     }
 
-    /** System UI, the keyboard and Moth's own pill open over Instagram without leaving it. */
+    /** System UI and dialogs, the keyboard and Moth's own pill open over the watched app without leaving it. */
     private fun isTransient(host: AccessibilityService, packageName: String): Boolean {
-        // Adding the floating pill raises a window event from Moth itself, which is not leaving Instagram.
-        if (packageName == "com.android.systemui" || packageName == host.packageName) return true
+        // Adding the floating pill raises a window event from Moth itself, which is not leaving the app.
+        if (packageName in systemOverlays || packageName == host.packageName) return true
         val keyboard = Settings.Secure.getString(host.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
             ?.let(ComponentName::unflattenFromString)?.packageName
         return packageName == keyboard
