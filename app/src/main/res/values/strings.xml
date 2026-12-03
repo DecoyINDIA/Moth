@@ -46,7 +46,7 @@
     <string name="counter_title">Reels and Shorts</string>
     <string name="counter_total">Since the last reset</string>
     <string name="counter_total_accessible">%1$d reels and Shorts counted since the last reset. Unverified tester count.</string>
-    <string name="counter_waiting">Open Instagram Reels or YouTube Shorts and start swiping. Each app gets its own count here.</string>
+    <string name="counter_waiting">Open Instagram Reels, YouTube Shorts, Facebook Reels or X videos and start swiping. Each app gets its own count here.</string>
     <string name="counter_note">Unverified tester count. It lives in memory while the counter runs and is never saved or sent.</string>
     <string name="counter_reset">Reset count</string>
     <string name="counter_unavailable_title">Counting is not available in this build</string>
@@ -54,11 +54,13 @@
     <string name="counter_floating_body">The floating counter over your feed</string>
     <string name="app_instagram">Instagram</string>
     <string name="app_youtube">YouTube</string>
+    <string name="app_facebook">Facebook</string>
+    <string name="app_x">X</string>
     <string name="tester_open_accessibility">Open accessibility settings</string>
     <string name="tester_counter_off_title">Turn on the reel counter</string>
     <string name="tester_counter_off_body">The tester counts reels and shorts through its accessibility service, which is off. Open accessibility settings, choose Moth Tester in the list and turn it on. If Android says the setting is restricted, open the Moth app info, tap the three-dot menu and choose Allow restricted settings.</string>
     <string name="tester_counter_on_title">Reel counter is on</string>
-    <string name="tester_counter_on_body">The floating counter appears over Instagram and YouTube and shows the total. After installing an update, turn Moth Tester off and on again in accessibility settings, or it will not receive events.</string>
+    <string name="tester_counter_on_body">The floating counter appears over Instagram, YouTube, Facebook and X and shows the total. After installing an update, turn Moth Tester off and on again in accessibility settings, or it will not receive events.</string>
     <string name="refresh_permissions">Check permission status</string>
     <string name="permission_on">Granted</string>
     <string name="permission_off">Not granted</string>
@@ -74,7 +76,7 @@
     <string name="accessibility_settings">Accessibility &amp; appearance</string>
     <string name="floating_bar">Floating bar</string>
     <string name="overlay_title">A little perspective.</string>
-    <string name="overlay_body">In the Moth Tester build, the floating counter shows your reel and Shorts count over Instagram and YouTube. Choose where it starts; you can drag it anywhere, including into the camera cutout.</string>
+    <string name="overlay_body">In the Moth Tester build, the floating counter shows your reel and video count over Instagram, YouTube, Facebook and X. Choose where it starts; you can drag it anywhere, including into the camera cutout.</string>
     <string name="overlay_preview_label">SYNTHETIC PREVIEW · NO REAL ACTIVITY</string>
     <string name="overlay_edge">Starting position</string>
     <string name="edge_center">Center</string>

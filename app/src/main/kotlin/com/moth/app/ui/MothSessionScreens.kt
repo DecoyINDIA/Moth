@@ -99,6 +99,8 @@ private fun CounterPanel(tally: List<Pair<String, Long>>, onAction: (MothAction)
 private fun appLabel(packageName: String): String = when (packageName) {
     "com.instagram.android" -> stringResource(R.string.app_instagram)
     "com.google.android.youtube" -> stringResource(R.string.app_youtube)
+    "com.facebook.katana" -> stringResource(R.string.app_facebook)
+    "com.twitter.android" -> stringResource(R.string.app_x)
     else -> packageName
 }
 

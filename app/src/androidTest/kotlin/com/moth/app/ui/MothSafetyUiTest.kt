@@ -119,11 +119,14 @@ class MothSafetyUiTest {
         val actions = mutableListOf<MothAction>()
         compose.setContent {
             MothApp(configured.copy(permissions = MothPermissionsUi(testerAvailable = true, testerOn = true),
-                tally = listOf("com.instagram.android" to 12L, "com.google.android.youtube" to 5L)), actions::add)
+                tally = listOf("com.instagram.android" to 12L, "com.google.android.youtube" to 5L,
+                    "com.facebook.katana" to 3L, "com.twitter.android" to 2L)), actions::add)
         }
-        compose.onNodeWithContentDescription(context.getString(R.string.counter_total_accessible, 17L)).assertExists()
+        compose.onNodeWithContentDescription(context.getString(R.string.counter_total_accessible, 22L)).assertExists()
         compose.onNodeWithText(text(R.string.app_instagram)).assertExists()
         compose.onNodeWithText(text(R.string.app_youtube)).assertExists()
+        compose.onNodeWithText(text(R.string.app_facebook)).assertExists()
+        compose.onNodeWithText(text(R.string.app_x)).assertExists()
         compose.runOnIdle { assertTrue(actions.isEmpty()) }
         compose.onNodeWithText(text(R.string.counter_reset)).performScrollTo().performClick()
         compose.runOnIdle { assertEquals(listOf(MothAction.ResetTally), actions) }

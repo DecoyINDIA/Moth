@@ -16,7 +16,7 @@ It does not replace [MEASUREMENT.md](MEASUREMENT.md), [PRIVACY.md](PRIVACY.md) o
 
 ## 1. What it is
 
-The Moth Tester is the Moth app plus one extra: an Android accessibility service. For **Instagram** (`com.instagram.android`) and **YouTube** (`com.google.android.youtube`) it keeps a tally of reels and Shorts. The tally appears in two places:
+The Moth Tester is the Moth app plus one extra: an Android accessibility service. For **Instagram** (`com.instagram.android`), **YouTube** (`com.google.android.youtube`), **Facebook** (`com.facebook.katana`) and **X** (`com.twitter.android`) it keeps a tally of reels, Shorts and full-screen videos. The tally appears in two places:
 
 - a small floating pill with the Moth mark
 - Moth's own **Counter** tab
@@ -84,7 +84,7 @@ A friends leaderboard is **not** built. It needs accounts and a server, and AGEN
    1. Open the Moth app info page.
    2. Use the three-dot menu and choose **Allow restricted settings**.
    3. Repeat step 3.
-5. Open Instagram Reels or YouTube Shorts. The pill appears at 0 as soon as a watched app is open, then counts as you swipe. Come back to Moth's **Counter** tab to see each app's count.
+5. Open Instagram Reels, YouTube Shorts, Facebook Reels or X's full-screen video feed. The pill appears at 0 as soon as a watched app is open, then counts as you swipe. Come back to Moth's **Counter** tab to see each app's count.
 
 **After installing an update, turn Moth Tester off and on again.** Replacing the APK while the service is on leaves Android listing it under "Crashed services". It still reads as on, but no events arrive, so no pill appears and nothing counts. This was reproduced on the API 36 emulator; `adb shell dumpsys accessibility | grep Crashed` shows it. The Counter card reads the enabled-services setting and cannot tell this state from a running service.
 
@@ -94,7 +94,7 @@ When any accessibility service is switched on, Android may add its own floating 
 
 How the pill behaves:
 
-- **Appears** when Instagram or YouTube is on screen, starting at 0. The accessibility service draws it as an accessibility overlay, so it needs no "display over other apps" permission.
+- **Appears** when Instagram, YouTube, Facebook or X is on screen, starting at 0. The accessibility service draws it as an accessibility overlay, so it needs no "display over other apps" permission.
 - **Shows the total** across all watched apps.
 - **Tap** opens a panel with:
   - each app's own count (for example `Instagram: 12` and `YouTube: 5`)
@@ -136,10 +136,10 @@ Other rules:
 - An event that spans several items is a list, not a pager page, and is ignored.
 - The item on screen when a pager first appears counts once.
 - The pager is identified by its view class name. A different class starts a new baseline.
-- The timing fallback applies to any view in a watched app that reports no signal, so scrolling YouTube's home feed can add to the tally.
+- The timing fallback applies to any view in a watched app that reports no signal, so scrolling YouTube's home feed can add to the tally. The same may happen in Facebook's or X's main feed if their lists report no positions; this is unverified.
 - Only `TYPE_VIEW_SCROLLED` events count. Window-state events only mark which app is on screen.
 
-X and every other app are not watched, so they are never counted. Apps other than the two watched ones are noticed only to know that the watched app was left.
+Every other app is not watched, so it is never counted. Apps other than the four watched ones are noticed only to know that the watched app was left. Facebook and X were added in MTH-030 with the same rule; no Facebook or X structural events have been captured, so how well the rule fits their pagers is unknown.
 
 ## 5. What it reads, logs and stores
 
@@ -159,7 +159,7 @@ Two more inputs:
 - It compares a window's class name with Moth's own `MainActivity`, so that Moth's window counts as leaving a watched app.
 - It reads the `DEFAULT_INPUT_METHOD` secure setting, so the keyboard is not mistaken for another app.
 
-It does not read text, content descriptions, nodes, handles, media or screenshots. For packages other than the two watched ones, it looks only at the package name of window changes.
+It does not read text, content descriptions, nodes, handles, media or screenshots. For packages other than the four watched ones, it looks only at the package name of window changes.
 
 | Surface | What goes there |
 |---|---|
@@ -183,7 +183,7 @@ Read the log with `adb logcat -d -s MothCalibration`. Do not paste screenshots o
 | Counting rule | `app/src/main/kotlin/com/moth/app/measurement/PagedReelTally.kt` |
 | Counter tab and setup card | `ui/MothSessionScreens.kt` (`TodayScreen`, `CounterPanel`, `TesterCounterSetup`) |
 | Accessibility button | `MainActivity.kt` (`openAccessibilitySettings`, `observationServiceOn`); `ui/MothSetupScreens.kt`; `ui/MothUiState.kt` (`MothPermissionsUi.testerAvailable/testerOn`, `MothAction.OpenAccessibilitySettings`, `MothAction.ResetTally`) |
-| Strings | `app/src/main/res/values/strings.xml` (`tester_*`, `counter_*`, `app_instagram`, `app_youtube`) and the capture resources above |
+| Strings | `app/src/main/res/values/strings.xml` (`tester_*`, `counter_*`, `app_instagram`, `app_youtube`, `app_facebook`, `app_x`) and the capture resources above |
 | Tests | JVM: `PagedReelTallyTest` (12) and `AppTalliesTest` (6) under `app/src/test/kotlin/com/moth/app/measurement/`. Compose: `MothSafetyUiTest` checks the Counter tab's total, per-app rows, Reset and the setup card with a synthetic tally |
 
 Guards that keep the tester from leaking into other variants:
@@ -228,7 +228,8 @@ Labels follow AGENTS.md: *implemented*, *verified*, *independently reviewed*, *d
 | Setup card on a fresh install, and its button opens Android's accessibility settings | Verified on the API 36 emulator after a fresh install of the trimmed capture APK, on both the second setup step and the Counter tab (MTH-029) |
 | Counter tab receives live counts from the service | Verified on the emulator: after the service was enabled and YouTube opened, the Counter tab showed a YouTube row and the "Reel counter is on" card. The count stayed 0 because YouTube did not load videos. A non-zero count and in-app Reset with a live service are **unverified**; the Compose test covers Reset with a synthetic tally |
 | Drag limit just below the camera cutout | Logic implemented and reviewed. On the emulator the cutout equals the status-bar height, so a taller real cutout is **unverified** |
-| Behavior on a physical phone, other OEM skins, other Instagram or YouTube versions | **Unverified.** Physical-device approval cannot come from a unit test or an agent review |
+| Facebook and X watched with the same rule | Implemented (MTH-030). Unit tests and the capture build pass. **No Facebook or X event captured; pill and counting over them unverified.** Neither app is installed on the emulator |
+| Behavior on a physical phone, other OEM skins, other Instagram, YouTube, Facebook or X versions | **Unverified.** Physical-device approval cannot come from a unit test or an agent review |
 | Real counting, city comparison, `BundledObservationProfiles` | **Disabled pending verification** |
 | Research with minors, store submission, production signing, a friends leaderboard backend | **Externally blocked.** Each needs separate authorization |
 
@@ -245,7 +246,7 @@ Each committed APK adds about 37 MB to the repository history, so commit one onl
 | No "Turn on the reel counter" card | An older APK was installed. Delete old downloads, uninstall Moth Tester, then install the file just downloaded. The card shows only while the service is off; when it is on, the Counter tab shows "Reel counter is on" at the bottom |
 | No pill and no count after an update | The service is under "Crashed services". Turn Moth Tester off and on in accessibility settings |
 | Service switch is greyed out or refuses | Android's restricted-settings protection: App info > three-dot menu > Allow restricted settings |
-| Pill never appears over Instagram or YouTube | The service is not on; or **Hide until next visit** was used (leave the app and return); or the app is not one of the two watched packages |
+| Pill never appears over a watched app | The service is not on; or **Hide until next visit** was used (leave the app and return); or the app is not one of the four watched packages (Facebook Lite and other variants are not watched) |
 | Count jumps while scrolling a home feed | The burst-timing fallback applies to any view in a watched app that reports no signal (see §4) |
 | Count goes up when swiping back on Shorts | Direction is unknown in the timing fallback |
 | Counts disappeared | The process or service was stopped. Counts are in memory only by design |
@@ -260,6 +261,7 @@ Each committed APK adds about 37 MB to the repository history, so commit one onl
 | MTH-027 | `cf09ef6`, `3af4665` | Pill shown at 0 as soon as a watched app opens. YouTube Shorts watched. Window-id baseline dropped (it is always -1 without content access). Distance and burst-timing fallbacks. First distributed APK |
 | MTH-028 | `f9a33de`, `4279f55` | Per-app tallies with a total pill and per-app panel. Counts kept across leave, switch and screen-off. Pill position kept and draggable to the cutout. Moth's own window hides the pill. Today card and onboarding row open Android's accessibility settings. Refreshed APK |
 | MTH-029 | see ledger | App trimmed to Counter, Compare and Settings. Live counts and Reset on the Counter tab. Two-step setup with the counter card. Timer, History, recaps, Activities, voice, feeds screen, troubleshooting, retention, export and the synthetic floating preview removed; the real pill stays |
+| MTH-030 | see ledger | Facebook (`com.facebook.katana`) and X (`com.twitter.android`) watched with the same counting rule; per-app labels; service and Counter text name all four apps |
 
 Owner reports that drove these changes:
 
@@ -268,13 +270,14 @@ Owner reports that drove these changes:
   - counts reset on quitting or switching apps
   - the pill could not be dragged to just under the camera
   - there was no in-app route to accessibility settings
+- MTH-030: the counter did not work on Facebook and X.
 - MTH-029:
   - no counter card or accessibility option was visible after a fresh install
   - the app had too many unnecessary options for "counting the reel, comparing, making a leaderboard, and comparing it with friends"
 
 ## 12. Open items
 
-- Capture real Instagram and YouTube Shorts structural events on a physical phone. Tighten or replace the burst-timing fallback from that evidence.
+- Capture real Instagram, YouTube Shorts, Facebook Reels and X video structural events on a physical phone. Tighten or replace the burst-timing fallback from that evidence.
 - Confirm the drag limit and pill placement on a phone with a real camera cutout.
 - Add unit coverage for the `TesterCalibration` glue and `pillTopLimit`.
 - Accepted as non-blocking in review:
