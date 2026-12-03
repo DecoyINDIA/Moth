@@ -16,7 +16,7 @@ It does not replace [MEASUREMENT.md](MEASUREMENT.md), [PRIVACY.md](PRIVACY.md) o
 
 ## 1. What it is
 
-The Moth Tester is the Moth app plus one extra: an Android accessibility service. For **Instagram** (`com.instagram.android`) and **YouTube** (`com.google.android.youtube`) it keeps a tally of reels and Shorts. The tally appears in two places:
+The Moth Tester is the Moth app plus one extra: an Android accessibility service. For **Instagram** (`com.instagram.android`), **YouTube** (`com.google.android.youtube`), **Facebook** (`com.facebook.katana`), **Threads** (`com.instagram.barcelona`) and **X** (`com.twitter.android`) it keeps a tally of reels, Shorts and full-screen short videos. The list lives in `TesterApps` (MTH-030). Ordinary list feeds, such as the Threads or X home timeline, are not counted: the rule counts full-screen pager pages only (see §4). The tally appears in two places:
 
 - a small floating pill with the Moth mark
 - Moth's own **Counter** tab
@@ -94,7 +94,7 @@ When any accessibility service is switched on, Android may add its own floating 
 
 How the pill behaves:
 
-- **Appears** when Instagram or YouTube is on screen, starting at 0. The accessibility service draws it as an accessibility overlay, so it needs no "display over other apps" permission.
+- **Appears** when a watched app (Instagram, YouTube, Facebook, Threads or X) is on screen, starting at 0. The accessibility service draws it as an accessibility overlay, so it needs no "display over other apps" permission.
 - **Shows the total** across all watched apps.
 - **Tap** opens a panel with:
   - each app's own count (for example `Instagram: 12` and `YouTube: 5`)
@@ -136,7 +136,7 @@ Other rules:
 - An event that spans several items is a list, not a pager page, and is ignored.
 - The item on screen when a pager first appears counts once.
 - The pager is identified by its view class name. A different class starts a new baseline.
-- The timing fallback applies to any view in a watched app that reports no signal, so scrolling YouTube's home feed can add to the tally.
+- The timing fallback applies to any view in a watched app that reports no signal, so scrolling YouTube's home feed, or any index-less feed in Facebook, Threads or X, can add to the tally.
 - Only `TYPE_VIEW_SCROLLED` events count. Window-state events only mark which app is on screen.
 
 X and every other app are not watched, so they are never counted. Apps other than the two watched ones are noticed only to know that the watched app was left.
@@ -245,7 +245,8 @@ Each committed APK adds about 37 MB to the repository history, so commit one onl
 | No "Turn on the reel counter" card | An older APK was installed. Delete old downloads, uninstall Moth Tester, then install the file just downloaded. The card shows only while the service is off; when it is on, the Counter tab shows "Reel counter is on" at the bottom |
 | No pill and no count after an update | The service is under "Crashed services". Turn Moth Tester off and on in accessibility settings |
 | Service switch is greyed out or refuses | Android's restricted-settings protection: App info > three-dot menu > Allow restricted settings |
-| Pill never appears over Instagram or YouTube | The service is not on; or **Hide until next visit** was used (leave the app and return); or the app is not one of the two watched packages |
+| Pill never appears over a watched app | The service is not on; or **Hide until next visit** was used (leave the app and return); or the app is not one of the five watched packages (a Facebook Lite, X Lite or other clone has a different package) |
+| Pill shows over Threads or X but stays at 0 on the home feed | Expected: a timeline reports several items per scroll and is a list, not a pager. Only full-screen video viewers count, and those are unverified for these apps |
 | Count jumps while scrolling a home feed | The burst-timing fallback applies to any view in a watched app that reports no signal (see §4) |
 | Count goes up when swiping back on Shorts | Direction is unknown in the timing fallback |
 | Counts disappeared | The process or service was stopped. Counts are in memory only by design |
@@ -259,6 +260,7 @@ Each committed APK adds about 37 MB to the repository history, so commit one onl
 | MTH-026 | `2fc527a` | Focus timer keeps running through screen lock. Capture build and an unverified Instagram reel tally in a floating pill. Compact pill at the vertical middle |
 | MTH-027 | `cf09ef6`, `3af4665` | Pill shown at 0 as soon as a watched app opens. YouTube Shorts watched. Window-id baseline dropped (it is always -1 without content access). Distance and burst-timing fallbacks. First distributed APK |
 | MTH-028 | `f9a33de`, `4279f55` | Per-app tallies with a total pill and per-app panel. Counts kept across leave, switch and screen-off. Pill position kept and draggable to the cutout. Moth's own window hides the pill. Today card and onboarding row open Android's accessibility settings. Refreshed APK |
+| MTH-030 | see ledger | Facebook, Threads and X added as watched apps with their own Counter rows and pill lines. Same pager rule, no new capability or content access |
 | MTH-029 | see ledger | App trimmed to Counter, Compare and Settings. Live counts and Reset on the Counter tab. Two-step setup with the counter card. Timer, History, recaps, Activities, voice, feeds screen, troubleshooting, retention, export and the synthetic floating preview removed; the real pill stays |
 
 Owner reports that drove these changes:

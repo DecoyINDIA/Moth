@@ -15,11 +15,10 @@ import com.moth.app.MainActivity
 import com.moth.app.MothApplication
 import com.moth.app.R
 import com.moth.app.ui.AgeBand
-import com.moth.core.FeedId
 import java.text.NumberFormat
 
 /**
- * Local capture build only. For Instagram and YouTube it reads Android structure (event kind, window
+ * Local capture build only. For the apps in [TesterApps] it reads Android structure (event kind, window
  * class name, list indexes, scroll distance) and keeps an UNVERIFIED reel/short tally per app, shown as
  * a total in a small floating pill. It never touches event text, descriptions, nodes or screen content,
  * stores nothing and sends nothing. For every other app it looks only at the package name of a window
@@ -29,8 +28,7 @@ import java.text.NumberFormat
  */
 internal object TesterCalibration {
     private const val TAG = "MothCalibration"
-    private const val YOUTUBE = "com.google.android.youtube"
-    private val watched = setOf(FeedId.INSTAGRAM_REELS.packageName, YOUTUBE)
+    private val watched = TesterApps.watched
     // "android" raises system dialogs (for example "app isn't responding") over the current app.
     private val systemOverlays = setOf("com.android.systemui", "android")
     private val identifier = Regex("[A-Za-z_][A-Za-z0-9_.$]{0,255}")
@@ -147,7 +145,7 @@ internal object TesterCalibration {
     }
 
     private fun label(host: AccessibilityService, packageName: String) =
-        host.getString(if (packageName == YOUTUBE) R.string.app_youtube else R.string.app_instagram)
+        TesterApps.label(packageName)?.let { host.getString(it) } ?: packageName
 
     /** System UI and dialogs, the keyboard and Moth's own pill open over the watched app without leaving it. */
     private fun isTransient(host: AccessibilityService, packageName: String): Boolean {

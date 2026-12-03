@@ -25,6 +25,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.moth.app.R
+import com.moth.app.measurement.TesterApps
 import java.text.NumberFormat
 
 /** Local tester build only: explains the counter and opens Android's accessibility settings. */
@@ -96,11 +97,8 @@ private fun CounterPanel(tally: List<Pair<String, Long>>, onAction: (MothAction)
 }
 
 @Composable
-private fun appLabel(packageName: String): String = when (packageName) {
-    "com.instagram.android" -> stringResource(R.string.app_instagram)
-    "com.google.android.youtube" -> stringResource(R.string.app_youtube)
-    else -> packageName
-}
+private fun appLabel(packageName: String): String =
+    TesterApps.label(packageName)?.let { stringResource(it) } ?: packageName
 
 @Composable
 internal fun SessionPanel(content: @Composable ColumnScope.() -> Unit) {
