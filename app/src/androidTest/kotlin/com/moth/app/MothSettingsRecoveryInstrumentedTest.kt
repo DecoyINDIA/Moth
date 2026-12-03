@@ -16,12 +16,13 @@ import com.moth.app.data.HistorySnapshot
 import com.moth.app.data.PreferencesRepository
 import com.moth.app.data.SavedPreferences
 import com.moth.app.ui.AgeBand
+import com.moth.app.ui.CityChoice
+import com.moth.app.ui.OverlayEdge
 import com.moth.app.ui.LabScenario
 import com.moth.app.ui.LabStatus
 import com.moth.app.ui.MothAction
 import com.moth.app.ui.MothPreferencesUi
 import com.moth.app.ui.MothUiState
-import com.moth.app.ui.TimerPhase
 import com.moth.core.MeasurementKind
 import com.moth.core.SessionRecord
 import java.io.File
@@ -72,7 +73,8 @@ import org.junit.runner.RunWith
  * Each raw file mutation requires the exact prior phase's nonce, revision, process replacement,
  * settings hash, ciphertext hash and generated records. No clock, owner, production hook or
  * storage implementation is substituted. Success explicitly erases the owned fixture and
- * verifies a new real manual timer. Failure retains generated state on the disposable AVD.
+ * verifies that normal settings work again with empty history. Failure retains generated state
+ * on the disposable AVD.
  */
 @RunWith(AndroidJUnit4::class)
 class MothSettingsRecoveryInstrumentedTest {
@@ -129,7 +131,7 @@ class MothSettingsRecoveryInstrumentedTest {
                 scenario.close()
             }
             // An observable rejection also drains lifecycle commands from close().
-            assertLocked(expectNotice(MothAction.StartTimer, R.string.notice_settings_unreadable))
+            assertLocked(expectNotice(MothAction.SetCity(CityChoice.LONDON), R.string.notice_settings_unreadable))
         }
         if (deniedParent) withDeniedOwnedHistoryParent(prepared, verifyOwner) else verifyOwner()
         assertOriginalHistory(prepared)
@@ -171,7 +173,7 @@ class MothSettingsRecoveryInstrumentedTest {
                 assertLocked(model.state.value)
             }
             resetAndVerifyEmpty()
-            verifyNewManualTimerHasNoOldPrefix(locked)
+            verifyNormalSettingsWithoutOldHistory()
             resetAndVerifyEmpty()
             assertTrue("Refusing to remove an unmatched fixture marker",
                 readOwnedMarker(request, "LOCKED") == locked)
@@ -185,34 +187,14 @@ class MothSettingsRecoveryInstrumentedTest {
     private fun verifyBlockedActionsAndRetry(marker: Marker, historyAccessDenied: Boolean = false) {
         val originalUi = model.state.value.preferences
         listOf(
-            MothAction.SetRetentionDays(30), MothAction.CompleteOnboarding,
-            MothAction.SetAgeBand(AgeBand.ADULT_18_24), MothAction.StartTimer,
-            MothAction.RunComparisonLab(LabScenario.LIVE), MothAction.ExportData,
+            MothAction.SetOverlayEdge(OverlayEdge.LEFT), MothAction.CompleteOnboarding,
+            MothAction.SetAgeBand(AgeBand.ADULT_18_24), MothAction.SetCity(CityChoice.LONDON),
+            MothAction.RunComparisonLab(LabScenario.LIVE), MothAction.ResetTally,
         ).forEach { action ->
             val denied = expectNotice(action, R.string.notice_settings_unreadable)
             assertLocked(denied)
             assertEquals("Unverified settings cannot be rewritten through ordinary actions", originalUi, denied.preferences)
             if (historyAccessDenied) assertMissingPolicy()
-        }
-
-        val outputDirectory = File(application.cacheDir, "moth-settings-output-${marker.request.nonce}")
-        assertTrue("Refusing an existing output fixture", outputDirectory.mkdir())
-        val output = File(outputDirectory, "blocked-export.json")
-        assertTrue(output.createNewFile())
-        val sentinel = "MOTH OWNED OUTPUT ${marker.request.nonce}".toByteArray(Charsets.UTF_8)
-        writeSynced(output, sentinel)
-        try {
-            clearNotice()
-            val denied = observeWhile({ instrumentation.runOnMainSync { model.exportTo(Uri.fromFile(output)) } }) {
-                it.notice == application.getString(R.string.notice_settings_unreadable)
-            }
-            assertLocked(denied)
-            assertArrayEquals("A blocked export must not touch its selected output", sentinel, output.readBytes())
-        } finally {
-            assertEquals(application.cacheDir.canonicalFile, outputDirectory.canonicalFile.parentFile)
-            assertEquals(setOf(output.name), requireNotNull(outputDirectory.list()).toSet())
-            assertTrue(output.delete())
-            assertTrue(outputDirectory.delete())
         }
 
         val retry = expectNotice(MothAction.RetrySettings, R.string.notice_settings_unreadable)
@@ -221,28 +203,16 @@ class MothSettingsRecoveryInstrumentedTest {
         if (historyAccessDenied) assertMissingPolicy() else assertOriginalHistory(marker)
     }
 
-    private fun verifyNewManualTimerHasNoOldPrefix(marker: Marker) {
+    private fun verifyNormalSettingsWithoutOldHistory() {
         actAndAwait(MothAction.SetAgeBand(AgeBand.ADULT_18_24)) { it.preferences.ageBand == AgeBand.ADULT_18_24 }
         actAndAwait(MothAction.SetReducedMotion(true)) { it.preferences.reducedMotion }
         actAndAwait(MothAction.SetHaptics(false)) { !it.preferences.haptics }
         actAndAwait(MothAction.CompleteOnboarding) { it.preferences.onboardingCompleted }
-        val running = actAndAwait(MothAction.StartTimer) {
-            it.timer.phase == TimerPhase.RUNNING && it.timer.elapsedSeconds >= 1
-        }
-        actAndAwait(MothAction.PauseTimer) { it.timer.phase == TimerPhase.PAUSED }
+        actAndAwait(MothAction.SetCity(CityChoice.LONDON)) { it.comparison.city == CityChoice.LONDON }
         awaitNormalActorBarrier()
-        val checkpoint = requireNotNull(readHistory().active)
-        assertEquals(MeasurementKind.MANUAL, checkpoint.kind)
-        assertEquals(requireNotNull(running.timer.startedAtEpochMillis), checkpoint.startedAt.toEpochMilli())
-        assertTrue(checkpoint.measuredDurationMs >= 1_000L)
-        assertFalse(checkpoint.id in expectedHistory(marker).entries.map { it.record.id })
-        actAndAwait(MothAction.FinishTimer) { it.timer.phase == TimerPhase.IDLE && it.sessions.size == 1 }
-        awaitNormalActorBarrier()
-        val finished = readHistory()
-        assertNull(finished.active)
-        assertNull(finished.observedActive)
-        assertEquals(checkpoint.id, finished.entries.single().record.id)
-        assertEquals(checkpoint.measuredDurationMs, finished.entries.single().record.measuredDurationMs)
+        assertEquals(HistorySnapshot(), readHistory())
+        assertEquals(AgeBand.ADULT_18_24, readPreferences().ui.ageBand)
+        assertEquals(CityChoice.LONDON, readPreferences().city)
         assertFalse(model.state.value.settingsRecoveryRequired)
         assertFalse(model.state.value.historyUnavailable)
     }
@@ -360,12 +330,6 @@ class MothSettingsRecoveryInstrumentedTest {
         assertFalse(state.isLoading)
         assertTrue("Unreadable policy must require explicit recovery", state.settingsRecoveryRequired)
         assertTrue("History must stay closed while its policy is unverified", state.historyUnavailable)
-        assertTrue(state.sessions.isEmpty())
-        assertEquals(TimerPhase.IDLE, state.timer.phase)
-        assertNull(state.timer.startedAtEpochMillis)
-        assertEquals(0L, state.timer.elapsedSeconds)
-        assertFalse(state.exportBusy)
-        assertFalse(state.overlayPreviewShowing)
         assertEquals(LabStatus.IDLE, state.comparison.labStatus)
         assertNull(state.comparison.labBandLower)
         assertNull(state.comparison.labBandUpper)
@@ -435,12 +399,10 @@ class MothSettingsRecoveryInstrumentedTest {
         clearNotice()
         val reset = actAndAwait(MothAction.DeleteAllData) {
             !it.settingsRecoveryRequired && !it.historyUnavailable && it.preferences == MothPreferencesUi() &&
-                it.sessions.isEmpty() && it.timer.phase == TimerPhase.IDLE &&
                 it.notice == application.getString(R.string.notice_deleted)
         }
         assertEquals(HistorySnapshot(), readHistory())
         assertEquals(SavedPreferences(), readPreferences())
-        assertFalse(reset.exportBusy)
     }
 
     private fun launchOwner(): ActivityScenario<MainActivity> {

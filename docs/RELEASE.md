@@ -177,3 +177,7 @@ The completed runtime advisory query covers 131 resolved Android runtime/optiona
 - [Measurement](MEASUREMENT.md), [privacy](PRIVACY.md), [security](SECURITY.md), [compliance](COMPLIANCE.md), [performance](PERFORMANCE.md), [testing](TESTING.md), [known limitations](KNOWN_LIMITATIONS.md).
 
 Toolchain source references checked during foundation work: [AGP compatibility](https://developer.android.com/build/releases/agp-9-3-0-release-notes), [Kotlin compatibility](https://kotlinlang.org/docs/gradle-configure-project.html), [Compose BOM](https://developer.android.com/develop/ui/compose/bom), [DataStore](https://developer.android.com/jetpack/androidx/releases/datastore) and [AndroidX versions](https://developer.android.com/jetpack/androidx/versions). The pinned files and actual build record determine what was used; these links are not claims that a later dependency release was tested.
+
+## Moth Tester APK
+
+`dist/Moth-Tester.apk` is a debug-signed `localCapture` build, committed at the owner's request so it can be installed on a phone. It is not a release artifact. It is not production-signed or store-submitted, and it does not satisfy any release gate. See [MOTH_TESTER.md](MOTH_TESTER.md#9-distribution-and-its-limits).

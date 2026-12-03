@@ -20,11 +20,7 @@ enum class VoicePack(val tag: String) {
     TAGLISH("fil-PH"), ENGLISH_UK("en-GB"), SPANISH_MX("es-MX")
 }
 enum class ActivityKind { READ, MUSIC, GAME, CREATE, LEARN, WALK, REST, FRIENDS }
-enum class MetricKind { MANUAL_TIME, APP_TIME, FEED_TIME }
-enum class TimerPhase { IDLE, RUNNING, PAUSED }
-enum class FeedKind { INSTAGRAM_REELS, X }
-enum class CapabilityStatus { UNVERIFIED, AVAILABLE, DISABLED, PERMISSION_REQUIRED, UNSUPPORTED }
-enum class PermissionKind { ACCESSIBILITY, USAGE_ACCESS, OVERLAY }
+enum class PermissionKind { ACCESSIBILITY }
 enum class OverlayEdge { LEFT, CENTER, RIGHT }
 enum class ComparisonStatus { RELEASE_GATED, OFF, LOADING, AVAILABLE, SPARSE, STALE, OFFLINE, ERROR }
 enum class LabScenario { LIVE, SPARSE, STALE, OFFLINE }
@@ -50,6 +46,7 @@ data class MothPreferencesUi(
     val overlayEdge: OverlayEdge = OverlayEdge.CENTER,
 )
 
+/** Persisted activity choices from earlier builds; kept in storage, no longer shown. */
 data class MothActivityUi(
     val kind: ActivityKind,
     val minutes: Int,
@@ -67,35 +64,7 @@ val DefaultMothActivities = listOf(
     MothActivityUi(ActivityKind.FRIENDS, 10),
 )
 
-data class MothTimerUi(
-    val phase: TimerPhase = TimerPhase.IDLE,
-    val elapsedSeconds: Long = 0,
-    val metric: MetricKind = MetricKind.MANUAL_TIME,
-    val startedAtEpochMillis: Long? = null,
-)
-
-data class MothSessionUi(
-    val id: String,
-    val startedAtEpochMillis: Long,
-    val durationSeconds: Long,
-    val metric: MetricKind,
-    val feed: FeedKind? = null,
-    val itemCount: Int? = null,
-    val interrupted: Boolean = false,
-    val markedUseful: Boolean = false,
-)
-
-data class MothFeedUi(
-    val kind: FeedKind,
-    val status: CapabilityStatus = CapabilityStatus.UNVERIFIED,
-    val enabled: Boolean = false,
-    val detectorVersion: String = "0.1.0",
-)
-
 data class MothPermissionsUi(
-    val accessibilityConnected: Boolean = false,
-    val usageAccess: Boolean = false,
-    val overlayGranted: Boolean = false,
     /** True only in the local tester build, where the observation service is enabled in its manifest. */
     val testerAvailable: Boolean = false,
     /** The tester's accessibility service is switched on in Android's accessibility settings. */
@@ -122,14 +91,10 @@ data class MothComparisonUi(
 data class MothUiState(
     val isLoading: Boolean = false,
     val preferences: MothPreferencesUi = MothPreferencesUi(),
-    val timer: MothTimerUi = MothTimerUi(),
-    val sessions: List<MothSessionUi> = emptyList(),
-    val activities: List<MothActivityUi> = DefaultMothActivities,
-    val feeds: List<MothFeedUi> = FeedKind.entries.map { MothFeedUi(it) },
     val permissions: MothPermissionsUi = MothPermissionsUi(),
+    /** Unverified tester counts per app (package name, count), in memory only; empty without the tester. */
+    val tally: List<Pair<String, Long>> = emptyList(),
     val comparison: MothComparisonUi = MothComparisonUi(),
-    val overlayPreviewShowing: Boolean = false,
-    val exportBusy: Boolean = false,
     val thirdPartyNotices: String? = null,
     val noticesLoading: Boolean = false,
     val noticesError: Boolean = false,
@@ -143,35 +108,22 @@ sealed interface MothAction {
     data object CompleteOnboarding : MothAction
     data class SetAgeBand(val value: AgeBand) : MothAction
     data class SetResidence(val value: ResidenceRegion) : MothAction
-    data class SetVoicePack(val value: VoicePack) : MothAction
-    data class SetTone(val value: MothTone) : MothAction
     data class SetTheme(val value: MothTheme) : MothAction
     data class SetReducedMotion(val value: Boolean) : MothAction
     data class SetHaptics(val value: Boolean) : MothAction
-    data class SetRetentionDays(val value: Int) : MothAction
-    data class SetActivitySelected(val kind: ActivityKind, val value: Boolean) : MothAction
-    data class SetActivityMinutes(val kind: ActivityKind, val minutes: Int) : MothAction
-    data class SetSessionUseful(val id: String, val value: Boolean) : MothAction
-    data class DeleteSession(val id: String) : MothAction
-    data object StartTimer : MothAction
-    data object PauseTimer : MothAction
-    data object ResumeTimer : MothAction
-    data object FinishTimer : MothAction
-    data class SetFeedEnabled(val kind: FeedKind, val value: Boolean) : MothAction
     data class OpenPermissionSettings(val kind: PermissionKind) : MothAction
     data object RefreshPermissions : MothAction
     data object OpenAccessibilitySettings : MothAction
+    /** Clears the unverified tester counts. */
+    data object ResetTally : MothAction
     data class SetOverlayTime(val value: Boolean) : MothAction
     data class SetOverlayCount(val value: Boolean) : MothAction
     data class SetOverlayComparison(val value: Boolean) : MothAction
     data class SetOverlayEdge(val value: OverlayEdge) : MothAction
-    data object ShowOverlayPreview : MothAction
-    data object HideOverlayPreview : MothAction
     data class SetCity(val value: CityChoice) : MothAction
     data class RunComparisonLab(val scenario: LabScenario) : MothAction
     data object StopComparisonLab : MothAction
     data class SetLabMinutes(val value: Int) : MothAction
-    data object ExportData : MothAction
     data object DeleteAllData : MothAction
     data object LoadThirdPartyNotices : MothAction
     data object RetrySettings : MothAction

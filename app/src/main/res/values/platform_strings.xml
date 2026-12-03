@@ -3,34 +3,14 @@
     <string name="notice_history_unreadable">Moth could not safely open or update saved history. Further history changes are locked. You can reset history with Delete local data in Privacy.</string>
     <string name="notice_save_failed">This change could not be saved. Please try again.</string>
     <string name="notice_settings_retry_failed">The privacy change is still unfinished. History stays closed. Try again or reset Moth.</string>
-    <string name="notice_history_off">History is off. This manual session will not be saved.</string>
-    <string name="notice_history_enabled">History is on for new sessions. The timer was reset so earlier unsaved time stays unsaved.</string>
     <string name="notice_recovered">An interrupted session was recovered up to its last saved checkpoint. Unobserved time was not added.</string>
-    <string name="notice_manual_paused">Manual time paused when Moth left the screen. Resume when you want.</string>
     <string name="notice_unsupported_age">Moth offers information only for this age group.</string>
-    <string name="notice_detector_unverified">This feed has not passed device validation. Measurement remains off.</string>
     <string name="notice_permission_unneeded">This build does not need that permission because its feed detectors are not yet verified.</string>
-    <string name="notice_exported">Your history was exported to the location you chose.</string>
-    <string name="notice_export_failed">The export could not be written. Your local history is unchanged.</string>
-    <string name="notice_deleted">Local history and preferences were deleted. Any copies you exported stay where you saved them.</string>
+    <string name="notice_deleted">Local history and preferences were deleted.</string>
     <string name="notice_delete_partial">Session history was deleted, but settings could not be reset. Use Reset Moth to finish.</string>
-    <string name="notice_retention_partial">History was deleted and the timer was reset, but the history setting could not be saved. Settings are closed until you retry or reset Moth.</string>
     <string name="notice_delete_failed">Moth could not confirm deletion. History is locked against further changes. Try Delete local data again.</string>
     <string name="notice_lab_only">The synthetic comparison lab is available only in the separate lab build.</string>
     <string name="notice_lab_cleanup_pending">The synthetic service did not confirm cleanup. The temporary fixture expires automatically; no personal history was sent.</string>
-    <string name="overlay_synthetic_title">Synthetic example</string>
-    <string name="overlay_sample_badge">Sample</string>
-    <string name="overlay_fixture_reels">%1$s sample reels</string>
-    <string name="overlay_try_milestone">Try %1$s reels</string>
-    <string name="overlay_reset_sample">Reset sample count</string>
-    <string name="overlay_city_short">City</string>
-    <string name="overlay_fixture_time">%1$d min</string>
-    <string name="overlay_fixture_city">City comparison unavailable</string>
-    <string name="overlay_paused">Paused</string>
-    <string name="overlay_pause_action">Pause</string>
-    <string name="overlay_resume_action">Resume</string>
-    <string name="overlay_close_action">Hide</string>
-    <string name="overlay_drag_handle">Show preview details and controls. Drag to move the pill.</string>
     <!-- Retained for the inactive observation service until MTH-006/policy review decides final metadata. -->
     <string name="service_name" tools:ignore="UnusedResources">Moth feed measurement</string>
     <string name="service_description" tools:ignore="UnusedResources">Moth can measure supported feed structure only after device and policy validation. This build has no approved feed detectors and does not observe feed content or perform actions.</string>

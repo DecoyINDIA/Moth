@@ -35,12 +35,10 @@ import com.moth.app.data.HistorySnapshot
 import com.moth.app.data.PreferencesRepository
 import com.moth.app.data.SavedPreferences
 import com.moth.app.ui.AgeBand
-import com.moth.app.ui.DefaultMothActivities
 import com.moth.app.ui.MothAction
 import com.moth.app.ui.MothPreferencesUi
 import com.moth.app.ui.MothTheme
 import com.moth.app.ui.MothUiState
-import com.moth.app.ui.TimerPhase
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -77,7 +75,7 @@ class MothAppearanceInstrumentedTest {
     private var ownsFixture = false
     private val captures = JSONArray()
     private val tabRole = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
-    private val tabs = listOf(R.string.today_tab, R.string.history_tab, R.string.activities_tab, R.string.settings_tab)
+    private val tabs = listOf(R.string.today_tab, R.string.compare_tab, R.string.settings_tab)
 
     @Before fun requireOwnedColdEmulatorBeforeLaunchingTheActualActivity() {
         val args = InstrumentationRegistry.getArguments()
@@ -100,8 +98,7 @@ class MothAppearanceInstrumentedTest {
         scenario.onActivity { activity = it; model = (it.application as MothApplication).model }
         val initial = awaitState { !it.isLoading }
         assertTrue("Refusing a configured or unavailable owner",
-            initial.preferences == MothPreferencesUi() && initial.activities == DefaultMothActivities &&
-                initial.sessions.isEmpty() && initial.timer.phase == TimerPhase.IDLE &&
+            initial.preferences == MothPreferencesUi() &&
                 !initial.settingsRecoveryRequired && !initial.historyUnavailable)
         assertActualConfiguration()
         ownsFixture = true
@@ -114,7 +111,7 @@ class MothAppearanceInstrumentedTest {
         awaitActorBarrier()
         assertEquals(null, model.state.value.notice)
         act(MothAction.CompleteOnboarding) { it.preferences.onboardingCompleted }
-        awaitDestination(R.string.manual_timer_title)
+        awaitDestination(R.string.counter_title)
     }
 
     @After fun removeOnlyOwnedApplicationData() {
@@ -122,8 +119,7 @@ class MothAppearanceInstrumentedTest {
             if (ownsFixture) {
                 act(MothAction.SetHaptics(false)) { !it.preferences.haptics }
                 act(MothAction.DeleteAllData) {
-                    it.preferences == MothPreferencesUi() && it.sessions.isEmpty() &&
-                        it.timer.phase == TimerPhase.IDLE && !it.settingsRecoveryRequired && !it.historyUnavailable
+                    it.preferences == MothPreferencesUi() && !it.settingsRecoveryRequired && !it.historyUnavailable
                 }
                 assertTrue(readHistory() == HistorySnapshot())
                 assertTrue(readPreferences() == SavedPreferences())
@@ -137,10 +133,9 @@ class MothAppearanceInstrumentedTest {
 
     @Test fun narrowLargeTextNavigationAndNativeAppearanceRemainUsable() {
         for ((tab, destination) in listOf(
-            R.string.history_tab to R.string.history_title,
-            R.string.activities_tab to R.string.activities_title,
+            R.string.compare_tab to R.string.city_title,
             R.string.settings_tab to R.string.settings_title,
-            R.string.today_tab to R.string.manual_timer_title,
+            R.string.today_tab to R.string.counter_title,
         )) {
             clickTab(tab)
             awaitDestination(destination)
@@ -150,8 +145,6 @@ class MothAppearanceInstrumentedTest {
         captureNativeWindow(MothTheme.DARK, "moth-appearance-dark.png")
         chooseAppearance(MothTheme.LIGHT, R.string.theme_light)
         captureNativeWindow(MothTheme.LIGHT, "moth-appearance-light.png")
-        assertTrue(model.state.value.sessions.isEmpty())
-        assertEquals(TimerPhase.IDLE, model.state.value.timer.phase)
         assertTrue(readHistory() == HistorySnapshot())
 
         val metadata = JSONObject().put("purpose", "owned API36 actual-window appearance check")
@@ -188,8 +181,8 @@ class MothAppearanceInstrumentedTest {
         ui.onNodeWithContentDescription(text(R.string.back_label)).performClick()
         awaitDestination(R.string.settings_title)
         clickTab(R.string.today_tab)
-        awaitDestination(R.string.manual_timer_title)
-        ui.onNodeWithText(text(R.string.timer_start)).performScrollTo().assertIsDisplayed().assertHasClickAction()
+        awaitDestination(R.string.counter_title)
+        ui.onNodeWithText(text(R.string.floating_bar)).performScrollTo().assertIsDisplayed().assertHasClickAction()
         ui.waitForIdle()
         assertActualConfiguration()
         assertTabGeometryAndLabels()

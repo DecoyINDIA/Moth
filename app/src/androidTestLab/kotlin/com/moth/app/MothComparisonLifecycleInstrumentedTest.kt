@@ -6,7 +6,10 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -21,13 +24,11 @@ import com.moth.app.data.PreferencesRepository
 import com.moth.app.data.SavedPreferences
 import com.moth.app.ui.AgeBand
 import com.moth.app.ui.ComparisonStatus
-import com.moth.app.ui.DefaultMothActivities
 import com.moth.app.ui.LabScenario
 import com.moth.app.ui.LabStatus
 import com.moth.app.ui.MothAction
 import com.moth.app.ui.MothPreferencesUi
 import com.moth.app.ui.MothUiState
-import com.moth.app.ui.TimerPhase
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.TimeoutCancellationException
@@ -59,9 +60,6 @@ class MothComparisonLifecycleInstrumentedTest {
         model = application.model
         val initial = awaitState { !it.isLoading }
         assertTrue("Refusing configured settings", initial.preferences == MothPreferencesUi())
-        assertTrue("Refusing configured activities", initial.activities == DefaultMothActivities)
-        assertTrue("Refusing existing sessions", initial.sessions.isEmpty())
-        assertTrue("Refusing an existing timer", initial.timer.phase == TimerPhase.IDLE)
         assertTrue("The lab flavor must expose its explicitly synthetic controls", initial.comparison.labAvailable)
         assertTrue("Refusing existing persisted history", runBlocking { EncryptedHistory(application).read() } == HistorySnapshot())
         assertTrue("Refusing existing persisted settings", runBlocking { PreferencesRepository(application).read() } == SavedPreferences())
@@ -82,7 +80,7 @@ class MothComparisonLifecycleInstrumentedTest {
             dispatch(MothAction.StopComparisonLab)
             act(MothAction.SetHaptics(false)) { !it.preferences.haptics }
             act(MothAction.DeleteAllData) {
-                it.preferences == MothPreferencesUi() && it.sessions.isEmpty() && it.timer.phase == TimerPhase.IDLE
+                it.preferences == MothPreferencesUi()
             }
         }
         // Two explicitly named own-app PNGs remain in cache for CI evidence collection only.
@@ -107,11 +105,11 @@ class MothComparisonLifecycleInstrumentedTest {
         assertNoRestartAcrossOneCadence()
 
         runFromUi()
-        ui.onNodeWithContentDescription(text(R.string.back_label)).performClick()
-        // Back changes Compose-owned navigation. Drive its pending frame/disposal before
+        clickTab(R.string.today_tab)
+        // A tab change is Compose-owned navigation. Drive its pending frame/disposal before
         // waiting on the controller Flow; the Compose test clock is not driven by runBlocking.
         ui.waitForIdle()
-        ui.onNodeWithText(text(R.string.manual_timer_title)).assertExists()
+        ui.onNodeWithText(text(R.string.counter_title)).assertExists()
         ui.onNodeWithText(text(R.string.lab_run)).assertDoesNotExist()
         awaitState("Leaving City must stop its live fixture") { it.comparison.labStatus == LabStatus.IDLE }
         awaitActorBarrier()
@@ -177,7 +175,7 @@ class MothComparisonLifecycleInstrumentedTest {
     }
 
     private fun openCityScreen() {
-        ui.onNodeWithText(text(R.string.city_comparison)).performScrollTo().performClick()
+        clickTab(R.string.compare_tab)
         try {
             ui.waitUntil(5_000) {
                 ui.onAllNodesWithText(text(R.string.lab_run)).fetchSemanticsNodes().size == 1
@@ -185,6 +183,10 @@ class MothComparisonLifecycleInstrumentedTest {
             ui.onNodeWithText(text(R.string.city_title)).assertExists()
         } catch (failure: ComposeTimeoutException) { cityNavigationFailed(failure) }
         catch (failure: AssertionError) { cityNavigationFailed(failure) }
+    }
+
+    private fun clickTab(label: Int) {
+        ui.onNode(hasText(text(label)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
     }
 
     private fun cityNavigationFailed(failure: Throwable): Nothing {
@@ -225,8 +227,6 @@ class MothComparisonLifecycleInstrumentedTest {
     }
 
     private fun assertNoPersonalHistory() {
-        assertTrue(model.state.value.sessions.isEmpty())
-        assertEquals(TimerPhase.IDLE, model.state.value.timer.phase)
         assertEquals(HistorySnapshot(), runBlocking { EncryptedHistory(application).read() })
     }
 

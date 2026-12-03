@@ -63,3 +63,7 @@ Checked 2026-12-01 against official Android documentation:
 - [WindowManager accessibility overlay type](https://developer.android.com/reference/android/view/WindowManager.LayoutParams#TYPE_ACCESSIBILITY_OVERLAY).
 
 These API references establish available mechanisms, not Google Play approval for Moth's intended use. The separate platform/privacy/legal and real-device gates remain mandatory.
+
+## Moth Tester (capture build)
+
+The owner-directed `capture` build enables an accessibility service for a local, unverified reel and Shorts tally. It is not an approved detector profile. `BundledObservationProfiles` stays empty and the gates above are unchanged. Its reads, logs, guards and evidence are in [MOTH_TESTER.md](MOTH_TESTER.md).

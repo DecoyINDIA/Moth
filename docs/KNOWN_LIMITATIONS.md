@@ -6,17 +6,17 @@
 
 | Capability | Actual status | Practical limit |
 |---|---|---|
-| Foreground manual timer | Implemented; pure timing contracts tested and source reviewed | User-started time. Keeps running through screen lock or screen-off; pauses when you switch to another app with the screen on. It is not feed time, app-usage time, a scroll count, gaze or attention measurement |
-| Local history, recaps and activity equivalents | Implemented; normal/fault/manual-recovery and all five settings/expiry protocols passed on current API 30/35/36 images | No physical/OEM result. Equivalents use editable assumptions, not promised outcomes or a judgment that scrolling was wasted |
-| Privacy, export and deletion | Scoped Keystore, deletion/under-13, file-output export/retry, storage-fault and all five cold-settings modes passed on all three current images | External providers, backup/restore, interrupted writes and broader hardware/OEM recovery remain open |
+| Foreground manual timer | **Removed** from the app in MTH-029 at the owner's request | Earlier timing contracts and evidence remain historical records only |
+| Local history store | Encrypted store, deletion, under-13 erase, storage-fault and settings-recovery protocols kept. The History, recap and Activities screens were **removed** in MTH-029; nothing currently writes history because no verified measurement exists | No physical/OEM result |
+| Privacy and deletion | Scoped Keystore, deletion/under-13, storage-fault and cold-settings modes. Export and the retention choice were **removed** in MTH-029 (retention stays at the 30-day default, or at the value a user chose in an earlier build) | External providers, backup/restore, interrupted writes and broader hardware/OEM recovery remain open. Files exported by earlier builds are outside Moth's control |
 | Reels/X feasibility engines | Implemented against privacy-safe structural fixtures | No actual package/version/device signal contract or accuracy result is approved |
 | Android feed observation | Implemented integration boundary; **disabled** | Manifest flag false, bundled approval profiles empty, no active permit issuer; no live feed observation available |
 | Whole-app time | Defined metric/storage contract only | A UsageStats collector has not been implemented or validated; no silent fallback to app time |
 | External measured bar | Controller implemented; **inactive** | It cannot be presented as a verified bar over Instagram/X; no external-window device evidence |
-| In-app floating example | Implemented and explicitly synthetic; placement, controls and milestone pulses exercised on an Android API 36 emulator at `11488ee` | Appears only within Moth; sample counts and time are not user activity. Physical-device and broader accessibility behavior remain open |
+| In-app floating example | **Removed** in MTH-029 at the owner's request ("Delete preview keep real one"). The real floating counter is the Moth Tester pill | See the Moth Tester section below |
 | Live synthetic comparison | All six transport/controller/UI lab cases passed at current `1f158124` on API 30, actual 16 KiB API 35 and API 36 | Generated values are not users, measurement evidence or a privacy-approved rank; delayed-I/O cancellation remains a separate limit |
 | Exact rank and real comparisons | **Disabled for everyone** | No real admission/aggregation/disclosure implementation is approved; real service routes reject requests |
-| Regional wording | 225 draft research rows preserved; explicit preview gated | Six voice packs are not six complete interface translations or native/teen approval |
+| Regional wording | 225 draft research rows preserved as generated data; the voice choice and its preview were **removed** in MTH-029 | Six voice packs are not six complete interface translations or native/teen approval |
 
 ## Measurement and supported devices
 
@@ -60,7 +60,7 @@ If storage rejects both persistence of a new restriction and erasure of old ciph
 
 The strict metadata correction distinguishes absent history artifacts from a parent directory that cannot be inspected. Its `history_parent_denied` sequence passed on all three current `1f158124` images, with actual EACCES, error propagation, no default-policy write, restored directory permissions and a restored-access cold lock verified. The five modes total 15 invocations using three unique methods. This does not guarantee atomicity against arbitrary external filesystem interference or resolve the total-persistence-failure limit above.
 
-Export writes a user-selected JSON copy of session history. That copy is outside Moth's local deletion and retention controls. Deleting Moth data does not revoke Android permissions or delete exported copies. No account sync, remote backup of personal history, cloud recovery or paid infrastructure is implemented.
+Before MTH-029, Export wrote a user-selected JSON copy of session history; MTH-029 removed Export. Any copy made earlier is outside Moth's local deletion and retention controls. Deleting Moth data does not revoke Android permissions or delete exported copies. No account sync, remote backup of personal history, cloud recovery or paid infrastructure is implemented.
 
 ## Comparison, privacy and behavioral gates
 
@@ -87,3 +87,9 @@ There is no production signing key, approved public endpoint, paid deployment, s
 Moth's source-license selection, publishing entity and public policy/support contact details have not been chosen on the owner's behalf. The bundled third-party notices identify dependencies; they do not settle those product ownership and distribution decisions.
 
 Representative physical-device/OEM access, qualified privacy/legal/youth-safety/native-language review, ethical authorization for any future teen study, approval for spending/public infrastructure if required, and separate production signing/store submission authorization remain external actions. The available emulator work continues independently of those gates. The [release gate table](RELEASE.md#verification-and-release-gates) and [implementation ledger](IMPLEMENTATION_LEDGER.md) are the resumption points; no unattended continuation is implied.
+
+## Moth Tester (capture build)
+
+MTH-029 trimmed the app to Counter, Compare and Settings. Sections above that describe the timer, recaps, export or voice packs are historical evidence for earlier revisions. A friends leaderboard is not built; it needs accounts and a server, which require separate authorization.
+
+The local `capture` build's reel and Shorts tally is unverified: live Instagram and YouTube Shorts swipe counting, behavior on a physical phone and the drag limit under a real camera cutout have not been checked. Counts are in memory only and are lost when the app process stops. Switching the service off keeps them in the same process, so the Counter tab can show earlier counts while the service is off. Under 13, while settings load and while settings need recovery, the tester shows no pill and counts nothing; Delete all data and choosing under 13 clear the counts. MTH-029 removed the retention-expiry device test along with the timer; the natural-expiry prune-failure lock is still live code without a device test. The removed process-recovery device test likewise leaves interrupted-session recovery on load covered only by JVM codec tests. The burst-timing fallback also counts scrolling and swiping back on index-less views. X and other apps are not counted. Reinstalling while the service is on leaves it under "Crashed services" until toggled off and on. See [MOTH_TESTER.md](MOTH_TESTER.md).

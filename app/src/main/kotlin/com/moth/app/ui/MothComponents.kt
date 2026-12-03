@@ -255,66 +255,10 @@ internal fun regionLabel(value: ResidenceRegion): String = stringResource(when (
 })
 
 @Composable
-internal fun voiceLabel(value: VoicePack): String = stringResource(when (value) {
-    VoicePack.GLOBAL -> R.string.voice_global; VoicePack.HINGLISH -> R.string.voice_hinglish
-    VoicePack.PORTUGUESE_BR -> R.string.voice_portuguese; VoicePack.TAGLISH -> R.string.voice_taglish
-    VoicePack.ENGLISH_UK -> R.string.voice_uk; VoicePack.SPANISH_MX -> R.string.voice_spanish
-})
-
-@Composable
-internal fun activityLabel(value: ActivityKind): String = stringResource(when (value) {
-    ActivityKind.READ -> R.string.activity_read; ActivityKind.MUSIC -> R.string.activity_music
-    ActivityKind.GAME -> R.string.activity_game; ActivityKind.CREATE -> R.string.activity_create
-    ActivityKind.LEARN -> R.string.activity_learn; ActivityKind.WALK -> R.string.activity_walk
-    ActivityKind.REST -> R.string.activity_rest; ActivityKind.FRIENDS -> R.string.activity_friends
-})
-
-@Composable
 internal fun cityLabel(value: CityChoice): String = stringResource(when (value) {
     CityChoice.BHUBANESWAR -> R.string.city_bhubaneswar; CityChoice.LONDON -> R.string.city_london
     CityChoice.SAO_PAULO -> R.string.city_sao_paulo; CityChoice.MANILA -> R.string.city_manila
     CityChoice.MEXICO_CITY -> R.string.city_mexico; CityChoice.NEW_YORK -> R.string.city_new_york
 })
 
-@Composable
-internal fun metricLabel(value: MetricKind): String = stringResource(when (value) {
-    MetricKind.MANUAL_TIME -> R.string.metric_manual
-    MetricKind.APP_TIME -> R.string.metric_app
-    MetricKind.FEED_TIME -> R.string.metric_feed
-})
-
-@Composable
-internal fun feedLabel(value: FeedKind): String = stringResource(if (value == FeedKind.INSTAGRAM_REELS) R.string.feed_instagram else R.string.feed_x)
-
-@Composable
-internal fun measurementLabel(metric: MetricKind, feed: FeedKind?): String {
-    if (feed == null) return metricLabel(metric)
-    val source = if (metric == MetricKind.APP_TIME && feed == FeedKind.INSTAGRAM_REELS) stringResource(R.string.source_instagram_app) else feedLabel(feed)
-    return stringResource(R.string.daily_metric_scope, metricLabel(metric), source)
-}
-
-@Composable
-internal fun capabilityLabel(value: CapabilityStatus): String = stringResource(when (value) {
-    CapabilityStatus.UNVERIFIED -> R.string.feed_unverified; CapabilityStatus.AVAILABLE -> R.string.feed_available
-    CapabilityStatus.DISABLED -> R.string.feed_disabled; CapabilityStatus.PERMISSION_REQUIRED -> R.string.feed_permission
-    CapabilityStatus.UNSUPPORTED -> R.string.feed_unsupported
-})
-
-internal fun clockText(seconds: Long): String {
-    val safe = seconds.coerceAtLeast(0)
-    return if (safe >= 3600) String.format(Locale.getDefault(), "%d:%02d:%02d", safe / 3600, safe / 60 % 60, safe % 60)
-    else String.format(Locale.getDefault(), "%d:%02d", safe / 60, safe % 60)
-}
-
-@Composable
-internal fun durationLabel(seconds: Long): String {
-    val safe = seconds.coerceAtLeast(0)
-    return when {
-        safe >= 3600 -> stringResource(R.string.duration_hours_minutes, safe / 3600, safe / 60 % 60)
-        safe >= 60 -> pluralStringResource(R.plurals.duration_minutes_seconds, (safe % 60).toInt(), safe / 60, safe % 60)
-        else -> pluralStringResource(R.plurals.duration_seconds, safe.toInt(), safe)
-    }
-}
-
-internal fun dateLabel(epochMillis: Long): String = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault()).format(Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()))
 internal fun timeLabel(epochMillis: Long): String = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Locale.getDefault()).format(Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()))

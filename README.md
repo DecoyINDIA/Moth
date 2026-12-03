@@ -14,14 +14,14 @@ The local experience works offline and requires no account. Real Instagram Reels
 
 ## Walk through the Android UI
 
-Complete setup to reach **Today**. The following walkthrough assumes local history is enabled.
+Moth has three tabs: **Counter**, **Compare** and **Settings**. Setup asks for an age band and residence, then shows how to turn on the counter.
 
-1. On **Today**, start a manual session. Moth pauses the timer when you leave the app. Choose **Finish & reflect** to end the timer and open the recap when the session is saved.
-2. In the **session recap**, review the duration and how it was measured. You can mark the session as worthwhile or delete it with confirmation.
-3. In **History**, tap a date for its daily recap or tap a session to open its individual recap. **History period** appears when stored sessions span more than one month. Your selection stays in place when you return from a recap.
-4. In **Activities**, choose activities you want to see in your recaps. The control on the right of each row edits its estimated duration. Recaps show what could fit into the same time.
-5. Under **Settings → Privacy & data**, review what Moth stores on this device, choose a retention period, export history through Android’s document picker, or delete local data.
-6. Under **Settings → Floating bar**, select **Try the synthetic floating preview**. The pill shows the Moth symbol and a sample count. Tap it for session details, pause and hide controls, or to try the 50- and 100-reel pulses. Choose a starting position in Settings or drag the pill to move it. The preview stays within Moth.
+1. On **Counter**, the Moth Tester build shows the reel and Shorts count since the last reset, a row per app and **Reset**. If its accessibility service is off, a card explains how to turn it on and **Open accessibility settings** opens Android's settings. Builds without the tester show that counting is not available there. Counts are unverified tester counts held in memory only.
+2. On **Compare**, choose a city. Real comparisons stay disabled until their gates pass; the lab flavor runs its explicitly synthetic fixture.
+3. Under **Settings → Floating bar**, choose where the real floating counter starts. In the Moth Tester build, the counter appears over Instagram and YouTube while its service is on; drag it to move it.
+4. Under **Settings → Privacy & data**, review what Moth stores on this device or delete local data.
+
+A friends leaderboard is not built: it needs accounts and a server, which require separate authorization.
 
 [Build the debug APK](#build-a-local-test-apk) · [Design notes and screen states](docs/DESIGN_SYSTEM.md#navigation-and-surfaces)
 
@@ -29,16 +29,16 @@ Complete setup to reach **Today**. The following walkthrough assumes local histo
 
 | Area | Delivered behavior |
 |---|---|
-| Local Android app | Accountless, offline manual awareness tools; history and recaps; activity selection and duration assumptions; export and deletion |
-| Local storage | Aggregate session history encrypted with Android Keystore AES-GCM; app-private DataStore preferences; bounded storage, migration and interrupted-prefix handling |
-| Product surfaces | Onboarding; age/residence and voice choices; Today; History; daily/session recaps; Activities; supported-feed status; overlay configuration; city configuration; privacy; settings-recovery route; accessibility; troubleshooting; About and bundled notices |
+| Local Android app | Accountless and offline: an unverified reel/Shorts counter in the Moth Tester build, city comparison configuration, the real floating counter's settings, and local data deletion |
+| Local storage | Encrypted history store (Android Keystore AES-GCM) kept for a future verified-measurement path, with deletion and under-13 erase; app-private DataStore preferences. Tester counts are never stored |
+| Product surfaces | Two-step onboarding (age/residence, turning on the counter); Counter; Compare; Settings with age and residence, accessibility and appearance, floating bar, privacy and deletion, settings-recovery route, About and bundled notices. The manual timer, History, recaps, Activities, voice, supported-feeds and troubleshooting screens were removed in MTH-029 |
 | Design and accessibility source | Original Moth artwork and Compose tokens, light/dark themes, reduced motion, scalable text and adaptive navigation. The pre-update baseline had 32 independently reviewed host renders and passed actual API 36 320dp/200% navigation and theme checks |
 | Measurement foundation | Independently testable Kotlin session/measurement contracts, separate Reels/X feasibility adapters and synthetic regression events; no approved real detector profile |
-| Floating experience | Explicitly synthetic preview inside Moth; external measured-window integration exists but remains inactive |
+| Floating experience | The Moth Tester's real floating counter over Instagram and YouTube (unverified counts). The synthetic in-app preview was removed in MTH-029. External measured-window integration exists but remains inactive |
 | Live comparison laboratory | Separate lab flavor and loopback Python/SQLite service; live fixture updates, matching contribution cutoffs, stop, sparse, stale and offline handling; no personal history upload |
-| Research copy | All 225 source entries preserved across six draft voice packs; neutral ordinary copy and an explicit labeled preview; these are not six complete interface translations |
+| Research copy | All 225 source entries preserved across six draft voice packs as generated data; no screen uses them since the voice choice was removed in MTH-029. They are not six complete interface translations |
 
-Manual time, whole-app time, measured feed activity and synthetic fixtures have different provenance. The app does not turn one into another. Whole-app time is currently a contract, not an implemented UsageStats collector. Daily recaps keep metric/feed totals separate and assign a session to its start date in the current device time zone. See [measurement](docs/MEASUREMENT.md) and [comparison](docs/COMPARISON.md).
+Tester counts, whole-app time, measured feed activity and synthetic fixtures have different provenance. The app does not turn one into another. Whole-app time is currently a contract, not an implemented UsageStats collector. See [measurement](docs/MEASUREMENT.md) and [comparison](docs/COMPARISON.md).
 
 ## Audited pre-update baseline
 
@@ -68,6 +68,8 @@ Use JDK 17, Python 3.11+ for verification scripts, Android SDK platform `android
 
 Output: `app/build/outputs/apk/local/debug/app-local-debug.apk`. This debug variant has no Internet permission. The minimum Android API is 30 (Android 11); the target is 36 and compile SDK is 37.1. These platform settings are not a verified device matrix.
 
+**Moth Tester.** A separate owner-directed `capture` build (`./gradlew :app:assembleLocalCapture`, package `com.moth.app.capture`) adds an accessibility service that shows an unverified per-app and total reel/short count over Instagram and YouTube. It is a debug-signed test aid, not verified measurement and not a release; every other variant keeps the service disabled. Install, behavior, privacy boundary, evidence and open items: [docs/MOTH_TESTER.md](docs/MOTH_TESTER.md).
+
 [Build, verification, lab setup and artifact instructions](docs/RELEASE.md) include the separate lab APK and unsigned release-build artifact. Production signing material is not present.
 
 ## Repository guide
@@ -75,7 +77,7 @@ Output: `app/build/outputs/apk/local/debug/app-local-debug.apk`. This debug vari
 | Location | Purpose |
 |---|---|
 | `app/` | Kotlin/Jetpack Compose app, Android storage/lifecycle integration and disabled observation boundary |
-| `core/` | Android-independent measurement, sessions, eligibility, recaps and comparison contracts |
+| `core/` | Android-independent measurement, sessions, eligibility and comparison contracts |
 | `server/` and `spec/` | Synthetic comparison service, tests and API contract |
 | [`assets/brand/moth/`](assets/brand/moth/Usage%20Guide.md) | Approved Moth logo kit, app icons and web exports |
 | `docs/` | Research traceability, architecture, design, privacy, security, compliance, testing and evidence |

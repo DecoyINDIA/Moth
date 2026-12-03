@@ -26,12 +26,12 @@ private val previewPreferences = MothPreferencesUi(
     reducedMotion = true,
     haptics = false,
 )
-private val previewSessions = listOf(
-    MothSessionUi("synthetic-ui-fixture-1", 1_796_118_000_000, 1080, MetricKind.MANUAL_TIME),
-    MothSessionUi("synthetic-ui-fixture-2", 1_796_110_000_000, 240, MetricKind.MANUAL_TIME, interrupted = true),
+private val previewState = MothUiState(preferences = previewPreferences)
+// Synthetic counts for layout review only; real counts come from the tester service at run time.
+private val previewTesterState = previewState.copy(
+    permissions = MothPermissionsUi(testerAvailable = true, testerOn = true),
+    tally = listOf("com.instagram.android" to 128L, "com.google.android.youtube" to 41L),
 )
-private val previewActivities = DefaultMothActivities.map { it.copy(selected = it.kind in setOf(ActivityKind.MUSIC, ActivityKind.READ, ActivityKind.REST)) }
-private val previewState = MothUiState(preferences = previewPreferences, activities = previewActivities)
 
 @Composable
 private fun SyntheticReviewFrame(content: @Composable () -> Unit) {
@@ -62,22 +62,14 @@ fun PreviewTodayDark() = MothApp(previewState, {})
 @Composable
 fun PreviewTodayLargeText() = MothApp(previewState, {})
 
-@Preview(name = "SYNTHETIC manual timer", widthDp = 360, heightDp = 800)
+@Preview(name = "SYNTHETIC tester counter", widthDp = 360, heightDp = 900)
 @Composable
-fun PreviewTimer() = SyntheticReviewFrame {
-    TodayScreen(previewState.copy(timer = MothTimerUi(TimerPhase.RUNNING, 1080)), {}, {}, {})
-}
+fun PreviewCounter() = SyntheticReviewFrame { TodayScreen(previewTesterState, {}, {}) }
 
-@Preview(name = "SYNTHETIC history", widthDp = 360, heightDp = 800)
+@Preview(name = "SYNTHETIC tester counter off, 200 percent text", widthDp = 320, heightDp = 1200, fontScale = 2f)
 @Composable
-fun PreviewHistory() = SyntheticReviewFrame {
-    HistoryScreen(previewState.copy(sessions = previewSessions), {}, {})
-}
-
-@Preview(name = "SYNTHETIC recap dark", widthDp = 360, heightDp = 800, uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Composable
-fun PreviewRecap() = SyntheticReviewFrame {
-    RecapScreen(previewSessions.first(), previewActivities, onAction = {}, chooseActivities = {}, onDeleted = {})
+fun PreviewCounterOffLargeText() = SyntheticReviewFrame {
+    TodayScreen(previewState.copy(permissions = MothPermissionsUi(testerAvailable = true)), {}, {})
 }
 
 @Preview(name = "Settings narrow 200 percent text", widthDp = 320, heightDp = 720, fontScale = 2f)
@@ -118,58 +110,22 @@ fun PreviewUnderThirteen() = MothApp(previewState.copy(preferences = previewPref
 @Composable
 fun PreviewOnboardingLargeText() = MothApp(MothUiState(), {})
 
-@Preview(name = "Activity choices", widthDp = 360, heightDp = 1000)
-@Composable
-fun PreviewActivities() = SyntheticReviewFrame { ActivitiesScreen(previewState, {}) }
-
 @Preview(name = "Age and region configuration", widthDp = 360, heightDp = 900)
 @Composable
 fun PreviewAgeRegion() = SyntheticReviewFrame { MothPage { AgeRegionContent(previewPreferences, {}) } }
-
-@Preview(name = "Voice configuration", widthDp = 360, heightDp = 900)
-@Composable
-fun PreviewVoice() = SyntheticReviewFrame { MothPage { VoiceContent(previewPreferences, {}) } }
-
-@Preview(name = "Feed capability gates", widthDp = 360, heightDp = 1000)
-@Composable
-fun PreviewFeeds() = SyntheticReviewFrame { FeedsScreen(previewState, {}) }
 
 @Preview(name = "Accessibility settings", widthDp = 360, heightDp = 800)
 @Composable
 fun PreviewAccessibility() = SyntheticReviewFrame { AccessibilityScreen(previewState, {}) }
 
-@Preview(name = "Troubleshooting", widthDp = 360, heightDp = 1000)
-@Composable
-fun PreviewHelp() = SyntheticReviewFrame { HelpScreen(previewState, {}) }
-
 @Preview(name = "About and licensing", widthDp = 360, heightDp = 900)
 @Composable
 fun PreviewAbout() = SyntheticReviewFrame { AboutScreen(previewState, openNotices = {}) }
 
-@Preview(name = "SYNTHETIC recap narrow 200 percent text", widthDp = 320, heightDp = 900, fontScale = 2f)
-@Composable
-fun PreviewRecapLargeText() = SyntheticReviewFrame {
-    RecapScreen(previewSessions.first(), previewActivities, onAction = {}, chooseActivities = {}, onDeleted = {})
-}
-
-@Preview(name = "SYNTHETIC daily recap", widthDp = 360, heightDp = 1100)
-@Composable
-fun PreviewDailyRecap() = SyntheticReviewFrame {
-    DailyRecapScreen(DailyRecaps.dateKey(previewSessions.first().startedAtEpochMillis),
-        previewSessions, previewActivities, openSession = {}, chooseActivities = {})
-}
-
-@Preview(name = "SYNTHETIC daily recap narrow 200 percent text", widthDp = 320, heightDp = 900, fontScale = 2f)
-@Composable
-fun PreviewDailyRecapLargeText() = SyntheticReviewFrame {
-    DailyRecapScreen(DailyRecaps.dateKey(previewSessions.first().startedAtEpochMillis),
-        previewSessions, previewActivities, openSession = {}, chooseActivities = {})
-}
-
 @Preview(name = "SYNTHETIC populated Today", widthDp = 360, heightDp = 1000)
 @Composable
 fun PreviewTodayPopulated() = SyntheticReviewFrame {
-    MothApp(previewState.copy(sessions = previewSessions), {})
+    MothApp(previewTesterState, {})
 }
 
 @Preview(name = "SYNTHETIC notices reader", widthDp = 360, heightDp = 800)

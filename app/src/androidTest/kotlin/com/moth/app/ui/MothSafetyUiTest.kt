@@ -26,10 +26,6 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.moth.app.R
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -47,8 +43,8 @@ class MothSafetyUiTest {
         reducedMotion = true, haptics = false,
     ))
 
-    @Test fun audiowideClockFitsNarrowLargeTextForRepresentativeDurations() {
-        val seconds = mutableStateOf(0L)
+    @Test fun audiowideCounterFitsNarrowLargeTextForRepresentativeCounts() {
+        val count = mutableStateOf("0")
         val scale = mutableStateOf(1f)
         val width = mutableStateOf(228)
         var layout: TextLayoutResult? = null
@@ -57,20 +53,20 @@ class MothSafetyUiTest {
             CompositionLocalProvider(LocalDensity provides Density(density, fontScale = scale.value)) {
                 MothTheme(MothTheme.LIGHT) {
                     Box(Modifier.width(width.value.dp)) {
-                        MothClock(seconds.value, MetricKind.MANUAL_TIME, onTextLayout = { layout = it })
+                        FittedDisplayText(count.value, "synthetic count", onTextLayout = { layout = it })
                     }
                 }
             }
         }
-        for (clockWidth in listOf(148, 228)) for (fontScale in listOf(1f, 2f)) {
-            for (value in listOf(0L, 5999L, 360000L)) {
-                compose.runOnIdle { width.value = clockWidth; scale.value = fontScale; seconds.value = value }
+        for (displayWidth in listOf(148, 228)) for (fontScale in listOf(1f, 2f)) {
+            for (value in listOf("0", "5,999", "1,234,567")) {
+                compose.runOnIdle { width.value = displayWidth; scale.value = fontScale; count.value = value }
                 compose.waitForIdle()
                 compose.runOnIdle {
-                    val result = requireNotNull(layout) { "Clock did not lay out: $value at $fontScale" }
-                    assertEquals(clockText(value), result.layoutInput.text.text)
+                    val result = requireNotNull(layout) { "Count did not lay out: $value at $fontScale" }
+                    assertEquals(value, result.layoutInput.text.text)
                     assertEquals(1, result.lineCount)
-                    assertTrue("Clock overflowed: $value at $fontScale", !result.hasVisualOverflow)
+                    assertTrue("Count overflowed: $value at $fontScale", !result.hasVisualOverflow)
                 }
             }
         }
@@ -84,7 +80,8 @@ class MothSafetyUiTest {
             CompositionLocalProvider(LocalDensity provides Density(density, fontScale = scale.value)) {
                 Box(Modifier.width(320.dp).fillMaxHeight()) {
                     MothApp(configured.copy(preferences = configured.preferences.copy(theme = theme.value),
-                        timer = MothTimerUi(TimerPhase.RUNNING, 6000, MetricKind.MANUAL_TIME)), {})
+                        permissions = MothPermissionsUi(testerAvailable = true, testerOn = true),
+                        tally = listOf("com.instagram.android" to 128L, "com.google.android.youtube" to 41L)), {})
                 }
             }
         }
@@ -104,26 +101,40 @@ class MothSafetyUiTest {
         compose.runOnIdle { assertTrue(actions.isEmpty()) }
     }
 
-    @Test fun underThirteenHasNoTimerOrComparisonAffordance() {
+    @Test fun underThirteenHasNoCounterOrComparisonAffordance() {
         compose.setContent {
             MothApp(configured.copy(preferences = configured.preferences.copy(ageBand = AgeBand.UNDER_13),
+                permissions = MothPermissionsUi(testerAvailable = true, testerOn = true),
+                tally = listOf("com.instagram.android" to 3L),
                 comparison = MothComparisonUi(labAvailable = true)), {})
         }
         compose.onNodeWithText(text(R.string.restricted_title)).assertExists()
-        compose.onNodeWithText(text(R.string.timer_start)).assertDoesNotExist()
-        compose.onNodeWithText(text(R.string.city_comparison)).assertDoesNotExist()
-        compose.onNodeWithText(text(R.string.manual_timer_title)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.counter_total)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.tester_open_accessibility)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.compare_tab)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.floating_bar)).assertDoesNotExist()
     }
 
-    @Test fun manualTimerHasExplicitAccessibleProvenance() {
+    @Test fun testerCounterShowsTotalPerAppCountsAndResetsOnlyOnRequest() {
+        val actions = mutableListOf<MothAction>()
         compose.setContent {
-            MothApp(configured.copy(timer = MothTimerUi(TimerPhase.RUNNING, 65, MetricKind.MANUAL_TIME)), {})
+            MothApp(configured.copy(permissions = MothPermissionsUi(testerAvailable = true, testerOn = true),
+                tally = listOf("com.instagram.android" to 12L, "com.google.android.youtube" to 5L)), actions::add)
         }
-        val duration = context.resources.getQuantityString(R.plurals.duration_minutes_seconds, 5, 1, 5)
-        val description = context.getString(R.string.timer_accessible, duration, text(R.string.metric_manual))
-        compose.onNodeWithContentDescription(description).assertExists()
-        compose.onNodeWithText(text(R.string.manual_timer_description)).assertExists()
-        compose.onNodeWithText(text(R.string.metric_feed)).assertDoesNotExist()
+        compose.onNodeWithContentDescription(context.getString(R.string.counter_total_accessible, 17L)).assertExists()
+        compose.onNodeWithText(text(R.string.app_instagram)).assertExists()
+        compose.onNodeWithText(text(R.string.app_youtube)).assertExists()
+        compose.runOnIdle { assertTrue(actions.isEmpty()) }
+        compose.onNodeWithText(text(R.string.counter_reset)).performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(listOf(MothAction.ResetTally), actions) }
+    }
+
+    @Test fun testerCounterOffOffersAccessibilitySettingsFirst() {
+        val actions = mutableListOf<MothAction>()
+        compose.setContent { MothApp(configured.copy(permissions = MothPermissionsUi(testerAvailable = true)), actions::add) }
+        compose.onNodeWithText(text(R.string.tester_counter_off_title)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.tester_open_accessibility)).performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(listOf(MothAction.OpenAccessibilitySettings), actions) }
     }
 
     @Test fun deletingLocalDataRequiresConfirmationAndEmitsOnlyAfterConfirming() {
@@ -167,7 +178,7 @@ class MothSafetyUiTest {
             headingBounds.left >= viewport.left && headingBounds.right <= viewport.right &&
                 headingBounds.top >= viewport.top && headingBounds.bottom <= viewport.bottom)
         compose.onNodeWithText(text(R.string.start_setup)).assertDoesNotExist()
-        compose.onNodeWithText(text(R.string.history_tab)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.compare_tab)).assertDoesNotExist()
         compose.onNodeWithText(text(R.string.settings_tab)).assertDoesNotExist()
 
         // A recovery lock must also precede navigation on a previously configured install.
@@ -176,7 +187,7 @@ class MothSafetyUiTest {
             assertTrue(actions.isEmpty())
         }
         heading.assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.history_tab)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.compare_tab)).assertDoesNotExist()
         compose.onNodeWithText(text(R.string.settings_tab)).assertDoesNotExist()
 
         compose.onNodeWithText(text(R.string.settings_recovery_retry))
@@ -193,55 +204,6 @@ class MothSafetyUiTest {
             .performScrollTo().performClick()
         compose.onNodeWithText(text(R.string.delete_label)).performClick()
         compose.runOnIdle { assertEquals(listOf(MothAction.RetrySettings, MothAction.DeleteAllData), actions) }
-    }
-
-    @Test fun retentionChoiceUsesTheSameSupportedBoundaryAsPersistence() {
-        val actions = mutableListOf<MothAction>()
-        compose.setContent { MothTheme(MothTheme.LIGHT) { PrivacyScreen(configured, actions::add) } }
-        compose.onNodeWithText(text(R.string.privacy_retention)).performScrollTo().performClick()
-        val fourteen = context.resources.getQuantityString(R.plurals.retention_days, 14, 14)
-        compose.onNodeWithText(fourteen).performScrollTo().performClick()
-        compose.runOnIdle { assertEquals(listOf(MothAction.SetRetentionDays(14)), actions) }
-    }
-
-    @Test fun dailyRecapOpensItsSessionAndDoneReturnsToThatDay() {
-        val actions = mutableListOf<MothAction>()
-        val session = MothSessionUi("synthetic-navigation-fixture", 1_796_118_000_000,
-            65, MetricKind.MANUAL_TIME)
-        compose.setContent { MothApp(configured.copy(sessions = listOf(session)), actions::add) }
-        compose.onNodeWithText(text(R.string.history_tab)).performClick()
-        compose.onNodeWithText(text(R.string.daily_recap_title)).performScrollTo().performClick()
-        compose.onNodeWithText(text(R.string.daily_day_rule)).assertExists()
-        compose.onNodeWithText(timeLabel(session.startedAtEpochMillis)).performScrollTo().performClick()
-        compose.onNodeWithText(text(R.string.done_label)).performScrollTo().performClick()
-        compose.onNodeWithText(text(R.string.daily_day_rule)).assertExists()
-        compose.runOnIdle { assertTrue("Reading recaps must not mutate history", actions.isEmpty()) }
-    }
-
-    @Test fun historyMonthFiltersLocalSessionsAndSurvivesRecapNavigation() {
-        val actions = mutableListOf<MothAction>()
-        val newerDay = LocalDate.of(2026, 11, 4)
-        val olderDay = LocalDate.of(2026, 10, 28)
-        val zone = ZoneId.systemDefault()
-        val newer = MothSessionUi("synthetic-history-newer", newerDay.atStartOfDay(zone).toInstant().toEpochMilli(), 65, MetricKind.MANUAL_TIME)
-        val older = MothSessionUi("synthetic-history-older", olderDay.atStartOfDay(zone).toInstant().toEpochMilli(), 120, MetricKind.MANUAL_TIME)
-        val locale = context.resources.configuration.locales[0]
-        val monthPattern = android.text.format.DateFormat.getBestDateTimePattern(locale, "yMMMM")
-        val olderMonthLabel = YearMonth.from(olderDay).format(DateTimeFormatter.ofPattern(monthPattern, locale))
-        compose.setContent { MothApp(configured.copy(sessions = listOf(newer, older)), actions::add) }
-
-        compose.onNodeWithText(text(R.string.history_tab)).performClick()
-        compose.onNodeWithText(text(R.string.history_period)).performClick()
-        compose.onNodeWithText(olderMonthLabel).performScrollTo().performClick()
-        compose.onNodeWithText(DailyRecaps.dateLabel(newerDay.toString())).assertDoesNotExist()
-        compose.onNodeWithText(DailyRecaps.dateLabel(olderDay.toString())).performScrollTo().performClick()
-        compose.onNodeWithText(text(R.string.daily_day_rule)).assertExists()
-        compose.onNodeWithContentDescription(text(R.string.back_label)).performClick()
-        compose.onNodeWithText(olderMonthLabel).assertExists()
-        compose.onNodeWithText(text(R.string.history_period)).performClick()
-        compose.onNodeWithText(text(R.string.history_all_months)).performScrollTo().performClick()
-        compose.onNodeWithText(DailyRecaps.dateLabel(newerDay.toString())).assertExists()
-        compose.runOnIdle { assertTrue(actions.isEmpty()) }
     }
 
     @Test fun staleSyntheticSnapshotDoesNotExposeItsOldBand() = assertSuppressed(

@@ -114,7 +114,7 @@ jobs:
           from pathlib import Path
           import json, os, xml.etree.ElementTree as ET
           variants = {}
-          for variant, expected in (('local', 23), ('lab', 6)):
+          for variant, expected in (('local', 17), ('lab', 6)):
               files = sorted((Path('artifacts/device') / variant / 'xml').rglob('TEST-*.xml'))
               cases = []
               for path in files:
@@ -127,12 +127,6 @@ jobs:
                   'errors': sum(case.find('error') is not None for case in cases),
                   'skipped': sum(case.find('skipped') is not None for case in cases),
               }
-          recovery = {}
-          for phase in ('prepare', 'recover', 'verify'):
-              path = Path('artifacts/device/recovery') / phase / 'result.json'
-              recovery[phase] = json.loads(path.read_text()) if path.is_file() else {'passed': False, 'missing': True}
-          expiry_path = Path('artifacts/device/retention-expiry/result.json')
-          expiry = json.loads(expiry_path.read_text()) if expiry_path.is_file() else {'passed': False, 'missing': True}
           settings = {}
           for fault in ('corrupt', 'missing', 'empty', 'io_directory', 'history_parent_denied'):
               settings[fault] = {}
@@ -149,8 +143,6 @@ jobs:
               'case': os.environ['MOTH_DEVICE_CASE'],
               'scope': 'Android emulator; no physical-device, feed-accuracy or performance certification',
               'variants': variants,
-              'recovery_phases': recovery,
-              'natural_retention_expiry': expiry,
               'settings_recovery_phases': settings,
               'settings_cross_phase_checks_passed': Path('artifacts/device/settings-recovery/result.json').is_file(),
               'native_large_text_appearance': {'required': appearance_required, 'result': appearance if appearance_required else None,
@@ -177,10 +169,6 @@ jobs:
           for variant, result in variants.items():
               if result['tests'] != result['expected'] or any(result[key] for key in ('failures', 'errors', 'skipped')):
                   raise SystemExit(f'The complete {variant} instrumentation suite did not pass.')
-          if not all(result.get('passed') is True for result in recovery.values()):
-              raise SystemExit('All three explicitly selected recovery phases must pass.')
-          if expiry.get('passed') is not True:
-              raise SystemExit('The natural retention-expiry failure case must pass.')
           if not all(result.get('passed') is True for phases in settings.values() for result in phases.values()) or not summary['settings_cross_phase_checks_passed']:
               raise SystemExit('All fifteen cold settings-recovery phases and cross-phase checks must pass.')
           if appearance_required and (appearance.get('passed') is not True or not summary['native_large_text_appearance']['configuration_restored']):

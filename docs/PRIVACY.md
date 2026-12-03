@@ -107,3 +107,9 @@ Real-service TTLs in the archived report are proposals only. India Rules 6 and 8
 6. Public privacy notice matches actual release build and platform declarations.
 
 No gate is closed merely by this document or by a synthetic test.
+
+## Current app scope and the Moth Tester (MTH-029)
+
+MTH-029 removed the manual timer, the History, recap and Activities screens, export and the retention choice. Retention stays at the 30-day default, or at the value a user chose in an earlier build; history saved by earlier builds stays until it expires or is deleted. Statements above about export or choosing retention describe earlier revisions. Files exported by earlier builds remain outside Moth's control. The encrypted history store, deletion and the under-13 erase remain.
+
+The owner-directed `capture` build (Moth Tester) keeps unverified reel and Shorts counts in memory only, via `LiveTally` for the Counter tab. It stores nothing and sends nothing. Its service has no content capability and reads only the structural event fields listed in [MOTH_TESTER.md](MOTH_TESTER.md#5-what-it-reads-logs-and-stores).

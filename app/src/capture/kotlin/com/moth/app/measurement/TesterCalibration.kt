@@ -12,7 +12,9 @@ import android.provider.Settings
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import com.moth.app.MainActivity
+import com.moth.app.MothApplication
 import com.moth.app.R
+import com.moth.app.ui.AgeBand
 import com.moth.core.FeedId
 import java.text.NumberFormat
 
@@ -46,6 +48,8 @@ internal object TesterCalibration {
         this.service = service
         // Counts from an earlier run of the service in this process are kept; only Reset clears them.
         if (tallies == null) tallies = AppTallies(service.resources.displayMetrics.heightPixels)
+        // Moth's own Counter screen shows these counts and can reset them; it runs in this same process.
+        LiveTally.onReset(::reset)
         service.serviceInfo = service.serviceInfo.apply {
             eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or AccessibilityEvent.TYPE_VIEW_SCROLLED
             feedbackType = AccessibilityServiceInfo.FEEDBACK_GENERIC
@@ -83,6 +87,8 @@ internal object TesterCalibration {
             if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && !isTransient(host, packageName)) leave()
             return
         }
+        // Moth offers no counter under 13: show no pill and count nothing while that age band is set.
+        if (underThirteen(host)) { leave(); return }
         val kind = when (event.eventType) {
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> "WINDOW_STATE"
             AccessibilityEvent.TYPE_VIEW_SCROLLED -> "SCROLLED"
@@ -92,6 +98,7 @@ internal object TesterCalibration {
         if (switched) {
             counts.open(packageName)
             current = packageName
+            LiveTally.publish(counts.counts())
         }
         val className = event.className?.toString()?.takeIf(identifier::matches)
         val dx = event.scrollDeltaX
@@ -99,19 +106,29 @@ internal object TesterCalibration {
         log("$packageName $kind cls=${className ?: "?"} from=${event.fromIndex} to=${event.toIndex} items=${event.itemCount} dx=$dx dy=$dy")
         val counted = event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED &&
             counts.scrolled(className, event.fromIndex, event.toIndex, dy, event.eventTime, dx)
-        if (counted) Log.i(TAG, "TALLY total=${counts.total} ${counts.counts()} cls=$className")
+        if (counted) {
+            Log.i(TAG, "TALLY total=${counts.total} ${counts.counts()} cls=$className")
+            LiveTally.publish(counts.counts())
+        }
         // The pill appears as soon as a watched app is open, so the tester can see the service is running.
         if (hiddenByUser) return
         val pill = bar ?: TesterBar(host, ::reset, { hiddenByUser = true; bar?.hide() }).also { bar = it }
         if (counted || switched || !pill.isShowing) pill.show(counts.total, breakdown(host, counts))
     }
 
-    /** Clears every app's count; called by the pill's Reset button. */
+    /** Fails closed: no counting or pill until saved settings are loaded, readable and not under 13. */
+    private fun underThirteen(host: AccessibilityService): Boolean {
+        val state = (host.application as? MothApplication)?.model?.state?.value ?: return true
+        return state.isLoading || state.settingsRecoveryRequired || state.preferences.ageBand == AgeBand.UNDER_13
+    }
+
+    /** Clears every app's count; called by the pill's Reset button or Moth's Counter screen (main thread). */
     private fun reset() {
-        val host = service ?: return
         val counts = tallies ?: return
         counts.reset()
-        bar?.show(0, breakdown(host, counts))
+        LiveTally.publish(counts.counts())
+        val host = service ?: return
+        bar?.takeIf { it.isShowing }?.show(0, breakdown(host, counts))
     }
 
     /** No watched app is on screen: hide the pill but keep every count and the pill's position. */
@@ -130,7 +147,7 @@ internal object TesterCalibration {
     }
 
     private fun label(host: AccessibilityService, packageName: String) =
-        host.getString(if (packageName == YOUTUBE) R.string.tester_app_youtube else R.string.tester_app_instagram)
+        host.getString(if (packageName == YOUTUBE) R.string.app_youtube else R.string.app_instagram)
 
     /** System UI and dialogs, the keyboard and Moth's own pill open over the watched app without leaving it. */
     private fun isTransient(host: AccessibilityService, packageName: String): Boolean {

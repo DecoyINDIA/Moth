@@ -138,65 +138,6 @@ smoke_launch() {
   printf 'PASS: real MainActivity remained alive and resumed; no fatal AndroidRuntime entry in the bounded launch window.\n' > "$moth_output/launch-result.txt"
 }
 
-run_recovery_phase() {
-  local moth_phase="$1"
-  local moth_method="$2"
-  local moth_stage="$3"
-  local moth_phase_exit=0
-  local moth_output="artifacts/device/recovery/$moth_phase"
-  mkdir -p "$moth_output"
-  # The same installed fixture survives across invocations; Gradle cannot reinstall it here.
-  timeout 120 adb shell am instrument -w -r \
-    -e class "com.moth.app.MothProcessRecoveryInstrumentedTest#$moth_method" \
-    -e mothRecoveryPhase "$moth_phase" \
-    -e mothRecoveryNonce "$MOTH_RECOVERY_NONCE" \
-    -e mothSourceSha "$GITHUB_SHA" \
-    com.moth.app.debug.test/androidx.test.runner.AndroidJUnitRunner \
-    > "$moth_output/instrumentation.txt" 2>&1 || moth_phase_exit=$?
-  MOTH_RECOVERY_PHASE="$moth_phase" MOTH_RECOVERY_METHOD="$moth_method" \
-    MOTH_RECOVERY_STAGE="$moth_stage" MOTH_RECOVERY_EXIT="$moth_phase_exit" python3 - <<'PY'
-from pathlib import Path
-import json, os, re
-phase = os.environ['MOTH_RECOVERY_PHASE']
-destination = Path('artifacts/device/recovery') / phase
-output = (destination / 'instrumentation.txt').read_text().replace('\r', '')
-facts = dict(re.findall(r'^INSTRUMENTATION_STATUS: (moth_[a-z0-9_]+)=(.*)$', output, re.M))
-checks = {
-    'command_succeeded': os.environ['MOTH_RECOVERY_EXIT'] == '0',
-    'one_junit_method_passed': bool(re.search(r'^OK\s*\(1 test\)\s*$', output, re.M)),
-    'no_failure_marker': 'FAILURES!!!' not in output and 'INSTRUMENTATION_FAILED' not in output,
-    'no_failed_test_status': not re.search(r'^INSTRUMENTATION_STATUS_CODE: -[1-9][0-9]*$', output, re.M),
-    'completed_instrumentation': bool(re.search(r'^INSTRUMENTATION_CODE: -1\s*$', output, re.M)),
-    'selected_class': set(re.findall(r'^INSTRUMENTATION_STATUS: class=(.*)$', output, re.M)) == {'com.moth.app.MothProcessRecoveryInstrumentedTest'},
-    'selected_method': set(re.findall(r'^INSTRUMENTATION_STATUS: test=(.*)$', output, re.M)) == {os.environ['MOTH_RECOVERY_METHOD']},
-    'phase_reported': facts.get('moth_recovery_stage') == os.environ['MOTH_RECOVERY_STAGE'],
-    'owned_fixture': facts.get('moth_recovery_nonce') == os.environ['MOTH_RECOVERY_NONCE'],
-    'source_revision': facts.get('moth_source_sha') == os.environ['GITHUB_SHA'],
-}
-result = {'phase': phase, 'method': os.environ['MOTH_RECOVERY_METHOD'],
-          'checks': checks, 'facts': facts, 'passed': all(checks.values()),
-          'scope': 'Actual replacement process after a durable paused fixture; no abrupt write or OEM-kill claim'}
-(destination / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
-print(json.dumps(result, indent=2))
-if not result['passed']:
-    print(output[-16000:])
-    raise SystemExit('The explicitly selected recovery phase did not pass.')
-PY
-}
-
-stop_recovery_process() {
-  local moth_after_phase="$1"
-  local moth_output="artifacts/device/recovery/$moth_after_phase"
-  # Record whether instrumentation already exited the process; never claim that force-stop
-  # killed a process when it was already absent. A fresh invocation must still replace it.
-  adb shell 'pidof com.moth.app.debug || true' > "$moth_output/before-force-stop-pids.txt"
-  adb shell am force-stop com.moth.app.debug
-  adb get-state | grep -qx device
-  adb shell 'pidof com.moth.app.debug || true' | tr -d '\r\n' > "$moth_output/after-force-stop-pids.txt"
-  test ! -s "$moth_output/after-force-stop-pids.txt"
-  # A bounded, unobserved gap is required by the next phase's duration assertion.
-  sleep 2
-}
 
 # Additional opt-in privacy cases use real, explicitly selected JUnit methods in fresh
 # processes. Their nonce/source facts supplement (and do not replace) host APK hashes.
@@ -266,33 +207,14 @@ if [ -n "$MOTH_REQUIRED_PAGE_SIZE" ]; then
   test "$moth_page_size" = "$MOTH_REQUIRED_PAGE_SIZE"
 fi
 
-# Ordinary cases exclude the explicitly orchestrated process-recovery class.
 run_suite local :app:connectedLocalDebugAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=com.moth.app.MothControllerInstrumentedTest,com.moth.app.data.EncryptedHistoryInstrumentedTest,com.moth.app.ui.MothSafetyUiTest,com.moth.app.MothExportInstrumentedTest,com.moth.app.MothStorageFaultInstrumentedTest
+  -Pandroid.testInstrumentationRunnerArguments.class=com.moth.app.MothControllerInstrumentedTest,com.moth.app.data.EncryptedHistoryInstrumentedTest,com.moth.app.ui.MothSafetyUiTest,com.moth.app.MothStorageFaultInstrumentedTest
 
-# The three recovery phases use the same private test installation and generated fixture.
-mkdir -p artifacts/device/recovery
-adb install -r app/build/outputs/apk/local/debug/app-local-debug.apk > artifacts/device/recovery/install-app.txt
-adb install -r app/build/outputs/apk/androidTest/local/debug/app-local-debug-androidTest.apk > artifacts/device/recovery/install-tests.txt
-sha256sum app/build/outputs/apk/local/debug/app-local-debug.apk app/build/outputs/apk/androidTest/local/debug/app-local-debug-androidTest.apk > artifacts/device/recovery/tested-apks.sha256
-export MOTH_RECOVERY_NONCE="$(python3 -c 'import secrets; print(secrets.token_hex(16))')"
-run_recovery_phase prepare prepareDurableManualCheckpoint PREPARED
-stop_recovery_process prepare
-run_recovery_phase recover recoverCheckpointInNewProcess RECOVERED
-stop_recovery_process recover
-run_recovery_phase verify verifyIdempotenceAndCleanOwnedFixture CLEANED
-unset MOTH_RECOVERY_NONCE
-
-# Retention must expire in the original surviving process even when its real disk write
-# fails. This isolated method creates its bounded, explicitly generated historic fixture.
-stop_fixture_process artifacts/device/retention-expiry/before
-moth_expiry_nonce="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
-run_direct_case artifacts/device/retention-expiry \
-  com.moth.app.MothRetentionExpiryInstrumentedTest \
-  failedNaturalPruneHidesOnlyExpiredHistoryAndLocksUntilExplicitCleanup \
-  moth_retention_expiry_result PASS moth_retention_expiry_nonce "$moth_expiry_nonce" \
-  -e mothRetentionExpiryRun natural-prune-failure -e mothRetentionExpiryNonce "$moth_expiry_nonce"
-unset moth_expiry_nonce
+# The direct cases below reuse one private test installation; Gradle cannot reinstall it between them.
+mkdir -p artifacts/device/install
+adb install -r app/build/outputs/apk/local/debug/app-local-debug.apk > artifacts/device/install/install-app.txt
+adb install -r app/build/outputs/apk/androidTest/local/debug/app-local-debug-androidTest.apk > artifacts/device/install/install-tests.txt
+sha256sum app/build/outputs/apk/local/debug/app-local-debug.apk app/build/outputs/apk/androidTest/local/debug/app-local-debug-androidTest.apk > artifacts/device/install/tested-apks.sha256
 
 # Each mode starts from saved seven-day policy and generated encrypted history, then
 # injects its own fault in a different cold process. No reinstall or clear between phases.

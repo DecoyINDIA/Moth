@@ -43,7 +43,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,7 +60,7 @@ import androidx.compose.ui.unit.dp
 import com.moth.app.R
 import kotlin.math.ceil
 
-internal enum class MothRoute { TODAY, HISTORY, ACTIVITIES, SETTINGS, RECAP, DAILY_RECAP, PROFILE, VOICE, FEEDS, OVERLAY, CITY, PRIVACY, ACCESSIBILITY, HELP, ABOUT, LICENSES }
+internal enum class MothRoute { TODAY, CITY, SETTINGS, PROFILE, OVERLAY, PRIVACY, ACCESSIBILITY, ABOUT, LICENSES }
 
 /** App UI entry point. All meaningful actions cross the typed callback boundary. */
 @Composable
@@ -89,14 +88,9 @@ fun MothApp(state: MothUiState, onAction: (MothAction) -> Unit) {
 
 @Composable
 private fun MothNavigation(state: MothUiState, onAction: (MothAction) -> Unit) {
-    val historyState = rememberSaveableStateHolder()
     var route by rememberSaveable { mutableStateOf(MothRoute.TODAY) }
     var backStack by rememberSaveable { mutableStateOf(emptyList<String>()) }
-    var selectedSession by rememberSaveable { mutableStateOf<String?>(null) }
-    var selectedDayIso by rememberSaveable { mutableStateOf(DailyRecaps.todayKey()) }
-    var pendingRecap by rememberSaveable { mutableStateOf(false) }
-    var priorSession by rememberSaveable { mutableStateOf<String?>(null) }
-    val rootRoutes = setOf(MothRoute.TODAY, MothRoute.HISTORY, MothRoute.ACTIVITIES, MothRoute.SETTINGS)
+    val rootRoutes = setOf(MothRoute.TODAY, MothRoute.CITY, MothRoute.SETTINGS)
     val restricted = state.preferences.ageBand == AgeBand.UNDER_13
     val snackbarHost = remember { SnackbarHostState() }
     val touchFeedback = mothTouchFeedback()
@@ -110,8 +104,6 @@ private fun MothNavigation(state: MothUiState, onAction: (MothAction) -> Unit) {
         route = backStack.lastOrNull()?.let(MothRoute::valueOf) ?: MothRoute.TODAY
         backStack = backStack.dropLast(1)
     }
-    fun openSession(id: String) { selectedSession = id; navigate(MothRoute.RECAP) }
-    fun openDay(isoDate: String) { selectedDayIso = isoDate; navigate(MothRoute.DAILY_RECAP) }
     LaunchedEffect(restricted) {
         if (restricted) {
             val allowed = setOf(MothRoute.TODAY, MothRoute.SETTINGS, MothRoute.PRIVACY, MothRoute.PROFILE, MothRoute.ABOUT, MothRoute.LICENSES)
@@ -122,15 +114,9 @@ private fun MothNavigation(state: MothUiState, onAction: (MothAction) -> Unit) {
     LaunchedEffect(state.notice) {
         state.notice?.let { snackbarHost.showSnackbar(it, withDismissAction = true); onAction(MothAction.DismissNotice) }
     }
-    LaunchedEffect(pendingRecap, state.timer.phase, state.sessions.firstOrNull()?.id) {
-        if (pendingRecap && state.timer.phase == TimerPhase.IDLE) {
-            state.sessions.maxByOrNull { it.startedAtEpochMillis }?.takeIf { it.id != priorSession }?.let { openSession(it.id) }
-            pendingRecap = false
-        }
-    }
     BackHandler(enabled = route !in rootRoutes) { goBack() }
     BackHandler(enabled = route in rootRoutes && route != MothRoute.TODAY) { navigate(MothRoute.TODAY) }
-    val mainTabs = if (restricted) listOf(MothRoute.TODAY, MothRoute.SETTINGS) else listOf(MothRoute.TODAY, MothRoute.HISTORY, MothRoute.ACTIVITIES, MothRoute.SETTINGS)
+    val mainTabs = if (restricted) listOf(MothRoute.TODAY, MothRoute.SETTINGS) else listOf(MothRoute.TODAY, MothRoute.CITY, MothRoute.SETTINGS)
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHost) },
@@ -185,25 +171,13 @@ private fun MothNavigation(state: MothUiState, onAction: (MothAction) -> Unit) {
         Box(Modifier.fillMaxSize().padding(padding)) {
             @Composable fun RouteContent(target: MothRoute) {
                 when (target) {
-                    MothRoute.TODAY -> TodayScreen(state, onAction = { action ->
-                        if (action == MothAction.FinishTimer) { priorSession = state.sessions.maxByOrNull { it.startedAtEpochMillis }?.id; pendingRecap = true }
-                        onAction(action)
-                    }, navigate = ::navigate, openSession = ::openSession, openDay = ::openDay)
-                    MothRoute.HISTORY -> historyState.SaveableStateProvider(MothRoute.HISTORY.name) {
-                        HistoryScreen(state, openSession = ::openSession, goToday = { navigate(MothRoute.TODAY) }, openDay = ::openDay)
-                    }
-                    MothRoute.ACTIVITIES -> ActivitiesScreen(state, onAction)
+                    MothRoute.TODAY -> TodayScreen(state, onAction, navigate = ::navigate)
                     MothRoute.SETTINGS -> SettingsScreen(state, ::navigate)
-                    MothRoute.RECAP -> RecapScreen(state.sessions.firstOrNull { it.id == selectedSession }, state.activities, onAction, { navigate(MothRoute.ACTIVITIES) }, preferences = state.preferences, onDeleted = ::goBack)
-                    MothRoute.DAILY_RECAP -> DailyRecapScreen(selectedDayIso, state.sessions, state.activities, ::openSession) { navigate(MothRoute.ACTIVITIES) }
                     MothRoute.PROFILE -> MothPage { AgeRegionContent(state.preferences, onAction) }
-                    MothRoute.VOICE -> MothPage { VoiceContent(state.preferences, onAction) }
-                    MothRoute.FEEDS -> FeedsScreen(state, onAction)
                     MothRoute.OVERLAY -> OverlayScreen(state, onAction)
                     MothRoute.CITY -> ComparisonScreen(state, onAction)
                     MothRoute.PRIVACY -> PrivacyScreen(state, onAction)
                     MothRoute.ACCESSIBILITY -> AccessibilityScreen(state, onAction)
-                    MothRoute.HELP -> HelpScreen(state, onAction)
                     MothRoute.ABOUT -> AboutScreen(state, openNotices = { navigate(MothRoute.LICENSES) })
                     MothRoute.LICENSES -> NoticesScreen(state, onAction)
                 }
@@ -271,20 +245,17 @@ private fun LargeTextNavigation(tabs: List<MothRoute>, selected: MothRoute, onSe
 
 private fun routeGlyph(route: MothRoute): Glyph = when (route) {
     MothRoute.TODAY -> Glyph.TODAY
-    MothRoute.HISTORY -> Glyph.HISTORY
-    MothRoute.ACTIVITIES -> Glyph.ACTIVITIES
+    MothRoute.CITY -> Glyph.CITY
     else -> Glyph.SETTINGS
 }
 
 @Composable
 private fun routeTitle(route: MothRoute): String = stringResource(when (route) {
-    MothRoute.TODAY -> R.string.today_tab; MothRoute.HISTORY -> R.string.history_tab
-    MothRoute.ACTIVITIES -> R.string.activities_tab; MothRoute.SETTINGS -> R.string.settings_tab
-    MothRoute.RECAP -> R.string.recap_title; MothRoute.DAILY_RECAP -> R.string.daily_recap_title
+    MothRoute.TODAY -> R.string.today_tab; MothRoute.CITY -> R.string.compare_tab
+    MothRoute.SETTINGS -> R.string.settings_tab
     MothRoute.PROFILE -> R.string.age_region_title
-    MothRoute.VOICE -> R.string.voice_settings; MothRoute.FEEDS -> R.string.supported_feeds
-    MothRoute.OVERLAY -> R.string.floating_bar; MothRoute.CITY -> R.string.city_comparison
+    MothRoute.OVERLAY -> R.string.floating_bar
     MothRoute.PRIVACY -> R.string.privacy_read; MothRoute.ACCESSIBILITY -> R.string.accessibility_title
-    MothRoute.HELP -> R.string.troubleshooting_title; MothRoute.ABOUT -> R.string.settings_product
+    MothRoute.ABOUT -> R.string.settings_product
     MothRoute.LICENSES -> R.string.about_licenses
 })

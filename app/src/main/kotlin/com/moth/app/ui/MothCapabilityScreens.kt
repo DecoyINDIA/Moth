@@ -30,48 +30,10 @@ import androidx.compose.ui.unit.dp
 import com.moth.app.R
 
 @Composable
-internal fun FeedsScreen(state: MothUiState, onAction: (MothAction) -> Unit) {
-    MothPage {
-        PageHeading(stringResource(R.string.feed_title), stringResource(R.string.feed_body))
-        if (state.feeds.any { it.status == CapabilityStatus.UNVERIFIED }) MothNotice(stringResource(R.string.feed_gate_title), stringResource(R.string.feed_gate_body), Glyph.FEEDS)
-        state.feeds.forEach { feed ->
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionHeading(feedLabel(feed.kind))
-                Text(capabilityLabel(feed.status), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                Text(stringResource(if (feed.kind == FeedKind.INSTAGRAM_REELS) R.string.feed_instagram_detail else R.string.feed_x_detail), style = MaterialTheme.typography.bodyLarge)
-                Text(stringResource(R.string.detector_version, feed.detectorVersion), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (feed.status == CapabilityStatus.AVAILABLE) {
-                    MothSwitch(stringResource(R.string.feed_enable), checked = feed.enabled) { onAction(MothAction.SetFeedEnabled(feed.kind, it)) }
-                }
-                if (feed.status == CapabilityStatus.PERMISSION_REQUIRED) {
-                    MothSecondaryButton(stringResource(R.string.open_android_settings), { onAction(MothAction.OpenPermissionSettings(PermissionKind.ACCESSIBILITY)) })
-                }
-            }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        }
-        Text(stringResource(R.string.measurement_explainer), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        PermissionEducation(state, onAction)
-        MothSecondaryButton(stringResource(R.string.refresh_permissions), { onAction(MothAction.RefreshPermissions) })
-    }
-}
-
-@Composable
 internal fun OverlayScreen(state: MothUiState, onAction: (MothAction) -> Unit) {
     val prefs = state.preferences
-    val anyVisible = prefs.showOverlayTime || prefs.showOverlayCount || prefs.showOverlayComparison
     MothPage {
-        if (state.overlayPreviewShowing) Spacer(Modifier.height(64.dp))
         PageHeading(stringResource(R.string.overlay_title), stringResource(R.string.overlay_body))
-        if (state.overlayPreviewShowing) MothSecondaryButton(stringResource(R.string.hide_overlay_preview), { onAction(MothAction.HideOverlayPreview) })
-        else MothPrimaryButton(stringResource(R.string.show_overlay_preview), { onAction(MothAction.ShowOverlayPreview) }, enabled = anyVisible)
-        Text(stringResource(if (anyVisible) R.string.overlay_preview_help else R.string.overlay_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Column {
-            MothSwitch(stringResource(R.string.overlay_time), stringResource(R.string.overlay_time_detail), prefs.showOverlayTime) { onAction(MothAction.SetOverlayTime(it)) }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            MothSwitch(stringResource(R.string.overlay_count), stringResource(R.string.overlay_count_detail), prefs.showOverlayCount) { onAction(MothAction.SetOverlayCount(it)) }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            MothSwitch(stringResource(R.string.overlay_comparison), stringResource(R.string.overlay_comparison_detail), prefs.showOverlayComparison) { onAction(MothAction.SetOverlayComparison(it)) }
-        }
         SectionHeading(stringResource(R.string.overlay_edge))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             for (edge in OverlayEdge.entries) {

@@ -34,3 +34,13 @@ No public leaderboard, prizes, streak pressure, overtaking alerts, rank-improvem
 ## Capability boundary
 
 The initial verification build can exercise a manual timer and a synthetic comparison lab without pretending real feed measurement has passed. This is a responsible engineering state, not satisfaction of the complete release mandate. All blocked and unverified capabilities must remain visible in the release report.
+
+## Current app scope (MTH-029)
+
+At the owner's request, the app was trimmed to three tabs:
+
+- **Counter**: the unverified tester count in the capture build
+- **Compare**: city comparison, still gated
+- **Settings**: age and residence, accessibility and appearance, the floating counter's settings, privacy and deletion, and About
+
+The manual timer, History, recaps, Activities, voice and tone, the supported-feeds screen, troubleshooting and the synthetic floating preview were removed. Sections above that describe them are design history. A friends leaderboard is not built; it needs accounts and a server, which require separate authorization. See [MOTH_TESTER.md](MOTH_TESTER.md).
