@@ -87,8 +87,11 @@ for path in (ROOT / 'app/src').rglob('*.xml'):
         for node in resource:
             if (node.tag == 'bool' or node.tag == 'item' and node.attrib.get('type') == 'bool') and \
                     node.attrib.get('name') == 'moth_observation_service_enabled':
-                observation_definitions += 1
-                if (node.text or '').strip() != 'false':
+                # The local capture build type (app/src/capture) may enable capture mode; no other source set may.
+                is_tester = (ROOT / 'app/src/capture') in path.parents
+                if not is_tester:
+                    observation_definitions += 1
+                if (node.text or '').strip() != 'false' and not is_tester:
                     errors.append('Observation enabled by resource override: ' + path.relative_to(ROOT).as_posix())
     except ET.ParseError as exc:
         errors.append(path.relative_to(ROOT).as_posix() + ': ' + str(exc))

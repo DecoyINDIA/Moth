@@ -22,6 +22,7 @@ import com.moth.app.R
 import com.moth.app.overlay.CounterPill
 import com.moth.app.overlay.crossedReelMilestone
 import com.moth.app.overlay.pillLeft
+import com.moth.app.overlay.pillTop
 import com.moth.app.ui.OverlayEdge
 import com.moth.core.FeedId
 import java.text.NumberFormat
@@ -212,7 +213,8 @@ internal class ExternalMeasuredBar(
         val nextWidth = if (root.measuredWidth > availableWidth) availableWidth else p.width
         val nextX = (if (moved) p.x else edge?.pillLeft(left, right, root.width) ?: left)
             .coerceIn(left, (right - root.width).coerceAtLeast(left))
-        val nextY = (if (moved) p.y else top)
+        val pillHeight = summary?.height?.takeIf { it > 0 } ?: dp(48)
+        val nextY = (if (moved) p.y else pillTop(metrics.bounds.height(), safe.top, safe.bottom, pillHeight))
             .coerceIn(top, (metrics.bounds.height() - safe.bottom - root.height - dp(8)).coerceAtLeast(top))
         if (!force && p.x == nextX && p.y == nextY && p.width == nextWidth) return
         p.width = nextWidth

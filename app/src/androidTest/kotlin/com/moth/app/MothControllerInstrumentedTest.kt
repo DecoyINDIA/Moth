@@ -94,6 +94,30 @@ class MothControllerInstrumentedTest {
         }
     }
 
+    @Test fun screenLockKeepsManualTimerRunningWhileAppSwitchPauses() {
+        val running = startAndObserveOneSecond()
+        val sessionId = requireNotNull(readHistory().active).id
+
+        instrumentation.runOnMainSync { model.visible(false, screenOff = true) }
+        awaitActorBarrier()
+        val locked = model.state.value
+        assertEquals("Screen lock must not pause the focus session", TimerPhase.RUNNING, locked.timer.phase)
+        val savedAtLock = requireNotNull(readHistory().active)
+        assertEquals(sessionId, savedAtLock.id)
+        assertManualRecord(savedAtLock)
+
+        // The screen stays off; no ticker runs, but the monotonic clock keeps counting.
+        Thread.sleep(2_200)
+        instrumentation.runOnMainSync { model.visible(true) }
+        val unlocked = awaitState { it.timer.elapsedSeconds >= locked.timer.elapsedSeconds + 2 }
+        assertEquals(TimerPhase.RUNNING, unlocked.timer.phase)
+        assertEquals(requireNotNull(running.timer.startedAtEpochMillis), requireNotNull(unlocked.timer.startedAtEpochMillis))
+
+        // Leaving for another app, with the screen on, still pauses.
+        instrumentation.runOnMainSync { model.visible(false) }
+        awaitState { it.timer.phase == TimerPhase.PAUSED }
+    }
+
     @Test fun backgroundPauseAndActivityRecreationPreserveManualProvenance() {
         val running = startAndObserveOneSecond()
         val startedAt = requireNotNull(running.timer.startedAtEpochMillis)

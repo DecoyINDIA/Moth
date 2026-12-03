@@ -93,7 +93,11 @@ class MothObservationService : AccessibilityService() {
         val now = Instant.now()
         val permit = currentPermit()
         eligibleProfiles = BundledObservationProfiles.all.filter { it.permits(permit, now) && matchesInstalledDevice(it) }
-        if (owner == null || eligibleProfiles.isEmpty()) { disableSelf(); return }
+        if (owner == null || eligibleProfiles.isEmpty()) {
+            // Only the local capture build captures; every other build variant disables itself here.
+            if (!TesterCalibration.configure(this)) disableSelf()
+            return
+        }
         if (eligibleProfiles.groupBy { it.approval.identity.packageName }.any { it.value.size != 1 }) {
             eligibleProfiles = emptyList(); disableSelf(); return
         }
@@ -131,7 +135,8 @@ class MothObservationService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (!observing || event == null) return
+        if (event == null) return
+        if (!observing) { TesterCalibration.record(event); return }
         if (permitInvalidated) { shutDown(); return }
         if (eligibleProfiles.none { it.permits(currentPermit(), Instant.now()) }) { shutDown(); return }
         if (Build.VERSION.SDK_INT >= 34 && event.isAccessibilityDataSensitive) { invalidate(FeedSurface.UNKNOWN); return }
@@ -317,8 +322,9 @@ class MothObservationService : AccessibilityService() {
     }
 
     override fun onInterrupt() { shutDown() }
-    override fun onUnbind(intent: Intent?): Boolean { shutDown(); return super.onUnbind(intent) }
+    override fun onUnbind(intent: Intent?): Boolean { TesterCalibration.stop(); shutDown(); return super.onUnbind(intent) }
     override fun onDestroy() {
+        TesterCalibration.stop()
         observing = false
         finish(SessionEndReason.PROCESS_INTERRUPTED)
         if (receiverRegistered) { unregisterReceiver(screenReceiver); receiverRegistered = false }

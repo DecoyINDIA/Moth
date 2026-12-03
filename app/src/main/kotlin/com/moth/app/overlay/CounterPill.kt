@@ -5,6 +5,7 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.view.Gravity
 import android.widget.TextView
 import com.moth.app.R
@@ -20,19 +21,20 @@ internal class CounterPill(context: Context) : TextView(context) {
     private var pulse: ValueAnimator? = null
 
     init {
+        // A small island: 32dp capsule, 16dp mark, number. The view keeps a 48dp touch target.
         minHeight = dp(48)
-        minWidth = dp(88)
-        setPadding(dp(14), dp(4), dp(14), dp(4))
+        minWidth = dp(56)
+        setPadding(dp(12), 0, dp(12), 0)
         gravity = Gravity.CENTER
-        textSize = 18f
+        textSize = 14f
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         fontFeatureSettings = "tnum"
         setTextColor(ink)
-        background = capsule
+        background = InsetDrawable(capsule, 0, dp(8), 0, dp(8))
         val mark = requireNotNull(context.getDrawable(R.drawable.moth_brand_symbol_dark)).mutate()
-        mark.setBounds(0, 0, dp(26), dp(26))
+        mark.setBounds(0, 0, dp(16), dp(16))
         setCompoundDrawablesRelative(mark, null, null, null)
-        compoundDrawablePadding = dp(8)
+        compoundDrawablePadding = dp(6)
         isClickable = true
         isFocusable = true
     }
@@ -82,6 +84,10 @@ internal fun OverlayEdge.pillLeft(left: Int, right: Int, width: Int) = when (thi
     OverlayEdge.CENTER -> left + (right - left - width) / 2
     OverlayEdge.RIGHT -> right - width
 }
+
+/** Default vertical position: the pill centred between the top and bottom safe insets. */
+internal fun pillTop(screenHeight: Int, safeTop: Int, safeBottom: Int, pillHeight: Int) =
+    safeTop + (screenHeight - safeTop - safeBottom - pillHeight) / 2
 
 internal fun crossedReelMilestone(previous: Long?, current: Long): Boolean =
     previous != null && (previous < 50 && current >= 50 || previous < 100 && current >= 100)

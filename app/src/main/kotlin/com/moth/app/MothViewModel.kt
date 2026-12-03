@@ -75,7 +75,7 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
     private sealed interface Command {
         data class Action(val action: MothAction, val elapsedMs: Long, val occurredAt: Instant, val labIntent: Long,
             val labWasRunning: Boolean) : Command
-        data class Foreground(val visible: Boolean, val elapsedMs: Long) : Command
+        data class Foreground(val visible: Boolean, val elapsedMs: Long, val screenOff: Boolean = false) : Command
         data class Permissions(val value: MothPermissionsUi) : Command
         data class Export(val uri: Uri) : Command
         data class Lab(val generation: Long, val value: MothComparisonUi) : Command
@@ -90,7 +90,7 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
                 try {
                     when (command) {
                         is Command.Action -> act(command.action, command.elapsedMs, command.occurredAt, command.labIntent, command.labWasRunning)
-                        is Command.Foreground -> visibility(command.visible, command.elapsedMs)
+                        is Command.Foreground -> visibility(command.visible, command.elapsedMs, command.screenOff)
                         is Command.Permissions -> mutableState.value = state.value.copy(permissions = command.value)
                         is Command.Export -> export(command.uri)
                         is Command.Observation -> persistObservation(command.record, command.permitRevision, command.finished)
@@ -136,7 +136,8 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
         }
         commands.trySend(Command.Action(action, elapsedMs, occurredAt, labIntentRevision, labWasRunning))
     }
-    fun visible(value: Boolean) {
+    /** [screenOff]: the screen turned off or locked. A running manual timer then keeps running. */
+    fun visible(value: Boolean, screenOff: Boolean = false) {
         val elapsedMs = SystemClock.elapsedRealtime()
         foregroundRequested = value
         if (!value) {
@@ -144,7 +145,7 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
             invalidateLabWork()
             tickJob?.cancel(); tickJob = null
         }
-        commands.trySend(Command.Foreground(value, elapsedMs))
+        commands.trySend(Command.Foreground(value, elapsedMs, screenOff))
     }
     fun updatePermissions(value: MothPermissionsUi) { commands.trySend(Command.Permissions(value)) }
     fun exportTo(uri: Uri) { commands.trySend(Command.Export(uri)) }
@@ -516,11 +517,22 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
         if (!preferencesSaved) lockSettings(R.string.notice_retention_partial, restriction)
     }
 
-    private suspend fun visibility(visible: Boolean, elapsedMs: Long) {
+    private suspend fun visibility(visible: Boolean, elapsedMs: Long, screenOff: Boolean = false) {
         foreground = visible
-        if (visible) pruneHistory()
+        if (visible) {
+            pruneHistory()
+            // Catch up the time that passed while the screen was off. Elapsed-realtime keeps counting in sleep.
+            if (state.value.timer.phase == TimerPhase.RUNNING) tick(elapsedMs)
+        }
         if (!visible) {
-            if (state.value.timer.phase == TimerPhase.RUNNING) { pauseTimer(elapsedMs); notice(R.string.notice_manual_paused) }
+            if (state.value.timer.phase == TimerPhase.RUNNING) {
+                if (screenOff) {
+                    // Screen lock keeps the same manual session running. Save progress now, because no ticker
+                    // runs in the background and the process may be stopped before Moth is opened again.
+                    timer?.tick(elapsedMs)
+                    checkpoint()
+                } else { pauseTimer(elapsedMs); notice(R.string.notice_manual_paused) }
+            }
             mutableState.value = state.value.copy(overlayPreviewShowing = false)
             stopLab()
         }

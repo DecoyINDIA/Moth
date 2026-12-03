@@ -213,7 +213,9 @@ class FloatingBarWindow private constructor(private val activity: Activity, priv
         val nextWidth = if (window.measuredWidth > right - left) (right - left).coerceAtLeast(dp(48)) else p.width
         val nextX = (if (moved) p.x else lastEdge?.pillLeft(left, right, window.width) ?: left)
             .coerceIn(left, (right - window.width).coerceAtLeast(left))
-        val nextY = (if (moved) p.y else top + dp(56))
+        // The pill, not the whole panel, is centred, so opening the controls does not move it.
+        val pillHeight = summary?.height?.takeIf { it > 0 } ?: dp(48)
+        val nextY = (if (moved) p.y else pillTop(height, safe.top, safe.bottom, pillHeight))
             .coerceIn(top, (height - safe.bottom - window.height - dp(8)).coerceAtLeast(top))
         if (!force && p.x == nextX && p.y == nextY && p.width == nextWidth) return
         p.x = nextX

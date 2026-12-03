@@ -113,7 +113,7 @@
     <string name="begin_local">Use Moth locally</string>
     <string name="home_title">A moment to notice.</string>
     <string name="manual_timer_title">Manual awareness timer</string>
-    <string name="manual_timer_description">This manual timer runs while Moth is visible and pauses when you leave. It does not measure a feed, count posts, or join a city comparison.</string>
+    <string name="manual_timer_description">This manual timer keeps running when the screen locks and pauses when you switch to another app. It does not measure a feed, count posts, or join a city comparison.</string>
     <string name="manual_timer_running">Timing your chosen session</string>
     <string name="manual_timer_paused">Paused</string>
     <string name="timer_start">Start a session</string>
@@ -201,7 +201,7 @@
     <string name="overlay_comparison">Live city comparison</string>
     <string name="overlay_comparison_detail">Only when eligible, fresh, and independently cleared.</string>
     <string name="overlay_edge">Starting position</string>
-    <string name="edge_center">Top center</string>
+    <string name="edge_center">Center</string>
     <string name="edge_left">Left</string>
     <string name="edge_right">Right</string>
     <string name="show_overlay_preview">Try the synthetic floating preview</string>

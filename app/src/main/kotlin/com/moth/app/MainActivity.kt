@@ -1,7 +1,9 @@
 package com.moth.app
 
 import android.app.AppOpsManager
+import android.app.KeyguardManager
 import android.os.Bundle
+import android.os.PowerManager
 import android.os.Process
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -77,9 +79,14 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         bar?.hide()
         model.dispatch(MothAction.HideOverlayPreview)
-        if (!isChangingConfigurations) model.visible(false)
+        // Locking the phone is not leaving the focus session. Only switching away pauses the timer.
+        if (!isChangingConfigurations) model.visible(false, screenOff = screenIsOffOrLocked())
         super.onStop()
     }
+
+    private fun screenIsOffOrLocked(): Boolean =
+        !getSystemService(PowerManager::class.java).isInteractive ||
+            getSystemService(KeyguardManager::class.java).isKeyguardLocked
 
     override fun onDestroy() { bar?.hide(); bar = null; super.onDestroy() }
 

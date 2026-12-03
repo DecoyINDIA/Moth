@@ -6,7 +6,7 @@
 
 | Capability | Actual status | Practical limit |
 |---|---|---|
-| Foreground manual timer | Implemented; pure timing contracts tested and source reviewed | User-started time while Moth is visible; pauses on leaving the foreground. It is not feed time, app-usage time, a scroll count, gaze or attention measurement |
+| Foreground manual timer | Implemented; pure timing contracts tested and source reviewed | User-started time. Keeps running through screen lock or screen-off; pauses when you switch to another app with the screen on. It is not feed time, app-usage time, a scroll count, gaze or attention measurement |
 | Local history, recaps and activity equivalents | Implemented; normal/fault/manual-recovery and all five settings/expiry protocols passed on current API 30/35/36 images | No physical/OEM result. Equivalents use editable assumptions, not promised outcomes or a judgment that scrolling was wasted |
 | Privacy, export and deletion | Scoped Keystore, deletion/under-13, file-output export/retry, storage-fault and all five cold-settings modes passed on all three current images | External providers, backup/restore, interrupted writes and broader hardware/OEM recovery remain open |
 | Reels/X feasibility engines | Implemented against privacy-safe structural fixtures | No actual package/version/device signal contract or accuracy result is approved |

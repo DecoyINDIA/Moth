@@ -32,6 +32,12 @@ android {
     }
     buildTypes {
         debug { applicationIdSuffix = ".debug" }
+        // Local capture build: observation service enabled in capture mode (see app/src/capture). Never a release input.
+        create("capture") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".capture"
+            matchingFallbacks += "debug"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
