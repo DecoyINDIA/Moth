@@ -255,7 +255,8 @@ internal fun PermissionEducation(state: MothUiState, onAction: (MothAction) -> U
     }
     val permission = disclosure
     if (permission != null) {
-        val canGrant = permission != PermissionKind.OVERLAY && state.feeds.any { it.status == CapabilityStatus.AVAILABLE || it.status == CapabilityStatus.PERMISSION_REQUIRED }
+        val testerService = permission == PermissionKind.ACCESSIBILITY && state.permissions.testerAvailable
+        val canGrant = testerService || permission != PermissionKind.OVERLAY && state.feeds.any { it.status == CapabilityStatus.AVAILABLE || it.status == CapabilityStatus.PERMISSION_REQUIRED }
         AlertDialog(
             onDismissRequest = { disclosure = null },
             title = { Text(stringResource(when (permission) { PermissionKind.ACCESSIBILITY -> R.string.access_disclosure_title; PermissionKind.USAGE_ACCESS -> R.string.usage_disclosure_title; PermissionKind.OVERLAY -> R.string.overlay_disclosure_title })) },

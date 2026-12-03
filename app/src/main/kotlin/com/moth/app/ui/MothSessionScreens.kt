@@ -57,6 +57,19 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 
+/** Local tester build only: explains the counter and opens Android's accessibility settings. */
+@Composable
+private fun TesterCounterSetup(on: Boolean, onAction: (MothAction) -> Unit) {
+    MothNotice(
+        stringResource(if (on) R.string.tester_counter_on_title else R.string.tester_counter_off_title),
+        stringResource(if (on) R.string.tester_counter_on_body else R.string.tester_counter_off_body),
+        Glyph.ACCESSIBILITY,
+    )
+    val open = { onAction(MothAction.OpenAccessibilitySettings) }
+    if (on) MothSecondaryButton(stringResource(R.string.tester_open_accessibility), open)
+    else MothPrimaryButton(stringResource(R.string.tester_open_accessibility), open)
+}
+
 @Composable
 internal fun TodayScreen(state: MothUiState, onAction: (MothAction) -> Unit, navigate: (MothRoute) -> Unit, openSession: (String) -> Unit, openDay: (String) -> Unit = {}) {
     val restricted = state.preferences.ageBand == AgeBand.UNDER_13
@@ -66,6 +79,7 @@ internal fun TodayScreen(state: MothUiState, onAction: (MothAction) -> Unit, nav
             MothNotice(stringResource(R.string.restricted_title), stringResource(R.string.restricted_body), Glyph.PRIVACY)
             MothPrimaryButton(stringResource(R.string.privacy_read), { navigate(MothRoute.PRIVACY) })
         } else {
+            if (state.permissions.testerAvailable) TesterCounterSetup(state.permissions.testerOn, onAction)
             SessionPanel {
                 SectionHeading(stringResource(R.string.manual_timer_title))
                 SessionPanelClock(state.timer.elapsedSeconds, state.timer.metric, state.timer.phase)

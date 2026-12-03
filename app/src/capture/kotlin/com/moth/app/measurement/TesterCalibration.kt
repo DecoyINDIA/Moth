@@ -11,26 +11,31 @@ import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
+import com.moth.app.MainActivity
+import com.moth.app.R
 import com.moth.core.FeedId
+import java.text.NumberFormat
 
 /**
  * Local capture build only. For Instagram and YouTube it reads Android structure (event kind, window
- * class name, list indexes, scroll distance) and keeps an UNVERIFIED reel/short tally shown in a small
- * floating pill. It never touches event text, descriptions, nodes or screen content, stores nothing and
- * sends nothing. For every other app it looks only at the package name of a window change, to know when
- * the watched app was left. The tally is a tester aid, not verified measurement, and no history or
- * comparison uses it.
+ * class name, list indexes, scroll distance) and keeps an UNVERIFIED reel/short tally per app, shown as
+ * a total in a small floating pill. It never touches event text, descriptions, nodes or screen content,
+ * stores nothing and sends nothing. For every other app it looks only at the package name of a window
+ * change, to know when the watched app was left. Counts and the pill position are kept in memory while
+ * the service runs, across leaving an app, switching apps and the screen turning off; Reset clears them.
+ * The tally is a tester aid, not verified measurement, and no history or comparison uses it.
  */
 internal object TesterCalibration {
     private const val TAG = "MothCalibration"
-    private val watched = setOf(FeedId.INSTAGRAM_REELS.packageName, "com.google.android.youtube")
+    private const val YOUTUBE = "com.google.android.youtube"
+    private val watched = setOf(FeedId.INSTAGRAM_REELS.packageName, YOUTUBE)
     // "android" raises system dialogs (for example "app isn't responding") over the current app.
     private val systemOverlays = setOf("com.android.systemui", "android")
     private val identifier = Regex("[A-Za-z_][A-Za-z0-9_.$]{0,255}")
     private var service: AccessibilityService? = null
     private var bar: TesterBar? = null
     private var receiver: BroadcastReceiver? = null
-    private var tally = PagedReelTally(1)
+    private var tallies: AppTallies? = null
     private var current: String? = null
     private var hiddenByUser = false
     private var previous = ""
@@ -39,6 +44,8 @@ internal object TesterCalibration {
     fun configure(service: AccessibilityService): Boolean {
         stop()
         this.service = service
+        // Counts from an earlier run of the service in this process are kept; only Reset clears them.
+        if (tallies == null) tallies = AppTallies(service.resources.displayMetrics.heightPixels)
         service.serviceInfo = service.serviceInfo.apply {
             eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or AccessibilityEvent.TYPE_VIEW_SCROLLED
             feedbackType = AccessibilityServiceInfo.FEEDBACK_GENERIC
@@ -60,13 +67,18 @@ internal object TesterCalibration {
 
     fun stop() {
         leave()
+        bar?.hide(); bar = null
         receiver?.let { try { service?.unregisterReceiver(it) } catch (_: RuntimeException) { } }
         receiver = null; service = null
     }
 
     fun record(event: AccessibilityEvent) {
         val host = service ?: return
+        val counts = tallies ?: return
         val packageName = event.packageName?.toString() ?: return
+        // Opening Moth itself is leaving the watched app; Moth's own pill window is not.
+        if (packageName == host.packageName && event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+            event.className?.toString() == MainActivity::class.java.name) { leave(); return }
         if (packageName !in watched) {
             if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && !isTransient(host, packageName)) leave()
             return
@@ -76,30 +88,49 @@ internal object TesterCalibration {
             AccessibilityEvent.TYPE_VIEW_SCROLLED -> "SCROLLED"
             else -> return
         }
-        if (packageName != current) {
-            leave()
+        val switched = packageName != current
+        if (switched) {
+            counts.open(packageName)
             current = packageName
-            tally = PagedReelTally(host.resources.displayMetrics.heightPixels)
         }
         val className = event.className?.toString()?.takeIf(identifier::matches)
         val dx = event.scrollDeltaX
         val dy = event.scrollDeltaY
         log("$packageName $kind cls=${className ?: "?"} from=${event.fromIndex} to=${event.toIndex} items=${event.itemCount} dx=$dx dy=$dy")
         val counted = event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED &&
-            tally.scrolled(className, event.fromIndex, event.toIndex, dy, event.eventTime, dx)
-        if (counted) Log.i(TAG, "TALLY ${tally.count} cls=$className")
+            counts.scrolled(className, event.fromIndex, event.toIndex, dy, event.eventTime, dx)
+        if (counted) Log.i(TAG, "TALLY total=${counts.total} ${counts.counts()} cls=$className")
         // The pill appears as soon as a watched app is open, so the tester can see the service is running.
-        if (!hiddenByUser && (bar == null || counted)) {
-            val pill = bar ?: TesterBar(host, { tally.reset() }, { hiddenByUser = true; bar?.hide(); bar = null }).also { bar = it }
-            pill.show(tally.count)
+        if (hiddenByUser) return
+        val pill = bar ?: TesterBar(host, ::reset, { hiddenByUser = true; bar?.hide() }).also { bar = it }
+        if (counted || switched || !pill.isShowing) pill.show(counts.total, breakdown(host, counts))
+    }
+
+    /** Clears every app's count; called by the pill's Reset button. */
+    private fun reset() {
+        val host = service ?: return
+        val counts = tallies ?: return
+        counts.reset()
+        bar?.show(0, breakdown(host, counts))
+    }
+
+    /** No watched app is on screen: hide the pill but keep every count and the pill's position. */
+    private fun leave() {
+        bar?.hide()
+        tallies?.leave()
+        current = null; hiddenByUser = false
+        previous = ""; repeats = 0
+    }
+
+    private fun breakdown(host: AccessibilityService, counts: AppTallies): String {
+        val format = NumberFormat.getIntegerInstance()
+        return counts.counts().joinToString("\n") { (app, count) ->
+            host.getString(R.string.tester_app_count, label(host, app), format.format(count))
         }
     }
 
-    private fun leave() {
-        bar?.hide(); bar = null
-        tally.reset(); current = null; hiddenByUser = false
-        previous = ""; repeats = 0
-    }
+    private fun label(host: AccessibilityService, packageName: String) =
+        host.getString(if (packageName == YOUTUBE) R.string.tester_app_youtube else R.string.tester_app_instagram)
 
     /** System UI and dialogs, the keyboard and Moth's own pill open over the watched app without leaving it. */
     private fun isTransient(host: AccessibilityService, packageName: String): Boolean {

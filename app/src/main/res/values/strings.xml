@@ -103,6 +103,11 @@
     <string name="overlay_disclosure_title">A small bar above a feed</string>
     <string name="overlay_disclosure_body">The synthetic example works within Moth without special access. The bar above external feeds remains disabled until device, measurement, and policy checks pass. A future verified bar must respect protected screens, cover only its own controls, and be easy to close.</string>
     <string name="open_android_settings">Open Android settings</string>
+    <string name="tester_open_accessibility">Open accessibility settings</string>
+    <string name="tester_counter_off_title">Turn on the reel counter</string>
+    <string name="tester_counter_off_body">The tester counts reels and shorts through its accessibility service, which is off. Open accessibility settings, choose Moth Tester in the list and turn it on. If Android says the setting is restricted, open the Moth app info, tap the three-dot menu and choose Allow restricted settings.</string>
+    <string name="tester_counter_on_title">Reel counter is on</string>
+    <string name="tester_counter_on_body">The floating counter appears over Instagram and YouTube and shows the total. After installing an update, turn Moth Tester off and on again in accessibility settings, or it will not receive events.</string>
     <string name="refresh_permissions">Check permission status</string>
     <string name="permission_on">Granted</string>
     <string name="permission_off">Not granted</string>

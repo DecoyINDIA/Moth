@@ -96,6 +96,10 @@ data class MothPermissionsUi(
     val accessibilityConnected: Boolean = false,
     val usageAccess: Boolean = false,
     val overlayGranted: Boolean = false,
+    /** True only in the local tester build, where the observation service is enabled in its manifest. */
+    val testerAvailable: Boolean = false,
+    /** The tester's accessibility service is switched on in Android's accessibility settings. */
+    val testerOn: Boolean = false,
 )
 
 data class MothComparisonUi(
@@ -156,6 +160,7 @@ sealed interface MothAction {
     data class SetFeedEnabled(val kind: FeedKind, val value: Boolean) : MothAction
     data class OpenPermissionSettings(val kind: PermissionKind) : MothAction
     data object RefreshPermissions : MothAction
+    data object OpenAccessibilitySettings : MothAction
     data class SetOverlayTime(val value: Boolean) : MothAction
     data class SetOverlayCount(val value: Boolean) : MothAction
     data class SetOverlayComparison(val value: Boolean) : MothAction

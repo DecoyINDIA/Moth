@@ -113,4 +113,14 @@ class PagedReelTallyTest {
         assertFalse(tally.drag(100)) // offset restarted at 0
         assertEquals(2, tally.count)
     }
+
+    @Test fun `ending a visit keeps the count but the next visit counts its first item again`() {
+        val tally = PagedReelTally(1000)
+        tally.page(3); tally.page(4)
+        tally.endVisit()
+        assertEquals(2, tally.count)
+        assertTrue(tally.page(4))
+        assertFalse(tally.page(4))
+        assertEquals(3, tally.count)
+    }
 }

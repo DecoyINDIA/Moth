@@ -408,6 +408,7 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
             is MothAction.SetFeedEnabled -> notice(R.string.notice_detector_unverified)
             is MothAction.OpenPermissionSettings -> notice(R.string.notice_permission_unneeded)
             MothAction.RefreshPermissions -> Unit // Activity supplies actual OS state, never a simulated grant.
+            MothAction.OpenAccessibilitySettings -> Unit // The Activity opens Android's own settings screen.
             is MothAction.SetOverlayTime -> changePreferences { it.copy(showOverlayTime = action.value) }
             is MothAction.SetOverlayCount -> changePreferences { it.copy(showOverlayCount = action.value) }
             is MothAction.SetOverlayComparison -> changePreferences { it.copy(showOverlayComparison = action.value) }

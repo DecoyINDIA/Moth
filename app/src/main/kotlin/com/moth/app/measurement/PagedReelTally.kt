@@ -61,5 +61,8 @@ class PagedReelTally(private val pageHeight: Int, private val quietMs: Long = 60
         return false
     }
 
-    fun reset() { count = 0; pager = null; furthest = -1; offset = 0; lastBurstEventMs = -1 }
+    /** The viewer left this pager: the count stays, but the next visit starts from a new baseline. */
+    fun endVisit() { pager = null; furthest = -1; offset = 0; lastBurstEventMs = -1 }
+
+    fun reset() { count = 0; endVisit() }
 }

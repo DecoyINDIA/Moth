@@ -89,5 +89,8 @@ internal fun OverlayEdge.pillLeft(left: Int, right: Int, width: Int) = when (thi
 internal fun pillTop(screenHeight: Int, safeTop: Int, safeBottom: Int, pillHeight: Int) =
     safeTop + (screenHeight - safeTop - safeBottom - pillHeight) / 2
 
+/** Highest allowed top edge when dragging: just below the camera cutout, with no cutout just under the screen edge. */
+internal fun pillTopLimit(cutoutBottom: Int, gap: Int) = cutoutBottom + gap
+
 internal fun crossedReelMilestone(previous: Long?, current: Long): Boolean =
     previous != null && (previous < 50 && current >= 50 || previous < 100 && current >= 100)
