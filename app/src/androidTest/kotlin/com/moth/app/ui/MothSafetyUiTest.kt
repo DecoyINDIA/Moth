@@ -120,12 +120,13 @@ class MothSafetyUiTest {
         compose.setContent {
             MothApp(configured.copy(permissions = MothPermissionsUi(testerAvailable = true, testerOn = true),
                 tally = listOf("com.instagram.android" to 12L, "com.google.android.youtube" to 5L,
-                    "com.facebook.katana" to 3L, "com.twitter.android" to 2L)), actions::add)
+                    "com.facebook.katana" to 3L, "com.instagram.barcelona" to 4L, "com.twitter.android" to 2L)), actions::add)
         }
-        compose.onNodeWithContentDescription(context.getString(R.string.counter_total_accessible, 22L)).assertExists()
+        compose.onNodeWithContentDescription(context.getString(R.string.counter_total_accessible, 26L)).assertExists()
         compose.onNodeWithText(text(R.string.app_instagram)).assertExists()
         compose.onNodeWithText(text(R.string.app_youtube)).assertExists()
         compose.onNodeWithText(text(R.string.app_facebook)).assertExists()
+        compose.onNodeWithText(text(R.string.app_threads)).assertExists()
         compose.onNodeWithText(text(R.string.app_x)).assertExists()
         compose.runOnIdle { assertTrue(actions.isEmpty()) }
         compose.onNodeWithText(text(R.string.counter_reset)).performScrollTo().performClick()

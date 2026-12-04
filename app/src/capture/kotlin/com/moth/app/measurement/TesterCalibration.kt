@@ -19,8 +19,8 @@ import com.moth.core.FeedId
 import java.text.NumberFormat
 
 /**
- * Local capture build only. For Instagram, YouTube, Facebook and X it reads Android structure (event kind, window
- * class name, list indexes, scroll distance) and keeps an UNVERIFIED reel/short tally per app, shown as
+ * Local capture build only. For Instagram, YouTube, Facebook, Threads and X it reads Android structure (event kind,
+ * window class name, list indexes, scroll distance) and keeps an UNVERIFIED tally of items scrolled per app, shown as
  * a total in a small floating pill. It never touches event text, descriptions, nodes or screen content,
  * stores nothing and sends nothing. For every other app it looks only at the package name of a window
  * change, to know when the watched app was left. Counts and the pill position are kept in memory while
@@ -31,7 +31,8 @@ internal object TesterCalibration {
     private const val TAG = "MothCalibration"
     private const val YOUTUBE = "com.google.android.youtube"
     private const val FACEBOOK = "com.facebook.katana"
-    private val watched = setOf(FeedId.INSTAGRAM_REELS.packageName, YOUTUBE, FACEBOOK, FeedId.X.packageName)
+    private const val THREADS = "com.instagram.barcelona"
+    private val watched = setOf(FeedId.INSTAGRAM_REELS.packageName, YOUTUBE, FACEBOOK, THREADS, FeedId.X.packageName)
     // "android" raises system dialogs (for example "app isn't responding") over the current app.
     private val systemOverlays = setOf("com.android.systemui", "android")
     private val identifier = Regex("[A-Za-z_][A-Za-z0-9_.$]{0,255}")
@@ -151,6 +152,7 @@ internal object TesterCalibration {
         when (packageName) {
             YOUTUBE -> R.string.app_youtube
             FACEBOOK -> R.string.app_facebook
+            THREADS -> R.string.app_threads
             FeedId.X.packageName -> R.string.app_x
             else -> R.string.app_instagram
         },
