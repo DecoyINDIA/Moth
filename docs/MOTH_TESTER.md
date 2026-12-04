@@ -245,6 +245,13 @@ The owner asked for the debug APK to be committed to the public repository, so i
 
 Each committed APK adds about 37 MB to the repository history, so commit one only when a phone needs it. Anyone installing it should know that it asks for an accessibility service, and that the service reads only the structure listed in §5.
 
+**Signing keys.** Each APK is signed with the debug key of the machine that built it, so a build from a new machine (every new cloud session) has a new key and must be installed after uninstalling the old one, which erases the daily record. The owner accepted this on 2026-12-04; the procedure and the practice to move to later are in [SIGNING_SOP.md](SIGNING_SOP.md). Record each committed APK's key here:
+
+| APK commit | Built | Signing key SHA-256 (first 16 hex) | Installs over the previous APK? |
+|---|---|---|---|
+| `3af4665`, `4279f55`, `a5109c4` | 2026-12-03, one session | `f7092f2ad65b285c` | Yes, among themselves |
+| `c2f51c6` | 2026-12-04, another session | `1b53a58e0796fa6d` | No: uninstall first |
+
 ## 10. Troubleshooting
 
 | Symptom | Likely cause and action |
@@ -257,6 +264,7 @@ Each committed APK adds about 37 MB to the repository history, so commit one onl
 | Count jumps while scrolling a home feed | The burst-timing fallback applies to any view in a watched app that reports no signal (see §4) |
 | Count goes up when swiping back on Shorts | Direction is unknown in the timing fallback |
 | Counts went back to 0 | Local midnight passed (the day is saved under Past days), or Reset was used. After a process restart, today's counts come back from the saved record |
+| "App not installed" or "package conflicts" when updating | The new APK has a different signing key (see §9 and [SIGNING_SOP.md](SIGNING_SOP.md)). Uninstall Moth Tester, then install |
 | Only Android's own shortcut button is visible | That is the system's accessibility shortcut, not Moth's pill. The service is off or crashed, or no watched app is open |
 | Pill sits under the camera cutout or status bar | Drag it down. Its limit is just below the cutout; a tall cutout is the case still to confirm on a real phone |
 
