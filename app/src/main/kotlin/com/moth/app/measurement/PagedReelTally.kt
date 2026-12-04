@@ -64,5 +64,11 @@ class PagedReelTally(private val pageHeight: Int, private val quietMs: Long = 60
     /** The viewer left this pager: the count stays, but the next visit starts from a new baseline. */
     fun endVisit() { pager = null; furthest = -1; offset = 0; lastBurstEventMs = -1 }
 
+    /** Adds items counted earlier, for example before the process restarted; the pager baseline is unchanged. */
+    fun restore(items: Long) {
+        require(items >= 0)
+        count += items
+    }
+
     fun reset() { count = 0; endVisit() }
 }

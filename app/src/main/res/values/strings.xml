@@ -44,11 +44,13 @@
     <string name="access_disclosure_body">When an adapter is independently validated and approved, Moth can use limited structural interface events to identify supported feeds. It must not read, store, or send feed text, handles, private messages, media, or credentials. This build keeps real feed measurement disabled. Granting access alone cannot verify a detector.</string>
     <string name="open_android_settings">Open Android settings</string>
     <string name="counter_title">Reels and Shorts</string>
-    <string name="counter_total">Since the last reset</string>
-    <string name="counter_total_accessible">%1$d reels and Shorts counted since the last reset. Unverified tester count.</string>
+    <string name="counter_total">Today</string>
+    <string name="counter_total_accessible">%1$d reels and Shorts counted today. Unverified tester count.</string>
     <string name="counter_waiting">Open Instagram Reels, YouTube Shorts, Facebook Reels, or the full-screen videos in Threads or X and start swiping. Each app gets its own count here. Ordinary list feeds are not counted.</string>
-    <string name="counter_note">Unverified tester count. It lives in memory while the counter runs and is never saved or sent.</string>
-    <string name="counter_reset">Reset count</string>
+    <string name="counter_note">Unverified tester count. It starts again from 0 at midnight, your phone\'s local time. Each day\'s count is kept encrypted on this phone only and is never sent.</string>
+    <string name="counter_past_days">Past days</string>
+    <string name="counter_past_day_accessible">%1$s: %2$s reels and Shorts</string>
+    <string name="counter_reset">Reset today\'s count</string>
     <string name="counter_unavailable_title">Counting is not available in this build</string>
     <string name="counter_unavailable_body">Reel counting runs only in the Moth Tester build until a detector passes its verification gates.</string>
     <string name="counter_floating_body">The floating counter over your feed</string>
@@ -125,7 +127,7 @@
     <string name="lab_decrease">Remove 5 synthetic minutes</string>
     <string name="privacy_title">Your attention stays yours.</string>
     <string name="privacy_data_title">Stored on this device</string>
-    <string name="privacy_local_data">Your settings, and any session history saved by an earlier version until it expires or you delete it below. Reel and Shorts counts from the tester stay in memory only and are not saved. Feed content, handles, private messages, media, and credentials are never part of the data model.</string>
+    <string name="privacy_local_data">Your settings, and any session history saved by an earlier version until it expires or you delete it below. In the tester build, each day\'s reel and Shorts count per app is kept encrypted on this phone, outside backups; Delete local data erases it. Feed content, handles, private messages, media, and credentials are never part of the data model.</string>
     <string name="privacy_network_title">Comparison data</string>
     <string name="privacy_network_body">Real comparison participation is disabled. Detailed personal history is not uploaded. The synthetic lab uses generated fixtures and is separate from your history.</string>
     <string name="age_change_consequence">Under 13 offers information only. Choosing it clears local data and turns off the counter screens.</string>

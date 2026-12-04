@@ -5,9 +5,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * In-memory bridge from the local tester service to Moth's own Counter screen. It carries only
- * unverified per-app counts keyed by package name; nothing here is stored, sent, or used for history
- * or comparison. It stays empty in builds without the tester service.
+ * In-memory bridge from the local tester service to Moth's own Counter screen. It carries only today's
+ * unverified per-app counts keyed by package name; it is never sent or used for history or comparison.
+ * (The service saves days separately in the on-phone DailyTallyStore.) It stays empty without the tester.
  */
 object LiveTally {
     private val mutable = MutableStateFlow<List<Pair<String, Long>>>(emptyList())

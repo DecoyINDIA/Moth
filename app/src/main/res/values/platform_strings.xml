@@ -8,6 +8,7 @@
     <string name="notice_permission_unneeded">This build does not need that permission because its feed detectors are not yet verified.</string>
     <string name="notice_deleted">Local history and preferences were deleted.</string>
     <string name="notice_delete_partial">Session history was deleted, but settings could not be reset. Use Reset Moth to finish.</string>
+    <string name="notice_tally_delete_failed">History and preferences were deleted, but the daily reel record could not be erased. Try Delete local data again.</string>
     <string name="notice_delete_failed">Moth could not confirm deletion. History is locked against further changes. Try Delete local data again.</string>
     <string name="notice_lab_only">The synthetic comparison lab is available only in the separate lab build.</string>
     <string name="notice_lab_cleanup_pending">The synthetic service did not confirm cleanup. The temporary fixture expires automatically; no personal history was sent.</string>

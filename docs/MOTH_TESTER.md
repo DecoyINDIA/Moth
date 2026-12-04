@@ -107,12 +107,19 @@ How the pill behaves:
   - At the top, it can go up to just below the camera cutout, or to 4 dp from the top edge on a display without a cutout.
   - Left, right and bottom are clamped to 8 dp inside the system bars.
   - Before the first drag, it starts at the vertical middle of the screen. Horizontally it is centered, unless you chose another edge in Moth's floating bar settings.
-- **Reset count** clears every app's count and shows 0.
+- **Reset count** clears every app's count for today and shows 0. Today's saved record is cleared with it; earlier days stay.
 - **Hide until next visit** hides the pill until you leave the watched app and come back. Switching directly from one watched app to the other does not end a hide.
 - **Hides itself** when you go to another app, Moth itself or the home screen, or turn the screen off. Counts and position are kept.
 - **Milestones**: crossing 50 and 100 gives the pill an accent color and plays a short pulse. With reduced motion on, the accent color still appears but the pulse is skipped.
 
-The **Counter** tab shows the same counts: the total, a row per watched app and **Reset**. Reset there clears the same in-memory counts as the pill's Reset, and redraws the pill if it is showing. The counts reach the screen through `LiveTally`, an in-memory `StateFlow` shared by the service and the app in the same process. Nothing in it is stored or sent.
+The **Counter** tab shows the same counts: today's total, a row per watched app and **Reset today's count**. Reset there clears the same counts as the pill's Reset, and redraws the pill if it is showing. The counts reach the screen through `LiveTally`, an in-memory `StateFlow` shared by the service and the app in the same process. Below it, **Past days** lists up to seven earlier days from the on-phone record.
+
+### Daily reset and on-phone record (MTH-031)
+
+- **Midnight reset.** Counts belong to the current calendar day in the phone's own time zone. At local midnight the service saves the finished day and restarts every app's count at 0. If the phone sleeps through midnight, the reset happens at the next accessibility event or when the date, time or time zone changes. A time-zone change that moves the clock back to an earlier date keeps counting into the current day rather than overwriting an earlier one.
+- **Record.** Each day's per-app counts are saved in `DailyTallyStore`: encrypted, in no-backup storage, at most 400 days. Today's counts are saved at most every 30 seconds while counting, and at once when you leave a watched app, the screen turns off, the day ends or you Reset. After the process restarts, today's saved counts are put back.
+- **Reset** clears today's counts and today's record. Earlier days stay until Delete local data.
+- The pure day logic (`DailyTallyLog`, `DayTally` in `core`) is unit-tested, including the record format, the 400-day cap and midnight across daylight-saving changes.
 
 ## 4. How counting works
 
@@ -164,8 +171,8 @@ It does not read text, content descriptions, nodes, handles, media or screenshot
 | Surface | What goes there |
 |---|---|
 | On-device log (`MothCalibration`) | One line per distinct structural event (package, kind, class name, indexes, item count, deltas), with repeats collapsed. One `TALLY` line per counted step with the total and per-app counts. No content |
-| `LiveTally` (in memory) | Per-app counts keyed by package name, for Moth's Counter tab. Not stored, not sent |
-| Storage | Nothing. Counts and position are in memory only |
+| `LiveTally` (in memory) | Today's per-app counts keyed by package name, for Moth's Counter tab. Not sent |
+| Storage | `DailyTallyStore`: per day, the date and each watched app's package name and count; AES-GCM under an Android Keystore key, in no-backup storage, at most 400 days. The pill position stays in memory only |
 | Network | Nothing |
 | Moth history and comparison | Nothing. The tally feeds neither |
 
@@ -249,7 +256,7 @@ Each committed APK adds about 37 MB to the repository history, so commit one onl
 | Pill shows over Threads or X but stays at 0 on the home feed | Expected: a timeline reports several items per scroll and is a list, not a pager. Only full-screen video viewers count, and those are unverified for these apps |
 | Count jumps while scrolling a home feed | The burst-timing fallback applies to any view in a watched app that reports no signal (see §4) |
 | Count goes up when swiping back on Shorts | Direction is unknown in the timing fallback |
-| Counts disappeared | The process or service was stopped. Counts are in memory only by design |
+| Counts went back to 0 | Local midnight passed (the day is saved under Past days), or Reset was used. After a process restart, today's counts come back from the saved record |
 | Only Android's own shortcut button is visible | That is the system's accessibility shortcut, not Moth's pill. The service is off or crashed, or no watched app is open |
 | Pill sits under the camera cutout or status bar | Drag it down. Its limit is just below the cutout; a tall cutout is the case still to confirm on a real phone |
 
@@ -260,6 +267,7 @@ Each committed APK adds about 37 MB to the repository history, so commit one onl
 | MTH-026 | `2fc527a` | Focus timer keeps running through screen lock. Capture build and an unverified Instagram reel tally in a floating pill. Compact pill at the vertical middle |
 | MTH-027 | `cf09ef6`, `3af4665` | Pill shown at 0 as soon as a watched app opens. YouTube Shorts watched. Window-id baseline dropped (it is always -1 without content access). Distance and burst-timing fallbacks. First distributed APK |
 | MTH-028 | `f9a33de`, `4279f55` | Per-app tallies with a total pill and per-app panel. Counts kept across leave, switch and screen-off. Pill position kept and draggable to the cutout. Moth's own window hides the pill. Today card and onboarding row open Android's accessibility settings. Refreshed APK |
+| MTH-031 | see ledger | Daily reset at local midnight. Each day's per-app counts kept encrypted on the phone, today's restored after a restart, Past days on the Counter tab, erased by Delete local data and under 13 |
 | MTH-030 | see ledger | Facebook, Threads and X added as watched apps with their own Counter rows and pill lines. Same pager rule, no new capability or content access |
 | MTH-029 | see ledger | App trimmed to Counter, Compare and Settings. Live counts and Reset on the Counter tab. Two-step setup with the counter card. Timer, History, recaps, Activities, voice, feeds screen, troubleshooting, retention, export and the synthetic floating preview removed; the real pill stays |
 

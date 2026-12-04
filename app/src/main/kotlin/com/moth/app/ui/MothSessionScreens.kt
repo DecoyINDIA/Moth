@@ -26,7 +26,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.moth.app.R
 import com.moth.app.measurement.TesterApps
+import com.moth.core.DayTally
 import java.text.NumberFormat
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 /** Local tester build only: explains the counter and opens Android's accessibility settings. */
 @Composable
@@ -56,6 +60,7 @@ internal fun TodayScreen(state: MothUiState, onAction: (MothAction) -> Unit, nav
         val tester = state.permissions.testerAvailable
         if (tester && !state.permissions.testerOn) TesterCounterSetup(false, onAction)
         if (tester) CounterPanel(state.tally, onAction)
+        if (tester) PastDaysPanel(state.tallyDays)
         else MothNotice(stringResource(R.string.counter_unavailable_title), stringResource(R.string.counter_unavailable_body), Glyph.FEEDS)
         Column {
             MothRow(stringResource(R.string.floating_bar), stringResource(R.string.counter_floating_body), Glyph.OVERLAY) { navigate(MothRoute.OVERLAY) }
@@ -93,6 +98,31 @@ private fun CounterPanel(tally: List<Pair<String, Long>>, onAction: (MothAction)
         }
         Text(stringResource(R.string.counter_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (total > 0) MothSecondaryButton(stringResource(R.string.counter_reset), { onAction(MothAction.ResetTally) })
+    }
+}
+
+/** Up to seven earlier days from the on-phone daily record, newest first. Today is shown above. */
+@Composable
+private fun PastDaysPanel(days: List<DayTally>) {
+    val today = LocalDate.now()
+    val past = days.filter { it.date.isBefore(today) }.take(7)
+    if (past.isEmpty()) return
+    val format = NumberFormat.getIntegerInstance()
+    val dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+    SessionPanel {
+        SectionHeading(stringResource(R.string.counter_past_days))
+        Column {
+            past.forEach { day ->
+                val date = dateFormat.format(day.date)
+                val total = format.format(day.total)
+                val spoken = stringResource(R.string.counter_past_day_accessible, date, total)
+                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).clearAndSetSemantics { contentDescription = spoken },
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(date, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Text(total, style = MaterialTheme.typography.titleMedium)
+                }
+            }
+        }
     }
 }
 

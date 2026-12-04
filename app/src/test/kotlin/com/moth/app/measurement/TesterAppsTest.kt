@@ -35,4 +35,19 @@ class TesterAppsTest {
         assertEquals(true, tallies.scrolled("androidx.viewpager2.widget.ViewPager2", 1, 1))
         assertEquals(listOf(TesterApps.THREADS to 0L, TesterApps.FACEBOOK to 2L), tallies.counts())
     }
+
+    @Test
+    fun restoredCountsAddToTodayAndResetClearsThem() {
+        val tallies = AppTallies(pageHeight = 2000)
+        tallies.open(TesterApps.INSTAGRAM)
+        assertEquals(true, tallies.scrolled("androidx.viewpager2.widget.ViewPager2", 0, 0))
+        tallies.restore(TesterApps.INSTAGRAM, 10)
+        tallies.restore(TesterApps.X, 2)
+        assertEquals(13L, tallies.total)
+        // The pager baseline is unchanged: the next page still counts once.
+        assertEquals(true, tallies.scrolled("androidx.viewpager2.widget.ViewPager2", 1, 1))
+        assertEquals(listOf(TesterApps.INSTAGRAM to 12L, TesterApps.X to 2L), tallies.counts())
+        tallies.reset()
+        assertEquals(0L, tallies.total)
+    }
 }

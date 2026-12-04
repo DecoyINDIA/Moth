@@ -14,17 +14,32 @@ import android.view.accessibility.AccessibilityEvent
 import com.moth.app.MainActivity
 import com.moth.app.MothApplication
 import com.moth.app.R
+import com.moth.app.data.DailyTallyStore
 import com.moth.app.ui.AgeBand
+import com.moth.core.DailyTallyLog
+import com.moth.core.DayTally
 import java.text.NumberFormat
+import java.time.LocalDate
+import java.time.ZonedDateTime
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Local capture build only. For the apps in [TesterApps] it reads Android structure (event kind, window
  * class name, list indexes, scroll distance) and keeps an UNVERIFIED reel/short tally per app, shown as
  * a total in a small floating pill. It never touches event text, descriptions, nodes or screen content,
- * stores nothing and sends nothing. For every other app it looks only at the package name of a window
- * change, to know when the watched app was left. Counts and the pill position are kept in memory while
- * the service runs, across leaving an app, switching apps and the screen turning off; Reset clears them.
- * The tally is a tester aid, not verified measurement, and no history or comparison uses it.
+ * and sends nothing. For every other app it looks only at the package name of a window change, to know
+ * when the watched app was left. Counts belong to the current local calendar day: at local midnight (or
+ * at the first event after it, if the phone slept through) the finished day is saved and the counts start
+ * again from 0. Each day's per-app counts are kept only on this phone in [DailyTallyStore], encrypted and
+ * outside backup; today's counts are saved there too, so they come back if the process is restarted.
+ * Reset clears today's counts and today's record; earlier days stay. The tally is a tester aid, not
+ * verified measurement, and no history or comparison uses it.
  */
 internal object TesterCalibration {
     private const val TAG = "MothCalibration"
@@ -40,12 +55,28 @@ internal object TesterCalibration {
     private var hiddenByUser = false
     private var previous = ""
     private var repeats = 0
+    // Lives as long as the process, so a save started while the service stops still finishes.
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var store: DailyTallyStore? = null
+    private var day: LocalDate = LocalDate.now()
+    private var midnightJob: Job? = null
+    private var saveJob: Job? = null
+    // True until today's saved record has been read back; a save before then would overwrite it.
+    private var restoring = false
+    private const val SAVE_DELAY_MS = 30_000L
 
     fun configure(service: AccessibilityService): Boolean {
         stop()
         this.service = service
-        // Counts from an earlier run of the service in this process are kept; only Reset clears them.
-        if (tallies == null) tallies = AppTallies(service.resources.displayMetrics.heightPixels)
+        store = DailyTallyStore.get(service)
+        // Counts from an earlier run of the service in this process are kept; only Reset and midnight clear them.
+        // A new process starts from today's saved record, if there is one.
+        if (tallies == null) {
+            tallies = AppTallies(service.resources.displayMetrics.heightPixels)
+            day = LocalDate.now()
+            restoring = true
+            scope.launch { try { restoreToday() } finally { restoring = false } }
+        } else rollover()
         // Moth's own Counter screen shows these counts and can reset them; it runs in this same process.
         LiveTally.onReset(::reset)
         service.serviceInfo = service.serviceInfo.apply {
@@ -57,17 +88,26 @@ internal object TesterCalibration {
             packageNames = null
         }
         receiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context?, intent: Intent?) { leave() }
+            override fun onReceive(context: Context?, intent: Intent?) {
+                if (intent?.action == Intent.ACTION_SCREEN_OFF) leave()
+                else { rollover(); armMidnight() } // the clock, date or time zone changed
+            }
         }.also {
-            val filter = IntentFilter(Intent.ACTION_SCREEN_OFF)
+            val filter = IntentFilter(Intent.ACTION_SCREEN_OFF).apply {
+                addAction(Intent.ACTION_TIME_CHANGED)
+                addAction(Intent.ACTION_TIMEZONE_CHANGED)
+                addAction(Intent.ACTION_DATE_CHANGED)
+            }
             if (Build.VERSION.SDK_INT >= 33) service.registerReceiver(it, filter, Context.RECEIVER_NOT_EXPORTED)
             else @Suppress("DEPRECATION") service.registerReceiver(it, filter)
         }
+        armMidnight()
         Log.i(TAG, "capture started for $watched: structure only, tally is unverified")
         return true
     }
 
     fun stop() {
+        midnightJob?.cancel(); midnightJob = null
         leave()
         bar?.hide(); bar = null
         receiver?.let { try { service?.unregisterReceiver(it) } catch (_: RuntimeException) { } }
@@ -77,6 +117,8 @@ internal object TesterCalibration {
     fun record(event: AccessibilityEvent) {
         val host = service ?: return
         val counts = tallies ?: return
+        // Any event can be the first after midnight when the phone slept through the timer.
+        rollover()
         val packageName = event.packageName?.toString() ?: return
         // Opening Moth itself is leaving the watched app; Moth's own pill window is not.
         if (packageName == host.packageName && event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
@@ -107,6 +149,7 @@ internal object TesterCalibration {
         if (counted) {
             Log.i(TAG, "TALLY total=${counts.total} ${counts.counts()} cls=$className")
             LiveTally.publish(counts.counts())
+            persistSoon()
         }
         // The pill appears as soon as a watched app is open, so the tester can see the service is running.
         if (hiddenByUser) return
@@ -125,12 +168,76 @@ internal object TesterCalibration {
         val counts = tallies ?: return
         counts.reset()
         LiveTally.publish(counts.counts())
+        persist()
+        refreshPill()
+    }
+
+    /** At or after local midnight: save the finished day, then start counting the new day from 0. */
+    private fun rollover() {
+        val counts = tallies ?: return
+        val next = DailyTallyLog.dayAfter(day, LocalDate.now())
+        if (next == day) return
+        persist()
+        Log.i(TAG, "new day: saved the previous day and reset the tally")
+        day = next
+        counts.reset()
+        LiveTally.publish(counts.counts())
+        refreshPill()
+    }
+
+    /** Wakes at each next local midnight. Deep sleep can delay it; [record] then catches up on the next event. */
+    private fun armMidnight() {
+        midnightJob?.cancel()
+        midnightJob = scope.launch {
+            while (true) {
+                delay(DailyTallyLog.millisUntilNextMidnight(ZonedDateTime.now()))
+                rollover()
+            }
+        }
+    }
+
+    /** A new process: put today's saved counts back, unless the record was erased meanwhile. */
+    private suspend fun restoreToday() {
+        val saved = store ?: return
+        try { saved.load() } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { return }
+        val counts = tallies ?: return
+        val today = saved.days.value.firstOrNull { it.date == day } ?: return
+        today.counts.forEach { (app, count) -> counts.restore(app, count) }
+        LiveTally.publish(counts.counts())
+        refreshPill()
+        restoring = false
+        persist()
+    }
+
+    /** Saves the current day's counts now; replaces any pending delayed save. */
+    private fun persist() {
+        saveJob?.cancel(); saveJob = null
+        if (restoring) return
+        val counts = tallies ?: return
+        val target = store ?: return
+        val snapshot = try { DayTally.of(day, counts.counts()) } catch (_: IllegalArgumentException) { return }
+        scope.launch {
+            try { target.save(snapshot) }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { Log.w(TAG, "daily tally not saved") }
+        }
+    }
+
+    /** Batches saves while swiping: at most one write per [SAVE_DELAY_MS]; leaving the app saves at once. */
+    private fun persistSoon() {
+        if (saveJob?.isActive == true) return
+        saveJob = scope.launch { delay(SAVE_DELAY_MS); saveJob = null; persist() }
+    }
+
+    private fun refreshPill() {
         val host = service ?: return
-        bar?.takeIf { it.isShowing }?.show(0, breakdown(host, counts))
+        val counts = tallies ?: return
+        bar?.takeIf { it.isShowing }?.show(counts.total, breakdown(host, counts))
     }
 
     /** No watched app is on screen: hide the pill but keep every count and the pill's position. */
     private fun leave() {
+        persist()
         bar?.hide()
         tallies?.leave()
         current = null; hiddenByUser = false

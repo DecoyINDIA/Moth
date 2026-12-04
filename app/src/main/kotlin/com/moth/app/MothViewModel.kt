@@ -4,6 +4,7 @@ import android.app.Application
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.moth.app.data.DailyTallyStore
 import com.moth.app.data.EncryptedHistory
 import com.moth.app.data.HistoryCodec
 import com.moth.app.data.HistoryEntry
@@ -40,6 +41,8 @@ import kotlinx.coroutines.withContext
 class MothViewModel(application: Application) : AndroidViewModel(application), ObservationOwner {
     private val preferences = PreferencesRepository(application)
     private val history = EncryptedHistory(application)
+    // The tester's per-day record of unverified counts: on this phone only, never history or comparison.
+    private val dailyTally = DailyTallyStore.get(application)
     private val mutableState = MutableStateFlow(MothUiState(isLoading = true, versionName = BuildConfig.VERSION_NAME))
     val state: StateFlow<MothUiState> = mutableState.asStateFlow()
     private val commands = Channel<Command>(Channel.UNLIMITED)
@@ -79,6 +82,7 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
     init {
         // Unverified tester counts are presentation only: shown on the Counter screen, never stored.
         viewModelScope.launch { LiveTally.counts.collect { counts -> mutableState.update { it.copy(tally = counts) } } }
+        viewModelScope.launch { dailyTally.days.collect { days -> mutableState.update { it.copy(tallyDays = days) } } }
         viewModelScope.launch {
             load()
             for (command in commands) {
@@ -228,6 +232,11 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
         saved = HistorySnapshot()
         var recovered = false
         try {
+            // Under 13 offers no counter, so no daily record is kept either.
+            // Clear the tester's live counts first, so a later save cannot write restored counts back.
+            if (config.ui.ageBand == AgeBand.UNDER_13) LiveTally.reset()
+            try { if (config.ui.ageBand == AgeBand.UNDER_13) dailyTally.delete() else dailyTally.load() }
+            catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { }
             if (config.ui.ageBand == AgeBand.UNDER_13 || config.ui.retentionDays == 0) {
                 saved = HistorySnapshot()
                 history.delete()
@@ -269,7 +278,7 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
         mutableState.value = MothUiState(settingsRecoveryRequired = true, historyUnavailable = true,
             comparison = MothComparisonUi(labAvailable = BuildConfig.SYNTHETIC_LAB),
             versionName = BuildConfig.VERSION_NAME, notice = text(noticeId), permissions = state.value.permissions,
-            tally = LiveTally.counts.value)
+            tally = LiveTally.counts.value, tallyDays = dailyTally.days.value)
     }
 
     private suspend fun retrySettings() {
@@ -318,6 +327,7 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
                     stopLab()
                     // Under 13 offers no counter: drop the tester's in-memory counts too.
                     LiveTally.reset()
+                    try { dailyTally.delete() } catch (_: Exception) { notice(R.string.notice_delete_failed) }
                     val restriction = config()
                     val configSaved = try { preferences.write(restriction); true } catch (_: Exception) { false }
                     try { history.delete(); historyReadable = true } catch (_: Exception) { notice(R.string.notice_delete_failed) }
@@ -378,6 +388,8 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
         stopLab()
         // Delete all clears the tester's in-memory counts first, even if an erase below fails.
         LiveTally.reset()
+        // The tester's daily record is erased too; a failure there is reported but does not stop the rest.
+        val tallyErased = try { dailyTally.delete(); true } catch (_: Exception) { false }
         saved = HistorySnapshot(); historyReadable = false
         // Invalidate old records before either erase can fail. A second activity is
         // prevented by singleTask; all writes in this process use this serial actor.
@@ -390,8 +402,9 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
         historyReadable = true
         activities = DefaultMothActivities
         mutableState.value = MothUiState(comparison = MothComparisonUi(labAvailable = BuildConfig.SYNTHETIC_LAB),
-            versionName = BuildConfig.VERSION_NAME, notice = text(R.string.notice_deleted),
-            permissions = state.value.permissions, tally = LiveTally.counts.value)
+            versionName = BuildConfig.VERSION_NAME,
+            notice = text(if (tallyErased) R.string.notice_deleted else R.string.notice_tally_delete_failed),
+            permissions = state.value.permissions, tally = LiveTally.counts.value, tallyDays = dailyTally.days.value)
     }
 
     private suspend fun startLab(scenario: LabScenario, intentRevision: Long) {

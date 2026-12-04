@@ -129,6 +129,24 @@ class MothSafetyUiTest {
         compose.runOnIdle { assertEquals(listOf(MothAction.ResetTally), actions) }
     }
 
+    @Test fun testerCounterListsPastDaysButNotToday() {
+        val today = java.time.LocalDate.now()
+        val days = listOf(
+            com.moth.core.DayTally(today, mapOf("com.instagram.android" to 4L)),
+            com.moth.core.DayTally(today.minusDays(1), mapOf("com.instagram.android" to 20L, "com.google.android.youtube" to 3L)),
+        )
+        compose.setContent {
+            MothApp(configured.copy(permissions = MothPermissionsUi(testerAvailable = true, testerOn = true),
+                tally = listOf("com.instagram.android" to 4L), tallyDays = days), {})
+        }
+        val format = java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
+        compose.onNodeWithText(text(R.string.counter_past_days)).performScrollTo().assertExists()
+        compose.onNodeWithContentDescription(context.getString(R.string.counter_past_day_accessible,
+            format.format(today.minusDays(1)), "23")).assertExists()
+        compose.onNodeWithContentDescription(context.getString(R.string.counter_past_day_accessible,
+            format.format(today), "4")).assertDoesNotExist()
+    }
+
     @Test fun testerCounterOffOffersAccessibilitySettingsFirst() {
         val actions = mutableListOf<MothAction>()
         compose.setContent { MothApp(configured.copy(permissions = MothPermissionsUi(testerAvailable = true)), actions::add) }

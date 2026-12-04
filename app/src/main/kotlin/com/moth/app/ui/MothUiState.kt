@@ -1,5 +1,7 @@
 package com.moth.app.ui
 
+import com.moth.core.DayTally
+
 /** Presentation contracts. No permission, storage, network, or measurement side effects live in UI. */
 enum class AgeBand { UNKNOWN, UNDER_13, TEEN_13_15, TEEN_16_17, ADULT_18_24, ADULT_25_PLUS }
 
@@ -92,8 +94,10 @@ data class MothUiState(
     val isLoading: Boolean = false,
     val preferences: MothPreferencesUi = MothPreferencesUi(),
     val permissions: MothPermissionsUi = MothPermissionsUi(),
-    /** Unverified tester counts per app (package name, count), in memory only; empty without the tester. */
+    /** Today's unverified tester counts per app (package name, count); empty without the tester. */
     val tally: List<Pair<String, Long>> = emptyList(),
+    /** The tester's saved days of unverified counts, newest first; kept on this phone only. */
+    val tallyDays: List<DayTally> = emptyList(),
     val comparison: MothComparisonUi = MothComparisonUi(),
     val thirdPartyNotices: String? = null,
     val noticesLoading: Boolean = false,
