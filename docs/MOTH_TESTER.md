@@ -273,9 +273,9 @@ Each committed APK adds about 37 MB to the repository history, so commit one onl
 | MTH-026 | `2fc527a` | Focus timer keeps running through screen lock. Capture build and an unverified Instagram reel tally in a floating pill. Compact pill at the vertical middle |
 | MTH-027 | `cf09ef6`, `3af4665` | Pill shown at 0 as soon as a watched app opens. YouTube Shorts watched. Window-id baseline dropped (it is always -1 without content access). Distance and burst-timing fallbacks. First distributed APK |
 | MTH-028 | `f9a33de`, `4279f55` | Per-app tallies with a total pill and per-app panel. Counts kept across leave, switch and screen-off. Pill position kept and draggable to the cutout. Moth's own window hides the pill. Today card and onboarding row open Android's accessibility settings. Refreshed APK |
-| MTH-029 | see ledger | App trimmed to Counter, Compare and Settings. Live counts and Reset on the Counter tab. Two-step setup with the counter card. Timer, History, recaps, Activities, voice, feeds screen, troubleshooting, retention, export and the synthetic floating preview removed; the real pill stays |
-| MTH-030 | see ledger | Facebook (`com.facebook.katana`) and X (`com.twitter.android`) watched with the same counting rule; per-app labels; service and Counter text name all four apps |
-| MTH-031 | see ledger | Counting rule rewritten: per-view positions, forward movement, fresh lists, feeds count posts, layout passes ignored. Threads (`com.instagram.barcelona`) watched |
+| MTH-029 | `03129a6`, APK `a5109c4` | App trimmed to Counter, Compare and Settings. Live counts and Reset on the Counter tab. Two-step setup with the counter card. Timer, History, recaps, Activities, voice, feeds screen, troubleshooting, retention, export and the synthetic floating preview removed; the real pill stays |
+| MTH-030 | `829bdb5`, APK `48df2c5` | Facebook (`com.facebook.katana`) and X (`com.twitter.android`) watched with the same counting rule; per-app labels; service and Counter text name all four apps |
+| MTH-031 | `f9f8ca1`, APK `1f0c7bf` | Counting rule rewritten: per-view positions, forward movement, fresh lists, feeds count posts, layout passes ignored. Threads (`com.instagram.barcelona`) watched |
 
 Owner reports that drove these changes:
 
