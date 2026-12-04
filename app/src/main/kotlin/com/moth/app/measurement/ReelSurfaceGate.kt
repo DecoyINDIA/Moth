@@ -20,9 +20,14 @@ class ScrollShape(
  * It is a heuristic, not verified measurement. The only captured evidence is one emulator event from the YouTube
  * Shorts pager (MTH-027: no index, zero distance); no Instagram event and no live swipe have been captured.
  *
- * Reel evidence is a pager step: a view class settles on one page, then settles on the page right before or
- * after it, having moved about a screen height in between when the distance is reported. A feed settles on
- * one post only when that post is tall, and its posts are shorter than the screen.
+ * Reel evidence is a pager step: a view class reports one page, then the page right before or after it, having
+ * moved about a screen height (net, back and forth cancels) since its page last changed, when the distance is
+ * reported. Travel is kept until the page changes, because a pager that reports its current item on every event
+ * (the ViewPager2 shape, per AndroidX source; not observed on a device, and not known to be what Shorts uses)
+ * switches page part-way through a swipe: the travel between two page changes is then the end of one swipe plus
+ * the start of the next, about one page. A feed shows one post alone only when that post fills the list, and
+ * the travel between two lone posts is that post's height, so a feed row taller than 0.8 of the screen can
+ * still look like a pager step (a known weak spot).
  * - The settled page before the step is kept as a baseline, so the reel the person was already on is counted
  *   with the one they swiped to.
  * - A pager that reports no positions and no distance (the shape the YouTube Shorts pager sent on the API 36
@@ -47,7 +52,10 @@ class ReelSurfaceGate(private val pageHeight: Int, private val quietMs: Long = 6
     private class ViewTrack {
         var page = -1
         var baseline: ScrollShape? = null
-        var distance = 0L
+        /** Net vertical travel since [page] last changed. */
+        var travel = 0L
+        /** Whether any measured vertical distance arrived since [page] last changed (net travel can cancel to 0). */
+        var moved = false
         var lastBurstMs = -1L
         val bursts = ArrayList<ScrollShape>()
     }
@@ -76,16 +84,21 @@ class ReelSurfaceGate(private val pageHeight: Int, private val quietMs: Long = 6
             return emptyList()
         }
         val view = views.getOrPut(name) { ViewTrack() }
-        if (movedY) view.distance += abs(event.dy).toLong()
+        if (movedY) { view.travel += event.dy; view.moved = true }
         if (shown == 2) return passThrough(event) // mid-swipe in a pager, or two posts in a feed: not decisive
-        // One page is settled: a pager step if the page just moved by one after about a screen of travel.
         val page = event.from
+        if (page == view.page) {
+            view.baseline = event // the same page: keep the travel, the swipe may still be under way
+            return passThrough(event)
+        }
+        // The page changed: a pager step if it moved by one after about a screen of travel.
         val step = view.page >= 0 && abs(page - view.page) == 1 &&
-            (view.distance == 0L || view.distance >= pageHeight * MIN_STEP_FRACTION)
+            (!view.moved || abs(view.travel) >= pageHeight * MIN_STEP_FRACTION)
         val before = view.baseline
         view.page = page
         view.baseline = event
-        view.distance = 0
+        view.travel = 0
+        view.moved = false
         if (active) return listOf(event)
         if (!step || before == null) return emptyList()
         active = true

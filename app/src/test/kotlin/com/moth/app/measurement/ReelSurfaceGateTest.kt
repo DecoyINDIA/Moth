@@ -111,6 +111,44 @@ class ReelSurfaceGateTest {
         assertFalse(gate.active)
     }
 
+    @Test fun `travel on one page is kept until the page changes, so a current-item pager turns on`() {
+        val gate = ReelSurfaceGate(page)
+        gate.rv(0, 0, 0)
+        repeat(8) { gate.rv(0, 0, 100) } // dragging: the pager still reports page 0
+        assertTrue(gate.rv(1, 1, 100).isEmpty()) // flips on release after 900 px: not yet a page of travel
+        repeat(13) { gate.rv(1, 1, 100) }
+        repeat(8) { gate.rv(1, 1, 100) } // the next swipe's drag
+        val reads = gate.rv(2, 2, 100) // 2200 px since the last change
+        assertTrue(gate.active)
+        assertEquals(2, reads.size)
+    }
+
+    @Test fun `scrolling back and forth on one post does not add up to a page`() {
+        val gate = ReelSurfaceGate(page)
+        gate.rv(0, 0, 0)
+        repeat(6) { gate.rv(0, 0, 600); gate.rv(0, 0, -600) } // 7200 px moved, none of it net
+        gate.rv(0, 1, 300)
+        assertTrue(gate.rv(1, 1, 300).isEmpty())
+        assertFalse(gate.active)
+    }
+
+    @Test fun `movement that cancels out is not read as an unmeasured step`() {
+        val gate = ReelSurfaceGate(page)
+        gate.rv(0, 0, 0)
+        gate.rv(0, 0, 500)
+        assertTrue(gate.rv(1, 1, -500).isEmpty()) // moved, net zero: not a page of travel
+        assertFalse(gate.active)
+    }
+
+    @Test fun `a feed row taller than most of the screen can look like a pager step`() {
+        // Pins a known weak spot (MTH-034 review): rows of 2000 px in a 2400 px display read as pager pages.
+        val gate = ReelSurfaceGate(page)
+        gate.rv(0, 0, 0)
+        repeat(10) { gate.rv(0, 1, 190) } // 1900 px with two rows visible
+        gate.rv(1, 1, 100)
+        assertTrue(gate.active)
+    }
+
     @Test fun `swiping back to the previous reel counts as a step`() {
         val gate = ReelSurfaceGate(page)
         gate.rv(3, 3, 0)

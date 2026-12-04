@@ -29,6 +29,7 @@ internal class TesterNotification(private val service: AccessibilityService) {
     private val manager = service.getSystemService(NotificationManager::class.java)
     private var lastText: String? = null
     private var lastBreakdown: String? = null
+    private var blockedLogged = false
 
     init {
         // A channel from an earlier unreleased tester build, at low importance; importance cannot be raised in place.
@@ -47,7 +48,12 @@ internal class TesterNotification(private val service: AccessibilityService) {
 
     /** Posts or updates the notification. [total] is the sum over every app; [breakdown] lists each app's count. */
     fun show(total: Long, breakdown: String) {
-        if (!allowed()) return
+        if (!allowed()) {
+            if (!blockedLogged) Log.i("MothCalibration", "status bar number off: notifications not allowed for Moth")
+            blockedLogged = true
+            return
+        }
+        blockedLogged = false
         val text = StatusBadgeText.of(total)
         if (text == lastText && breakdown == lastBreakdown) return
         lastText = text; lastBreakdown = breakdown
@@ -78,6 +84,7 @@ internal class TesterNotification(private val service: AccessibilityService) {
 
     private fun allowed(): Boolean =
         manager.areNotificationsEnabled() &&
+            manager.getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE &&
             (Build.VERSION.SDK_INT < 33 ||
                 service.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
 

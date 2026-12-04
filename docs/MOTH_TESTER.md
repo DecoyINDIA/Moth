@@ -139,14 +139,15 @@ The rule lives in `PagedReelTally` (rewritten in MTH-031). It counts **moving fo
 
 Surface rule (MTH-032, Instagram and YouTube only). `ReelSurfaceGate` decides from structure whether a full-screen vertical pager is on screen. Until it is, the pill is hidden and **nothing counts**, so scrolling the home feed or a long-video page adds nothing.
 
-- A pager step turns it on: a view class settles on one page, then settles on the page just before or after, having moved about a screen height in between when Android reports distance. The page it left is counted with the one it swiped to.
+- A pager step turns it on: a view class reports one page, then the page just before or after, having moved about a screen height (net; scrolling back and forth on one page cancels) since its page last changed, when Android reports distance. The page it left is counted with the one it swiped to.
+  - Travel is kept until the page changes (MTH-034). A pager that reports its current item as both indexes on every event (the `ViewPager2` shape, per AndroidX source; never observed on a device, and nothing shows that Shorts uses it) switches page part-way through a swipe, so the travel between two page changes is the end of one swipe plus the start of the next. Before MTH-034 the travel was reset on every single-page event, so that shape could never turn the surface on and nothing counted. Such a pager turns it on at its second swipe; the Short open before the first swipe is not counted.
 - Three or more items visible at once in a vertical list turns it off. A full-screen pager shows at most two, even mid-swipe. Comment lists inside a reel therefore hide the pill until the next swipe.
 - Sideways events and events with no positions never change the surface. Leaving the app turns it off.
 - A pager that reports **no positions and no distance** (the shape the YouTube Shorts pager sent on the API 36 emulator in MTH-027) turns it on with its third swipe: three bursts on one view class, each at least 600 ms after the last, all counted. An empty list that is still loading sends the same shape, so this needs one swipe more than a positioned pager and applies only to a class that has never reported a position or a scroll distance. If that class later reports either, the surface turns off. A slowly loading empty list that sends three separate blank bursts can still turn it on and add up to 3.
 - A change of window class inside the app (another screen) turns it off until the next pager step.
 - Known weak spots, all expectations rather than observations:
   - Once on, it stays on over any surface that never shows three or more items at once and changes no window class. Leaving Shorts for Home by the bottom bar can therefore keep the pill up, and **count** Home scrolling, until an event shows three or more Home items.
-  - A feed post that fills most of the screen can look like a pager step.
+  - A feed post that fills most of the screen can look like a pager step. Since MTH-034 the travel between two lone rows is the row's full height, so feed rows taller than 0.8 of the display height turn the surface on (pinned by a test).
   - The page the pager left is counted with the one it swiped to, except when the tally already saw that view class move and the baseline was a layout pass; then one reel is missed.
   - A no-position view that is not a pager and never reports a position or distance can turn it on after three bursts.
 - Evidence: only the MTH-027 emulator event (no index, zero distance from the Shorts pager) has been captured. No Instagram event and no positioned YouTube event has been captured, and no live swipe has been counted with this rule.
@@ -191,14 +192,14 @@ It does not read text, content descriptions, nodes, handles, media or screenshot
 
 | Surface | What goes there |
 |---|---|
-| On-device log (`MothCalibration`) | One line per distinct structural event (package, kind, class name, indexes, item count, deltas), with repeats collapsed. One `TALLY` line per counted step with the total and per-app counts. No content |
+| On-device log (`MothCalibration`) | One line per structural event (package, kind, class name, indexes, item count, deltas, event time `t=` in ms since boot, and the surface rule state after the event `gate=on/off`, or `none` in apps without it). One `TALLY` line per counted step with the total and per-app counts. One line when counting is closed (`counting off: settings not loaded or 13 or older not confirmed`, which does not say which) and one when the status bar number cannot be posted (`status bar number off: notifications not allowed for Moth`). No content |
 | Notification (`TesterNotification`) | The total as a number in the status bar icon, and each app's name and count. No content. Hidden on the lock screen |
 | `LiveTally` (in memory) | Per-app counts keyed by package name, for Moth's Counter tab. Not stored, not sent |
 | Storage | Nothing. Counts and position are in memory only |
 | Network | Nothing |
 | Moth history and comparison | Nothing. The tally feeds neither |
 
-Read the log with `adb logcat -d -s MothCalibration`. Do not paste screenshots or feed content into issues or fixtures: AGENTS.md forbids feed text, handles, screenshots and content fingerprints anywhere in the repository.
+Read the log with `adb logcat -d -s MothCalibration` (§8, Shorts capture script). Do not paste screenshots or feed content into issues or fixtures: AGENTS.md forbids feed text, handles, screenshots and content fingerprints anywhere in the repository.
 
 ## 6. How it is built and guarded
 
@@ -259,9 +260,26 @@ Labels follow AGENTS.md: *implemented*, *verified*, *independently reviewed*, *d
 | Counter tab receives live counts from the service | Verified on the emulator: after the service was enabled and YouTube opened, the Counter tab showed a YouTube row and the "Reel counter is on" card. The count stayed 0 because YouTube did not load videos. A non-zero count and in-app Reset with a live service are **unverified**; the Compose test covers Reset with a synthetic tally |
 | Drag limit just below the camera cutout | Logic implemented and reviewed. On the emulator the cutout equals the status-bar height, so a taller real cutout is **unverified** |
 | Facebook, Threads and X watched | Implemented (Facebook and X in MTH-030, Threads in MTH-031). Unit tests and the capture build pass. **No Facebook, Threads or X event captured; pill and counting over them unverified.** None of them is installed on the emulator |
+| Surface rule for a current-item (`ViewPager2`-shape) pager (MTH-034) | Implemented: travel kept until the page changes. `ShortsReplayTest` (9) replays synthetic frame-by-frame Shorts shapes through the gate and tally; the current-item shape failed before the fix and passes after. **Synthetic only: which shape real YouTube Shorts sends is unknown, and live Shorts counting stays unverified until real events are captured** |
 | Behavior on a physical phone, other OEM skins, other Instagram, YouTube, Facebook, Threads or X versions | **Unverified.** Physical-device approval cannot come from a unit test or an agent review |
 | Real counting, city comparison, `BundledObservationProfiles` | **Disabled pending verification** |
 | Research with minors, store submission, production signing, a friends leaderboard backend | **Externally blocked.** Each needs separate authorization |
+
+### Shorts capture script (MTH-034)
+
+Use a capture build that includes MTH-034, so each line carries `t=` and `gate=`. Structure only: no screenshots, no titles, no channel names.
+
+1. Confirm 13 or older in Moth (Settings → Age), turn the Moth Tester service on, and allow notifications.
+2. On the computer: `adb logcat -c`, then `adb logcat -v time -s MothCalibration > shorts.txt` and leave it running.
+3. Open YouTube and wait on Home for 5 seconds without scrolling.
+4. Tap Shorts. Wait 3 seconds on the first Short.
+5. Swipe up once, at a normal speed. Wait 3 seconds. Do this five times in all.
+6. Swipe down once (back). Wait 3 seconds.
+7. Open the comments on the current Short, scroll them a little, close them. Wait 3 seconds.
+8. Swipe up twice more, 3 seconds apart.
+9. Press Home. Stop the log with Ctrl+C. Note what the pill and status bar showed after each step.
+
+Every scroll frame is one line (about 60 a second while swiping), so stream to a file as above rather than relying on `adb logcat -d` afterwards, which may have wrapped. Before sending `shorts.txt`, check it contains only `MothCalibration` lines. What to look for: whether YouTube sends `SCROLLED` lines at all while swiping (if not, the pager sends no scroll events and nothing can count), the class name and `from`/`to`/`dy` of the Shorts lines, whether `gate=on` ever appears, and any `counting off` or `status bar number off` line.
 
 ## 9. Distribution and its limits
 
@@ -274,11 +292,12 @@ Each committed APK adds about 37 MB to the repository history, so commit one onl
 | Symptom | Likely cause and action |
 |---|---|
 | No "Turn on the reel counter" card | An older APK was installed. Delete old downloads, uninstall Moth Tester, then install the file just downloaded. The card shows only while the service is off; when it is on, the Counter tab shows "Reel counter is on" at the bottom |
-| No pill and no count after an update | The service is under "Crashed services". Turn Moth Tester off and on in accessibility settings |
+| No pill and no count after an update | The service is under "Crashed services". Turn Moth Tester off and on in accessibility settings. If the log has no `capture started` line since the install, the service is not running |
+| No pill, no status bar number and no count in any watched app | Counting is closed: the log shows `counting off: settings not loaded or 13 or older not confirmed`. Confirm 13 or older in Settings → Age. Since MTH-033 an earlier "Prefer not to say" answer no longer counts |
 | Service switch is greyed out or refuses | Android's restricted-settings protection: App info > three-dot menu > Allow restricted settings |
 | Pill never appears over a watched app | 13 or older is not confirmed (Settings → Age); or in Instagram and YouTube, no Reels or Shorts swipe has been seen yet (§4, surface rule); or the service is not on; or **Hide until next visit** was used (leave the app and return); or the app is not one of the five watched packages (Facebook Lite and other variants are not watched) |
 | Count rises while scrolling a home feed or comments | In Facebook, Threads and X, feeds count posts scrolled past and any vertical list counts. In Instagram and YouTube, the surface rule can stay on after leaving Reels or Shorts (§4, known weak spots) |
-| No number in the status bar | Notification permission was declined, or notifications for Moth Tester are off in Android settings. On Android 14 and later an ongoing notification can be swiped away; it returns on the next count change |
+| No number in the status bar | The log shows `status bar number off` when notifications, the permission or the counter channel are off. Notification permission was declined, or notifications for Moth Tester are off in Android settings. On Android 14 and later an ongoing notification can be swiped away; it returns on the next count change |
 | Count goes up when swiping back and forward again | Reaching an item again by moving forward counts again. In the timing fallback, swiping back also counts |
 | Counts disappeared | The process or service was stopped. Counts are in memory only by design |
 | Only Android's own shortcut button is visible | That is the system's accessibility shortcut, not Moth's pill. The service is off or crashed, or no watched app is open |
@@ -294,6 +313,8 @@ Each committed APK adds about 37 MB to the repository history, so commit one onl
 | MTH-029 | `03129a6`, APK `a5109c4` | App trimmed to Counter, Compare and Settings. Live counts and Reset on the Counter tab. Two-step setup with the counter card. Timer, History, recaps, Activities, voice, feeds screen, troubleshooting, retention, export and the synthetic floating preview removed; the real pill stays |
 | MTH-030 | `829bdb5`, APK `48df2c5` | Facebook (`com.facebook.katana`) and X (`com.twitter.android`) watched with the same counting rule; per-app labels; service and Counter text name all four apps |
 | MTH-031 | `f9f8ca1`, APK `1f0c7bf` | Counting rule rewritten: per-view positions, forward movement, fresh lists, feeds count posts, layout passes ignored. Threads (`com.instagram.barcelona`) watched |
+| MTH-032, MTH-033 | `82131dc` | Surface rule for Instagram and YouTube, status bar number, 13+ confirmation replacing age bands |
+| MTH-034 | see the ledger | Surface rule keeps travel until the page changes, so a pager that reports its current item on every event can turn it on. Log lines carry event time and surface state; closed counting and a blocked status bar number are logged once |
 
 Owner reports that drove these changes:
 
@@ -304,6 +325,7 @@ Owner reports that drove these changes:
   - there was no in-app route to accessibility settings
 - MTH-030: the counter did not work on Facebook and X.
 - MTH-031: Facebook and Threads never counted; X counted the opened video, then only once or twice; YouTube Shorts sometimes stopped counting.
+- MTH-034: on a real phone, YouTube Shorts showed no pill, no status bar number and no count.
 - MTH-029:
   - no counter card or accessibility option was visible after a fresh install
   - the app had too many unnecessary options for "counting the reel, comparing, making a leaderboard, and comparing it with friends"

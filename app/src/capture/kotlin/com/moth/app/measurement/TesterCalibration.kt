@@ -48,6 +48,7 @@ internal object TesterCalibration {
     private var lastWindowClass: String? = null
     private var current: String? = null
     private var hiddenByUser = false
+    private var closedLogged = false
     private var previous = ""
     private var repeats = 0
 
@@ -102,7 +103,13 @@ internal object TesterCalibration {
             return
         }
         // Moth offers no counter under 13: show no pill and count nothing until 13 or older is confirmed.
-        if (underThirteen(host)) { leave(); notification?.hide(); return }
+        if (underThirteen(host)) {
+            // Logged once per closed spell, without saying which answer or state closed it.
+            if (!closedLogged) Log.i(TAG, "counting off: settings not loaded or 13 or older not confirmed")
+            closedLogged = true
+            leave(); notification?.hide(); return
+        }
+        closedLogged = false
         val kind = when (event.eventType) {
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> "WINDOW_STATE"
             AccessibilityEvent.TYPE_VIEW_SCROLLED -> "SCROLLED"
@@ -118,7 +125,6 @@ internal object TesterCalibration {
         val className = event.className?.toString()?.takeIf(identifier::matches)
         val dx = event.scrollDeltaX
         val dy = event.scrollDeltaY
-        log("$packageName $kind cls=${className ?: "?"} from=${event.fromIndex} to=${event.toIndex} items=${event.itemCount} dx=$dx dy=$dy")
         val gate = gates[packageName]
         // A different window class inside the app (another screen) waits for the next pager step.
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && className != null) {
@@ -134,6 +140,9 @@ internal object TesterCalibration {
                 if (counts.scrolled(read.className, read.from, read.to, read.dy, read.timeMs, read.dx)) counted = true
             }
         }
+        // Structure only: event kind, view class, positions, distances, event time and the gate state after it.
+        log("$packageName $kind cls=${className ?: "?"} from=${event.fromIndex} to=${event.toIndex} items=${event.itemCount} " +
+            "dx=$dx dy=$dy t=${event.eventTime} gate=${gate?.let { if (it.active) "on" else "off" } ?: "none"}")
         if (counted) {
             Log.i(TAG, "TALLY total=${counts.total} ${counts.counts()} cls=$className")
             LiveTally.publish(counts.counts())
