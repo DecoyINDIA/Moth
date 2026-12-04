@@ -314,7 +314,7 @@ Each committed APK adds about 37 MB to the repository history, so commit one onl
 | MTH-030 | `829bdb5`, APK `48df2c5` | Facebook (`com.facebook.katana`) and X (`com.twitter.android`) watched with the same counting rule; per-app labels; service and Counter text name all four apps |
 | MTH-031 | `f9f8ca1`, APK `1f0c7bf` | Counting rule rewritten: per-view positions, forward movement, fresh lists, feeds count posts, layout passes ignored. Threads (`com.instagram.barcelona`) watched |
 | MTH-032, MTH-033 | `82131dc` | Surface rule for Instagram and YouTube, status bar number, 13+ confirmation replacing age bands |
-| MTH-034 | see the ledger | Surface rule keeps travel until the page changes, so a pager that reports its current item on every event can turn it on. Log lines carry event time and surface state; closed counting and a blocked status bar number are logged once |
+| MTH-034 | `e675af6` | Surface rule keeps travel until the page changes, so a pager that reports its current item on every event can turn it on. Log lines carry event time and surface state; closed counting and a blocked status bar number are logged once |
 
 Owner reports that drove these changes:
 
