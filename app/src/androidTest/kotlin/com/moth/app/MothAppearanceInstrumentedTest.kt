@@ -103,7 +103,7 @@ class MothAppearanceInstrumentedTest {
         assertActualConfiguration()
         ownsFixture = true
         assertTrue(evidence.mkdir())
-        act(MothAction.SetAgeBand(AgeBand.ADULT_18_24)) { it.preferences.ageBand == AgeBand.ADULT_18_24 }
+        act(MothAction.SetAgeBand(AgeBand.AGE_13_PLUS)) { it.preferences.ageBand == AgeBand.AGE_13_PLUS }
         act(MothAction.SetReducedMotion(true)) { it.preferences.reducedMotion }
         act(MothAction.SetHaptics(false)) { !it.preferences.haptics }
         // A notice from fixture setup must not be carried into the navigation host and cover a tap.

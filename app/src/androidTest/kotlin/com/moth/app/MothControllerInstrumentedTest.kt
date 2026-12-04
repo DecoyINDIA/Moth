@@ -10,7 +10,6 @@ import com.moth.app.data.HistorySnapshot
 import com.moth.app.data.PreferencesRepository
 import com.moth.app.data.SavedPreferences
 import com.moth.app.ui.AgeBand
-import com.moth.app.ui.CityChoice
 import com.moth.app.ui.ComparisonStatus
 import com.moth.app.ui.LabScenario
 import com.moth.app.ui.LabStatus
@@ -89,8 +88,8 @@ class MothControllerInstrumentedTest {
 
     @Test fun deleteAllAndUnderThirteenEraseStorageAndRejectRestrictedActions() {
         writeGeneratedHistory("moth-controller-delete")
-        actAndAwait(MothAction.SetCity(CityChoice.LONDON)) { it.comparison.city == CityChoice.LONDON }
-        actAndAwait(MothAction.DeleteAllData) { it.preferences == MothPreferencesUi() && it.comparison.city == CityChoice.BHUBANESWAR }
+        actAndAwait(MothAction.SetOverlayEdge(OverlayEdge.LEFT)) { it.preferences.overlayEdge == OverlayEdge.LEFT }
+        actAndAwait(MothAction.DeleteAllData) { it.preferences == MothPreferencesUi() }
         // Delete publishes only after both erases finish; a haptics barrier here would write a nondefault value.
         assertEquals(HistorySnapshot(), readHistory())
         assertEquals(SavedPreferences(), readPreferences())
@@ -103,18 +102,16 @@ class MothControllerInstrumentedTest {
         assertEquals(AgeBand.UNDER_13, readPreferences().ui.ageBand)
 
         listOf<MothAction>(
-            MothAction.SetCity(CityChoice.LONDON), MothAction.SetOverlayEdge(OverlayEdge.LEFT),
+            MothAction.SetOverlayEdge(OverlayEdge.LEFT),
             MothAction.RunComparisonLab(LabScenario.LIVE), MothAction.ResetTally,
         ).forEach(::dispatch)
         val restricted = awaitActorBarrier()
-        assertEquals(CityChoice.BHUBANESWAR, restricted.comparison.city)
         assertEquals(OverlayEdge.CENTER, restricted.preferences.overlayEdge)
         assertEquals(LabStatus.IDLE, restricted.comparison.labStatus)
         assertEquals(ComparisonStatus.RELEASE_GATED, restricted.comparison.status)
         assertEquals(HistorySnapshot(), readHistory())
         val persisted = readPreferences()
         assertEquals(AgeBand.UNDER_13, persisted.ui.ageBand)
-        assertEquals(CityChoice.BHUBANESWAR, persisted.city)
     }
 
     /** Writes generated ciphertext behind the model, as an earlier build or a measured session would leave it. */
@@ -129,7 +126,7 @@ class MothControllerInstrumentedTest {
     }
 
     private fun configureAdultFixture() {
-        actAndAwait(MothAction.SetAgeBand(AgeBand.ADULT_18_24)) { it.preferences.ageBand == AgeBand.ADULT_18_24 }
+        actAndAwait(MothAction.SetAgeBand(AgeBand.AGE_13_PLUS)) { it.preferences.ageBand == AgeBand.AGE_13_PLUS }
         actAndAwait(MothAction.SetReducedMotion(true)) { it.preferences.reducedMotion }
         actAndAwait(MothAction.SetHaptics(false)) { !it.preferences.haptics }
         actAndAwait(MothAction.CompleteOnboarding) { it.preferences.onboardingCompleted }

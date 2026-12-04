@@ -27,7 +27,7 @@ Moth is a worldwide, teen-first native Android awareness application for ages 13
 
 ## Experience scope
 
-Onboarding; coarse age and residence configuration; voice and language preferences; permission education; current-session overview; feed capability management; floating-bar controls; history; daily and historical recaps; configurable activities; live comparison configuration; privacy/export/delete; accessibility and motion preferences; troubleshooting; about and dependency notices.
+Onboarding; a one-tap 13-or-older confirmation (MTH-033 replaced age bands and residence; city comes from the time zone setting); voice and language preferences; permission education; current-session overview; feed capability management; floating-bar controls; history; daily and historical recaps; configurable activities; live comparison configuration; privacy/export/delete; accessibility and motion preferences; troubleshooting; about and dependency notices.
 
 No public leaderboard, prizes, streak pressure, overtaking alerts, rank-improvement prompts, shame notifications, third-party analytics, advertisements or content inspection.
 
@@ -41,6 +41,6 @@ At the owner's request, the app was trimmed to three tabs:
 
 - **Counter**: the unverified tester count in the capture build
 - **Compare**: city comparison, still gated
-- **Settings**: age and residence, accessibility and appearance, the floating counter's settings, privacy and deletion, and About
+- **Settings**: the 13+ confirmation, accessibility and appearance, the floating counter's settings, privacy and deletion, and About
 
 The manual timer, History, recaps, Activities, voice and tone, the supported-feeds screen, troubleshooting and the synthetic floating preview were removed. Sections above that describe them are design history. A friends leaderboard is not built; it needs accounts and a server, which require separate authorization. See [MOTH_TESTER.md](MOTH_TESTER.md).

@@ -25,7 +25,6 @@ private val Context.mothPreferences by preferencesDataStore(
 data class SavedPreferences(
     val ui: MothPreferencesUi = MothPreferencesUi(),
     val activities: List<MothActivityUi> = DefaultMothActivities,
-    val city: CityChoice = CityChoice.BHUBANESWAR,
 )
 
 /** Coarse configuration only, OS-private and excluded from backup; no secrets or approval receipts. */
@@ -37,16 +36,15 @@ class PreferencesRepository(private val context: Context) {
             check(!requireEstablishedSettings) { "History exists without its privacy settings" }
             return SavedPreferences()
         }
-        // Privacy policy must be explicit in an established store. UNKNOWN is a valid user
-        // choice; a missing, unknown-version or malformed field is not that choice.
-        val age = requiredEnum<AgeBand>(p, "age")
-        val residence = requiredEnum<ResidenceRegion>(p, "residence")
+        // Privacy policy must be explicit in an established store. UNKNOWN is a valid state;
+        // a missing, unknown-version or malformed field is not. Residence and city saved by
+        // earlier builds are ignored here and removed by the next write.
+        val age = requireNotNull(p[str("age")]?.let(AgeBand::fromStored))
         val retention = requireNotNull(p[int("retention")]).also { require(it in setOf(0, 7, 14, 30)) }
         return SavedPreferences(
             ui = MothPreferencesUi(
                 onboardingCompleted = p[bool("onboarded")] ?: false,
                 ageBand = age,
-                residence = residence,
                 voicePack = enum(p, "voice", VoicePack.GLOBAL),
                 tone = enum(p, "tone", MothTone.PLAIN),
                 theme = enum(p, "theme", MothTheme.SYSTEM),
@@ -62,7 +60,6 @@ class PreferencesRepository(private val context: Context) {
                 it.copy(selected = p[bool("activity_${it.kind}_selected")] ?: false,
                     minutes = (p[int("activity_${it.kind}_minutes")] ?: it.minutes).coerceIn(1, 180))
             },
-            city = enum(p, "city", CityChoice.BHUBANESWAR),
         )
     }
 
@@ -85,7 +82,6 @@ class PreferencesRepository(private val context: Context) {
         p.clear()
         p[bool("onboarded")] = ui.onboardingCompleted
         p[str("age")] = ui.ageBand.name
-        p[str("residence")] = ui.residence.name
         p[str("voice")] = ui.voicePack.name
         p[str("tone")] = ui.tone.name
         p[str("theme")] = ui.theme.name
@@ -96,15 +92,11 @@ class PreferencesRepository(private val context: Context) {
         p[bool("overlay_count")] = ui.showOverlayCount
         p[bool("overlay_city")] = ui.showOverlayComparison
         p[str("edge")] = ui.overlayEdge.name
-        p[str("city")] = value.city.name
         value.activities.forEach { activity ->
             p[bool("activity_${activity.kind}_selected")] = activity.selected
             p[int("activity_${activity.kind}_minutes")] = activity.minutes
         }
     }
-
-    private inline fun <reified E : Enum<E>> requiredEnum(p: Preferences, key: String): E =
-        requireNotNull(p[str(key)]?.let { value -> enumValues<E>().firstOrNull { it.name == value } })
 
     private inline fun <reified E : Enum<E>> enum(p: Preferences, key: String, fallback: E): E =
         p[str(key)]?.let { value -> enumValues<E>().firstOrNull { it.name == value } } ?: fallback

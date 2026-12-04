@@ -21,8 +21,7 @@ import com.moth.app.R
 // Debug-only review fixtures. These never seed application preferences, history or networking.
 private val previewPreferences = MothPreferencesUi(
     onboardingCompleted = true,
-    ageBand = AgeBand.ADULT_18_24,
-    residence = ResidenceRegion.INDIA,
+    ageBand = AgeBand.AGE_13_PLUS,
     reducedMotion = true,
     haptics = false,
 )
@@ -112,7 +111,7 @@ fun PreviewOnboardingLargeText() = MothApp(MothUiState(), {})
 
 @Preview(name = "Age and region configuration", widthDp = 360, heightDp = 900)
 @Composable
-fun PreviewAgeRegion() = SyntheticReviewFrame { MothPage { AgeRegionContent(previewPreferences, {}) } }
+fun PreviewAgeRegion() = SyntheticReviewFrame { MothPage { AgeContent(previewPreferences, {}) } }
 
 @Preview(name = "Accessibility settings", widthDp = 360, heightDp = 800)
 @Composable

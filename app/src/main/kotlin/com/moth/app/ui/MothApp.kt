@@ -173,7 +173,7 @@ private fun MothNavigation(state: MothUiState, onAction: (MothAction) -> Unit) {
                 when (target) {
                     MothRoute.TODAY -> TodayScreen(state, onAction, navigate = ::navigate)
                     MothRoute.SETTINGS -> SettingsScreen(state, ::navigate)
-                    MothRoute.PROFILE -> MothPage { AgeRegionContent(state.preferences, onAction) }
+                    MothRoute.PROFILE -> MothPage { AgeContent(state.preferences, onAction) }
                     MothRoute.OVERLAY -> OverlayScreen(state, onAction)
                     MothRoute.CITY -> ComparisonScreen(state, onAction)
                     MothRoute.PRIVACY -> PrivacyScreen(state, onAction)
@@ -253,7 +253,7 @@ private fun routeGlyph(route: MothRoute): Glyph = when (route) {
 private fun routeTitle(route: MothRoute): String = stringResource(when (route) {
     MothRoute.TODAY -> R.string.today_tab; MothRoute.CITY -> R.string.compare_tab
     MothRoute.SETTINGS -> R.string.settings_tab
-    MothRoute.PROFILE -> R.string.age_region_title
+    MothRoute.PROFILE -> R.string.age_title
     MothRoute.OVERLAY -> R.string.floating_bar
     MothRoute.PRIVACY -> R.string.privacy_read; MothRoute.ACCESSIBILITY -> R.string.accessibility_title
     MothRoute.ABOUT -> R.string.settings_product

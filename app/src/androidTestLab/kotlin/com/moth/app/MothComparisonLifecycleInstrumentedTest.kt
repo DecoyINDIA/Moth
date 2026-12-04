@@ -43,12 +43,24 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
+import java.util.TimeZone
 
 /** Real UI/controller/transport integration, using only generated adult lab fixtures. */
 @RunWith(AndroidJUnit4::class)
 class MothComparisonLifecycleInstrumentedTest {
-    @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+    // The comparison city comes from the time zone setting; emulators default to UTC, which has none.
+    // Set a comparison zone before the activity starts, and restore it afterwards.
+    private val zone = object : ExternalResource() {
+        private var original: TimeZone? = null
+        override fun before() { original = TimeZone.getDefault(); TimeZone.setDefault(TimeZone.getTimeZone("Asia/Kolkata")) }
+        override fun after() { original?.let(TimeZone::setDefault) }
+    }
+    private val composeRule = createAndroidComposeRule<MainActivity>()
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(zone).around(composeRule)
+    private val ui get() = composeRule
     private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
     private lateinit var application: MothApplication
     private lateinit var model: MothViewModel
@@ -64,7 +76,7 @@ class MothComparisonLifecycleInstrumentedTest {
         assertTrue("Refusing existing persisted history", runBlocking { EncryptedHistory(application).read() } == HistorySnapshot())
         assertTrue("Refusing existing persisted settings", runBlocking { PreferencesRepository(application).read() } == SavedPreferences())
         ownsFixture = true
-        act(MothAction.SetAgeBand(AgeBand.ADULT_18_24)) { it.preferences.ageBand == AgeBand.ADULT_18_24 }
+        act(MothAction.SetAgeBand(AgeBand.AGE_13_PLUS)) { it.preferences.ageBand == AgeBand.AGE_13_PLUS }
         act(MothAction.SetReducedMotion(true)) { it.preferences.reducedMotion }
         act(MothAction.SetHaptics(false)) { !it.preferences.haptics }
         // DeleteAll from a preceding owned case leaves a cleanup notice in the process owner.

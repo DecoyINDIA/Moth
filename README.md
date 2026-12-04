@@ -14,11 +14,11 @@ The local experience works offline and requires no account. Real Instagram Reels
 
 ## Walk through the Android UI
 
-Moth has three tabs: **Counter**, **Compare** and **Settings**. Setup asks for an age band and residence, then shows how to turn on the counter.
+Moth has three tabs: **Counter**, **Compare** and **Settings**. Setup asks one question, whether you are 13 or older, then shows how to turn on the counter. No age band, residence or city is asked for.
 
 1. On **Counter**, the Moth Tester build shows the reel, Shorts and post count since the last reset, a row per app and **Reset**. If its accessibility service is off, a card explains how to turn it on and **Open accessibility settings** opens Android's settings. Builds without the tester show that counting is not available there. Counts are unverified tester counts held in memory only.
-2. On **Compare**, choose a city. Real comparisons stay disabled until their gates pass; the lab flavor runs its explicitly synthetic fixture.
-3. Under **Settings → Floating bar**, choose where the real floating counter starts. In the Moth Tester build, the counter appears over Instagram, YouTube, Facebook, Threads and X while its service is on; drag it to move it.
+2. **Compare** uses the comparison city for the phone's time zone setting (none outside the six fixture zones); it is never asked for or saved. Real comparisons stay disabled until their gates pass; the lab flavor runs its explicitly synthetic fixture.
+3. Under **Settings → Floating bar**, choose where the real floating counter starts. In the Moth Tester build, the counter appears over Facebook, Threads and X, and over Instagram and YouTube only in Reels and Shorts, while its service is on; drag it to move it.
 4. Under **Settings → Privacy & data**, review what Moth stores on this device or delete local data.
 
 A friends leaderboard is not built: it needs accounts and a server, which require separate authorization.
@@ -31,10 +31,10 @@ A friends leaderboard is not built: it needs accounts and a server, which requir
 |---|---|
 | Local Android app | Accountless and offline: an unverified reel/Shorts counter in the Moth Tester build, city comparison configuration, the real floating counter's settings, and local data deletion |
 | Local storage | Encrypted history store (Android Keystore AES-GCM) kept for a future verified-measurement path, with deletion and under-13 erase; app-private DataStore preferences. Tester counts are never stored |
-| Product surfaces | Two-step onboarding (age/residence, turning on the counter); Counter; Compare; Settings with age and residence, accessibility and appearance, floating bar, privacy and deletion, settings-recovery route, About and bundled notices. The manual timer, History, recaps, Activities, voice, supported-feeds and troubleshooting screens were removed in MTH-029 |
+| Product surfaces | Two-step onboarding (one-tap 13+ confirmation, turning on the counter); Counter; Compare; Settings with the 13+ confirmation, accessibility and appearance, floating bar, privacy and deletion, settings-recovery route, About and bundled notices. The manual timer, History, recaps, Activities, voice, supported-feeds and troubleshooting screens were removed in MTH-029 |
 | Design and accessibility source | Original Moth artwork and Compose tokens, light/dark themes, reduced motion, scalable text and adaptive navigation. The pre-update baseline had 32 independently reviewed host renders and passed actual API 36 320dp/200% navigation and theme checks |
 | Measurement foundation | Independently testable Kotlin session/measurement contracts, separate Reels/X feasibility adapters and synthetic regression events; no approved real detector profile |
-| Floating experience | The Moth Tester's real floating counter over Instagram, YouTube, Facebook, Threads and X (unverified counts). The synthetic in-app preview was removed in MTH-029. External measured-window integration exists but remains inactive |
+| Floating experience | The Moth Tester's real floating counter over Instagram Reels, YouTube Shorts, Facebook, Threads and X (unverified counts), and the total as a number in the status bar. The synthetic in-app preview was removed in MTH-029. External measured-window integration exists but remains inactive |
 | Live comparison laboratory | Separate lab flavor and loopback Python/SQLite service; live fixture updates, matching contribution cutoffs, stop, sparse, stale and offline handling; no personal history upload |
 | Research copy | All 225 source entries preserved across six draft voice packs as generated data; no screen uses them since the voice choice was removed in MTH-029. They are not six complete interface translations |
 

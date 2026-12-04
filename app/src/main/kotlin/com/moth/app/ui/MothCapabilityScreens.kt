@@ -54,7 +54,6 @@ internal fun OverlayScreen(state: MothUiState, onAction: (MothAction) -> Unit) {
 internal fun ComparisonScreen(state: MothUiState, onAction: (MothAction) -> Unit) {
     val latestAction by rememberUpdatedState(onAction)
     DisposableEffect(Unit) { onDispose { latestAction(MothAction.StopComparisonLab) } }
-    var showCities by rememberSaveable { mutableStateOf(false) }
     var scenario by rememberSaveable { mutableStateOf(state.comparison.labScenario) }
     val comparison = state.comparison
     MothPage {
@@ -77,9 +76,10 @@ internal fun ComparisonScreen(state: MothUiState, onAction: (MothAction) -> Unit
                 else -> R.string.city_error
             }), style = MaterialTheme.typography.bodyLarge)
         }
-        Column {
-            MothRow(stringResource(R.string.city_select), cityLabel(comparison.city), Glyph.CITY) { showCities = true }
-            Text(stringResource(R.string.city_select_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            SectionHeading(stringResource(R.string.city_from_zone_label))
+            Text(comparison.city?.let { cityLabel(it) } ?: stringResource(R.string.city_zone_none), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.city_from_zone_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (comparison.labAvailable && state.preferences.ageBand != AgeBand.UNDER_13) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -112,13 +112,12 @@ internal fun ComparisonScreen(state: MothUiState, onAction: (MothAction) -> Unit
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 MothSecondaryButton(stringResource(R.string.lab_increase), { onAction(MothAction.SetLabMinutes((comparison.labOwnMinutes + 5).coerceAtMost(720))) }, enabled = comparison.labOwnMinutes < 720 && comparison.labStatus != LabStatus.LOADING)
                 MothSecondaryButton(stringResource(R.string.lab_decrease), { onAction(MothAction.SetLabMinutes((comparison.labOwnMinutes - 5).coerceAtLeast(1))) }, enabled = comparison.labOwnMinutes > 1 && comparison.labStatus != LabStatus.LOADING)
-                MothPrimaryButton(stringResource(R.string.lab_run), { onAction(MothAction.RunComparisonLab(scenario)) }, enabled = comparison.labStatus != LabStatus.LOADING)
+                MothPrimaryButton(stringResource(R.string.lab_run), { onAction(MothAction.RunComparisonLab(scenario)) }, enabled = comparison.city != null && comparison.labStatus != LabStatus.LOADING)
                 if (comparison.labStatus != LabStatus.IDLE) MothSecondaryButton(stringResource(R.string.lab_stop), { onAction(MothAction.StopComparisonLab) })
             }
         }
         Spacer(Modifier.height(6.dp))
     }
-    if (showCities) ChoiceDialog(stringResource(R.string.city_select), CityChoice.entries.map { it to cityLabel(it) }, comparison.city, { onAction(MothAction.SetCity(it)) }, { showCities = false })
 }
 
 private fun validBand(lower: Int?, upper: Int?): Boolean = lower != null && upper != null && lower >= 0 && upper <= 100 && lower < upper

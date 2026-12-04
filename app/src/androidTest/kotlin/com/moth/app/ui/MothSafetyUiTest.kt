@@ -39,7 +39,7 @@ class MothSafetyUiTest {
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
     private fun text(id: Int) = context.getString(id)
     private val configured = MothUiState(preferences = MothPreferencesUi(
-        onboardingCompleted = true, ageBand = AgeBand.ADULT_18_24,
+        onboardingCompleted = true, ageBand = AgeBand.AGE_13_PLUS,
         reducedMotion = true, haptics = false,
     ))
 
@@ -97,8 +97,20 @@ class MothSafetyUiTest {
         val actions = mutableListOf<MothAction>()
         compose.setContent { MothApp(MothUiState(), actions::add) }
         compose.onNodeWithText(text(R.string.start_setup)).performScrollTo().performClick()
-        compose.onNodeWithText(text(R.string.age_region_title)).assertExists()
+        compose.onNodeWithText(text(R.string.age_title)).assertExists()
         compose.runOnIdle { assertTrue(actions.isEmpty()) }
+    }
+
+    @Test fun ageIsOneTapAndAsksNothingElse() {
+        val actions = mutableListOf<MothAction>()
+        compose.setContent { MothApp(MothUiState(), actions::add) }
+        compose.onNodeWithText(text(R.string.start_setup)).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.age_confirm_13_plus)).performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(listOf<MothAction>(MothAction.SetAgeBand(AgeBand.AGE_13_PLUS)), actions) }
+        // Choosing under 13 needs a second, explicit confirmation because it erases local data.
+        compose.onNodeWithText(text(R.string.age_under13_button)).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.age_under13_confirm)).performClick()
+        compose.runOnIdle { assertEquals(MothAction.SetAgeBand(AgeBand.UNDER_13), actions.last()) }
     }
 
     @Test fun underThirteenHasNoCounterOrComparisonAffordance() {

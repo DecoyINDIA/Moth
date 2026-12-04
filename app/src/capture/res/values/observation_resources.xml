@@ -6,5 +6,7 @@
     <string name="tester_reset">Reset count</string>
     <string name="tester_hide">Hide until next visit</string>
     <string name="tester_pill_description">Unverified tester total: %1$d reels, Shorts, videos and posts across all apps. Tap for the count in each app and for controls. Drag to move.</string>
+    <string name="tester_notification_channel">Moth Tester count</string>
+    <string name="tester_notification_title">Moth Tester: %1$s</string>
     <string name="tester_app_count">%1$s: %2$s</string>
 </resources>

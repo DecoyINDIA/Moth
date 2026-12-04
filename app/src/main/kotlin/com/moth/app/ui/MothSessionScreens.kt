@@ -53,6 +53,11 @@ internal fun TodayScreen(state: MothUiState, onAction: (MothAction) -> Unit, nav
             return@MothPage
         }
         val tester = state.permissions.testerAvailable
+        if (tester && state.preferences.ageBand == AgeBand.UNKNOWN) {
+            // Counting stays off until the one-tap 13+ confirmation (for example after an update from age bands).
+            MothNotice(stringResource(R.string.age_needed_title), stringResource(R.string.age_needed_body), Glyph.PRIVACY)
+            MothSecondaryButton(stringResource(R.string.age_answer), { navigate(MothRoute.PROFILE) })
+        }
         if (tester && !state.permissions.testerOn) TesterCounterSetup(false, onAction)
         if (tester) CounterPanel(state.tally, onAction)
         else MothNotice(stringResource(R.string.counter_unavailable_title), stringResource(R.string.counter_unavailable_body), Glyph.FEEDS)

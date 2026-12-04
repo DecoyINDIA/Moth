@@ -25,7 +25,7 @@ The EU official search extract was available, but direct page access encountered
 
 ## Scope and age decision model
 
-Residence/legal jurisdiction, selected comparison city, UI language, cultural voice, and age band are separate fields. A city pick does not prove residence. A self-declared band is configuration, not verified age assurance. Local configuration must not be repurposed for analytics. Age correction is accessible and neutral, never framed as an invitation to choose an older age.
+Since MTH-033 Moth asks only whether the person is 13 or older; it collects no age band and no residence, and the comparison city is read from the time zone setting. A time zone does not prove residence, and the self-declared 13+ answer is configuration, not verified age assurance. A 13+ answer maps to an unknown band, so the band rows below stay denied. Both answers are offered with equal weight, and changing an answer goes through the same neutral question. Local configuration must not be repurposed for analytics. Age correction is accessible and neutral, never framed as an invitation to choose an older age.
 
 | State | Informational/manual experience | Observation | Real comparison |
 |---|---|---|---|

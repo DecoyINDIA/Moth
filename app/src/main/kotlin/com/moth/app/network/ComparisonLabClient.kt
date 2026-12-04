@@ -2,7 +2,6 @@ package com.moth.app.network
 
 import android.os.SystemClock
 import com.moth.app.BuildConfig
-import com.moth.app.ui.CityChoice
 import com.moth.app.ui.LabScenario
 import com.moth.app.ui.LabStatus
 import com.moth.app.ui.MothComparisonUi
@@ -53,7 +52,7 @@ class ComparisonLabClient {
         }
         try {
             var response = request("POST", "/v1/lab/sessions", body = JSONObject()
-                .put("city_id", initial.city.id)
+                .put("city_id", requireNotNull(initial.city).id)
                 .put("age_band", "adult_18_24") // A fixed fixture cohort, never the user's configured age.
                 .put("synthetic_minutes", initial.labOwnMinutes)
                 .put("scenario", if (initial.labScenario == LabScenario.SPARSE) "sparse" else "normal"))
@@ -88,7 +87,7 @@ class ComparisonLabClient {
 
     private fun render(json: JSONObject, base: MothComparisonUi, cadence: Int, maxAge: Int): MothComparisonUi {
         require(json.getString("environment") == "synthetic")
-        require(json.getString("city_id") == base.city.id && json.getString("age_band") == "adult_18_24")
+        require(json.getString("city_id") == requireNotNull(base.city).id && json.getString("age_band") == "adult_18_24")
         json.getJSONObject("own").let {
             require(it.strictLong("minutes") in 1L..720L)
             require(it.strictLong("sequence") in 1 until Long.MAX_VALUE)
@@ -97,7 +96,8 @@ class ComparisonLabClient {
         val serverNow = serverInstant.plusMillis(lastRoundTripMs)
         require(Instant.parse(json.getString("session_expires_at")) > serverNow)
         val dayJson = json.getJSONObject("day")
-        val city = CitySelection(base.city.id, base.city.id, zone(base.city))
+        val chosen = requireNotNull(base.city)
+        val city = CitySelection(chosen.id, chosen.id, ZoneId.of(chosen.zone))
         require(dayJson.getString("zone_id") == city.zoneId.id)
         val day = ComparisonDay.at(serverNow, city.zoneId)
         require(Instant.parse(dayJson.getString("starts_at")) == day.startsAt)
@@ -204,9 +204,4 @@ class ComparisonLabClient {
 
     private fun validateToken(value: String) { require(value.matches(Regex("[A-Za-z0-9_-]{43}"))) }
     private class ServiceFailure(val status: Int) : RuntimeException("Synthetic service refused request")
-    private fun zone(city: CityChoice): ZoneId = ZoneId.of(when (city) {
-        CityChoice.BHUBANESWAR -> "Asia/Kolkata"; CityChoice.LONDON -> "Europe/London"
-        CityChoice.SAO_PAULO -> "America/Sao_Paulo"; CityChoice.MANILA -> "Asia/Manila"
-        CityChoice.MEXICO_CITY -> "America/Mexico_City"; CityChoice.NEW_YORK -> "America/New_York"
-    })
 }

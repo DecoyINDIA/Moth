@@ -21,7 +21,8 @@ import java.text.NumberFormat
 /**
  * Local capture build only. For Instagram, YouTube, Facebook, Threads and X it reads Android structure (event kind,
  * window class name, list indexes, scroll distance) and keeps an UNVERIFIED tally of items scrolled per app, shown as
- * a total in a small floating pill. It never touches event text, descriptions, nodes or screen content,
+ * a total in a small floating pill and as a number in an ongoing notification. In YouTube and Instagram the pill and
+ * the count wait for a full-screen vertical pager (Shorts, Reels); see [ReelSurfaceGate]. It never touches event text, descriptions, nodes or screen content,
  * stores nothing and sends nothing. For every other app it looks only at the package name of a window
  * change, to know when the watched app was left. Counts and the pill position are kept in memory while
  * the service runs, across leaving an app, switching apps and the screen turning off; Reset clears them.
@@ -32,6 +33,8 @@ internal object TesterCalibration {
     private const val YOUTUBE = "com.google.android.youtube"
     private const val FACEBOOK = "com.facebook.katana"
     private const val THREADS = "com.instagram.barcelona"
+    // Only these two apps mix reels with other surfaces; the other watched apps count every list.
+    private val gated = setOf(YOUTUBE, FeedId.INSTAGRAM_REELS.packageName)
     private val watched = setOf(FeedId.INSTAGRAM_REELS.packageName, YOUTUBE, FACEBOOK, THREADS, FeedId.X.packageName)
     // "android" raises system dialogs (for example "app isn't responding") over the current app.
     private val systemOverlays = setOf("com.android.systemui", "android")
@@ -40,6 +43,9 @@ internal object TesterCalibration {
     private var bar: TesterBar? = null
     private var receiver: BroadcastReceiver? = null
     private var tallies: AppTallies? = null
+    private var notification: TesterNotification? = null
+    private val gates = HashMap<String, ReelSurfaceGate>()
+    private var lastWindowClass: String? = null
     private var current: String? = null
     private var hiddenByUser = false
     private var previous = ""
@@ -49,9 +55,14 @@ internal object TesterCalibration {
         stop()
         this.service = service
         // Counts from an earlier run of the service in this process are kept; only Reset clears them.
-        if (tallies == null) tallies = AppTallies(service.resources.displayMetrics.heightPixels)
+        val pageHeight = service.resources.displayMetrics.heightPixels
+        if (tallies == null) tallies = AppTallies(pageHeight)
+        gates.clear()
+        gated.forEach { gates[it] = ReelSurfaceGate(pageHeight) }
+        notification = TesterNotification(service)
         // Moth's own Counter screen shows these counts and can reset them; it runs in this same process.
         LiveTally.onReset(::reset)
+        LiveTally.onPolicyChanged(::policyChanged)
         service.serviceInfo = service.serviceInfo.apply {
             eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or AccessibilityEvent.TYPE_VIEW_SCROLLED
             feedbackType = AccessibilityServiceInfo.FEEDBACK_GENERIC
@@ -74,6 +85,7 @@ internal object TesterCalibration {
     fun stop() {
         leave()
         bar?.hide(); bar = null
+        notification?.hide(); notification = null
         receiver?.let { try { service?.unregisterReceiver(it) } catch (_: RuntimeException) { } }
         receiver = null; service = null
     }
@@ -89,8 +101,8 @@ internal object TesterCalibration {
             if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && !isTransient(host, packageName)) leave()
             return
         }
-        // Moth offers no counter under 13: show no pill and count nothing while that age band is set.
-        if (underThirteen(host)) { leave(); return }
+        // Moth offers no counter under 13: show no pill and count nothing until 13 or older is confirmed.
+        if (underThirteen(host)) { leave(); notification?.hide(); return }
         val kind = when (event.eventType) {
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> "WINDOW_STATE"
             AccessibilityEvent.TYPE_VIEW_SCROLLED -> "SCROLLED"
@@ -101,27 +113,47 @@ internal object TesterCalibration {
             counts.open(packageName)
             current = packageName
             LiveTally.publish(counts.counts())
+            showNotification(host, counts)
         }
         val className = event.className?.toString()?.takeIf(identifier::matches)
         val dx = event.scrollDeltaX
         val dy = event.scrollDeltaY
         log("$packageName $kind cls=${className ?: "?"} from=${event.fromIndex} to=${event.toIndex} items=${event.itemCount} dx=$dx dy=$dy")
-        val counted = event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED &&
-            counts.scrolled(className, event.fromIndex, event.toIndex, dy, event.eventTime, dx)
+        val gate = gates[packageName]
+        // A different window class inside the app (another screen) waits for the next pager step.
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && className != null) {
+            if (!switched && lastWindowClass != null && className != lastWindowClass) gate?.windowChanged()
+            lastWindowClass = className
+        }
+        var counted = false
+        if (event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
+            val shape = ScrollShape(className, event.fromIndex, event.toIndex, dy, dx, event.eventTime)
+            // In YouTube and Instagram only a reel pager is read; a gate that is off passes nothing to the tally.
+            val reads = if (gate != null) gate.scrolled(shape) else listOf(shape)
+            for (read in reads) {
+                if (counts.scrolled(read.className, read.from, read.to, read.dy, read.timeMs, read.dx)) counted = true
+            }
+        }
         if (counted) {
             Log.i(TAG, "TALLY total=${counts.total} ${counts.counts()} cls=$className")
             LiveTally.publish(counts.counts())
+            showNotification(host, counts)
         }
-        // The pill appears as soon as a watched app is open, so the tester can see the service is running.
+        // Where there is no gate the pill appears as soon as the app is open, so the tester can see the service is running.
+        if (gate != null && !gate.active) {
+            if (bar?.isShowing == true) log("$packageName surface=off pill hidden")
+            bar?.hide()
+            return
+        }
         if (hiddenByUser) return
         val pill = bar ?: TesterBar(host, ::reset, { hiddenByUser = true; bar?.hide() }).also { bar = it }
         if (counted || switched || !pill.isShowing) pill.show(counts.total, breakdown(host, counts))
     }
 
-    /** Fails closed: no counting or pill until saved settings are loaded, readable and not under 13. */
+    /** Fails closed: no counting or pill until saved settings are loaded, readable and 13 or older is confirmed. */
     private fun underThirteen(host: AccessibilityService): Boolean {
         val state = (host.application as? MothApplication)?.model?.state?.value ?: return true
-        return state.isLoading || state.settingsRecoveryRequired || state.preferences.ageBand == AgeBand.UNDER_13
+        return state.isLoading || state.settingsRecoveryRequired || state.preferences.ageBand != AgeBand.AGE_13_PLUS
     }
 
     /** Clears every app's count; called by the pill's Reset button or Moth's Counter screen (main thread). */
@@ -131,11 +163,28 @@ internal object TesterCalibration {
         LiveTally.publish(counts.counts())
         val host = service ?: return
         bar?.takeIf { it.isShowing }?.show(0, breakdown(host, counts))
+        if (underThirteen(host)) notification?.hide() else showNotification(host, counts)
+    }
+
+    /** Moth's age answer or settings changed (under 13, delete all, settings recovery): drop the pill and status bar number. */
+    private fun policyChanged() {
+        val host = service ?: return
+        if (!underThirteen(host)) return
+        leave()
+        notification?.hide()
+    }
+
+    /** Keeps the status bar number current. Posts nothing until a watched app has been opened, or while counting is off. */
+    private fun showNotification(host: AccessibilityService, counts: AppTallies) {
+        if (counts.counts().isEmpty() || underThirteen(host)) return
+        notification?.show(counts.total, breakdown(host, counts))
     }
 
     /** No watched app is on screen: hide the pill but keep every count and the pill's position. */
     private fun leave() {
         bar?.hide()
+        gates.values.forEach { it.reset() }
+        lastWindowClass = null
         tallies?.leave()
         current = null; hiddenByUser = false
         previous = ""; repeats = 0

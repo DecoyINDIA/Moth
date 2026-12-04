@@ -1,18 +1,30 @@
 package com.moth.app.ui
 
 /** Presentation contracts. No permission, storage, network, or measurement side effects live in UI. */
-enum class AgeBand { UNKNOWN, UNDER_13, TEEN_13_15, TEEN_16_17, ADULT_18_24, ADULT_25_PLUS }
+/**
+ * Moth asks only whether the person is 13 or older. No age band, birth date or residence is collected.
+ * UNKNOWN means not yet confirmed; counting stays off until AGE_13_PLUS is confirmed.
+ */
+enum class AgeBand {
+    UNKNOWN, UNDER_13, AGE_13_PLUS;
 
-/** Maps UI age bands to core policy age bands without altering persisted enum names. */
-fun AgeBand.toCore(): com.moth.core.AgeBand = when (this) {
-    AgeBand.UNKNOWN -> com.moth.core.AgeBand.UNKNOWN
-    AgeBand.UNDER_13 -> com.moth.core.AgeBand.UNDER_13
-    AgeBand.TEEN_13_15 -> com.moth.core.AgeBand.AGE_13_15
-    AgeBand.TEEN_16_17 -> com.moth.core.AgeBand.AGE_16_17
-    AgeBand.ADULT_18_24 -> com.moth.core.AgeBand.AGE_18_24
-    AgeBand.ADULT_25_PLUS -> com.moth.core.AgeBand.AGE_25_PLUS
+    companion object {
+        /** Bands saved by earlier builds read as a 13+ confirmation; anything else unrecognized is rejected. */
+        private val legacyThirteenPlus = setOf("TEEN_13_15", "TEEN_16_17", "ADULT_18_24", "ADULT_25_PLUS")
+
+        fun fromStored(name: String): AgeBand? =
+            entries.firstOrNull { it.name == name } ?: AGE_13_PLUS.takeIf { name in legacyThirteenPlus }
+    }
 }
-enum class ResidenceRegion { UNKNOWN, INDIA, EU_EEA, UK, USA, BRAZIL, AUSTRALIA, OTHER }
+
+/**
+ * Maps to core policy. A 13+ confirmation carries no band, so no band-specific approval can apply:
+ * it maps to core UNKNOWN, which keeps real observation and comparison closed.
+ */
+fun AgeBand.toCore(): com.moth.core.AgeBand = when (this) {
+    AgeBand.UNKNOWN, AgeBand.AGE_13_PLUS -> com.moth.core.AgeBand.UNKNOWN
+    AgeBand.UNDER_13 -> com.moth.core.AgeBand.UNDER_13
+}
 enum class MothTone { PLAIN, PLAYFUL_PREVIEW }
 enum class MothTheme { SYSTEM, LIGHT, DARK }
 enum class VoicePack(val tag: String) {
@@ -25,15 +37,24 @@ enum class OverlayEdge { LEFT, CENTER, RIGHT }
 enum class ComparisonStatus { RELEASE_GATED, OFF, LOADING, AVAILABLE, SPARSE, STALE, OFFLINE, ERROR }
 enum class LabScenario { LIVE, SPARSE, STALE, OFFLINE }
 enum class LabStatus { IDLE, LOADING, READY, SPARSE, STALE, OFFLINE, ERROR }
-enum class CityChoice(val id: String) {
-    BHUBANESWAR("IN-BBSR"), LONDON("GB-LON"), SAO_PAULO("BR-SAO"),
-    MANILA("PH-MNL"), MEXICO_CITY("MX-MEX"), NEW_YORK("US-NYC")
+/** Comparison cities. The city is never asked for or stored; it is read from the phone's time zone setting. */
+enum class CityChoice(val id: String, val zone: String, private val aliases: Set<String> = emptySet()) {
+    BHUBANESWAR("IN-BBSR", "Asia/Kolkata", setOf("Asia/Calcutta")),
+    LONDON("GB-LON", "Europe/London", setOf("GB", "GB-Eire")),
+    SAO_PAULO("BR-SAO", "America/Sao_Paulo", setOf("Brazil/East")),
+    MANILA("PH-MNL", "Asia/Manila"),
+    MEXICO_CITY("MX-MEX", "America/Mexico_City", setOf("Mexico/General")),
+    NEW_YORK("US-NYC", "America/New_York", setOf("US/Eastern", "EST5EDT"));
+
+    companion object {
+        /** The comparison city for a time zone id, or null when the zone has no comparison city. */
+        fun fromZone(zoneId: String): CityChoice? = entries.firstOrNull { zoneId == it.zone || zoneId in it.aliases }
+    }
 }
 
 data class MothPreferencesUi(
     val onboardingCompleted: Boolean = false,
     val ageBand: AgeBand = AgeBand.UNKNOWN,
-    val residence: ResidenceRegion = ResidenceRegion.UNKNOWN,
     val voicePack: VoicePack = VoicePack.GLOBAL,
     val tone: MothTone = MothTone.PLAIN,
     val theme: MothTheme = MothTheme.SYSTEM,
@@ -73,7 +94,8 @@ data class MothPermissionsUi(
 
 data class MothComparisonUi(
     val status: ComparisonStatus = ComparisonStatus.RELEASE_GATED,
-    val city: CityChoice = CityChoice.BHUBANESWAR,
+    /** From the time zone setting; null when it is not a comparison city. Not stored. */
+    val city: CityChoice? = null,
     val bandLower: Int? = null,
     val bandUpper: Int? = null,
     val cutoffEpochMillis: Long? = null,
@@ -107,7 +129,6 @@ data class MothUiState(
 sealed interface MothAction {
     data object CompleteOnboarding : MothAction
     data class SetAgeBand(val value: AgeBand) : MothAction
-    data class SetResidence(val value: ResidenceRegion) : MothAction
     data class SetTheme(val value: MothTheme) : MothAction
     data class SetReducedMotion(val value: Boolean) : MothAction
     data class SetHaptics(val value: Boolean) : MothAction
@@ -120,7 +141,6 @@ sealed interface MothAction {
     data class SetOverlayCount(val value: Boolean) : MothAction
     data class SetOverlayComparison(val value: Boolean) : MothAction
     data class SetOverlayEdge(val value: OverlayEdge) : MothAction
-    data class SetCity(val value: CityChoice) : MothAction
     data class RunComparisonLab(val scenario: LabScenario) : MothAction
     data object StopComparisonLab : MothAction
     data class SetLabMinutes(val value: Int) : MothAction

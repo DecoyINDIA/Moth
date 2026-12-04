@@ -16,7 +16,6 @@ import com.moth.app.data.HistorySnapshot
 import com.moth.app.data.PreferencesRepository
 import com.moth.app.data.SavedPreferences
 import com.moth.app.ui.AgeBand
-import com.moth.app.ui.CityChoice
 import com.moth.app.ui.OverlayEdge
 import com.moth.app.ui.LabScenario
 import com.moth.app.ui.LabStatus
@@ -131,7 +130,7 @@ class MothSettingsRecoveryInstrumentedTest {
                 scenario.close()
             }
             // An observable rejection also drains lifecycle commands from close().
-            assertLocked(expectNotice(MothAction.SetCity(CityChoice.LONDON), R.string.notice_settings_unreadable))
+            assertLocked(expectNotice(MothAction.SetOverlayEdge(OverlayEdge.RIGHT), R.string.notice_settings_unreadable))
         }
         if (deniedParent) withDeniedOwnedHistoryParent(prepared, verifyOwner) else verifyOwner()
         assertOriginalHistory(prepared)
@@ -188,7 +187,7 @@ class MothSettingsRecoveryInstrumentedTest {
         val originalUi = model.state.value.preferences
         listOf(
             MothAction.SetOverlayEdge(OverlayEdge.LEFT), MothAction.CompleteOnboarding,
-            MothAction.SetAgeBand(AgeBand.ADULT_18_24), MothAction.SetCity(CityChoice.LONDON),
+            MothAction.SetAgeBand(AgeBand.AGE_13_PLUS), MothAction.SetHaptics(false),
             MothAction.RunComparisonLab(LabScenario.LIVE), MothAction.ResetTally,
         ).forEach { action ->
             val denied = expectNotice(action, R.string.notice_settings_unreadable)
@@ -204,15 +203,13 @@ class MothSettingsRecoveryInstrumentedTest {
     }
 
     private fun verifyNormalSettingsWithoutOldHistory() {
-        actAndAwait(MothAction.SetAgeBand(AgeBand.ADULT_18_24)) { it.preferences.ageBand == AgeBand.ADULT_18_24 }
+        actAndAwait(MothAction.SetAgeBand(AgeBand.AGE_13_PLUS)) { it.preferences.ageBand == AgeBand.AGE_13_PLUS }
         actAndAwait(MothAction.SetReducedMotion(true)) { it.preferences.reducedMotion }
         actAndAwait(MothAction.SetHaptics(false)) { !it.preferences.haptics }
         actAndAwait(MothAction.CompleteOnboarding) { it.preferences.onboardingCompleted }
-        actAndAwait(MothAction.SetCity(CityChoice.LONDON)) { it.comparison.city == CityChoice.LONDON }
         awaitNormalActorBarrier()
         assertEquals(HistorySnapshot(), readHistory())
-        assertEquals(AgeBand.ADULT_18_24, readPreferences().ui.ageBand)
-        assertEquals(CityChoice.LONDON, readPreferences().city)
+        assertEquals(AgeBand.AGE_13_PLUS, readPreferences().ui.ageBand)
         assertFalse(model.state.value.settingsRecoveryRequired)
         assertFalse(model.state.value.historyUnavailable)
     }
@@ -343,7 +340,7 @@ class MothSettingsRecoveryInstrumentedTest {
     }
 
     private fun seedPreferences() = SavedPreferences(ui = MothPreferencesUi(
-        onboardingCompleted = true, ageBand = AgeBand.ADULT_18_24, retentionDays = 7,
+        onboardingCompleted = true, ageBand = AgeBand.AGE_13_PLUS, retentionDays = 7,
         reducedMotion = true, haptics = false,
     ))
 

@@ -133,7 +133,7 @@ class MothStorageFaultInstrumentedTest {
         assertEquals(AgeBand.UNDER_13, readPreferences().ui.ageBand)
         assertEquals(DefaultMothActivities, readPreferences().activities)
         assertOwnedObstructionPresent()
-        val refused = expectNotice(MothAction.SetAgeBand(AgeBand.ADULT_18_24), R.string.notice_history_unreadable)
+        val refused = expectNotice(MothAction.SetAgeBand(AgeBand.AGE_13_PLUS), R.string.notice_history_unreadable)
         assertEquals(AgeBand.UNDER_13, refused.preferences.ageBand)
         assertEquals(AgeBand.UNDER_13, readPreferences().ui.ageBand)
         expectNotice(MothAction.SetOverlayEdge(OverlayEdge.LEFT), R.string.notice_unsupported_age)
@@ -150,7 +150,7 @@ class MothStorageFaultInstrumentedTest {
     }
 
     private fun configureAdultFixture() {
-        actAndAwait(MothAction.SetAgeBand(AgeBand.ADULT_18_24)) { it.preferences.ageBand == AgeBand.ADULT_18_24 }
+        actAndAwait(MothAction.SetAgeBand(AgeBand.AGE_13_PLUS)) { it.preferences.ageBand == AgeBand.AGE_13_PLUS }
         actAndAwait(MothAction.SetReducedMotion(true)) { it.preferences.reducedMotion }
         actAndAwait(MothAction.SetHaptics(false)) { !it.preferences.haptics }
         actAndAwait(MothAction.CompleteOnboarding) { it.preferences.onboardingCompleted }

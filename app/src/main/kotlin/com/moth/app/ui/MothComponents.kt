@@ -242,16 +242,7 @@ internal fun ConfirmDeleteDialog(title: String, body: String, onConfirm: () -> U
 @Composable
 internal fun ageLabel(value: AgeBand): String = stringResource(when (value) {
     AgeBand.UNKNOWN -> R.string.age_unknown; AgeBand.UNDER_13 -> R.string.age_under13
-    AgeBand.TEEN_13_15 -> R.string.age_13_15; AgeBand.TEEN_16_17 -> R.string.age_16_17
-    AgeBand.ADULT_18_24 -> R.string.age_18_24; AgeBand.ADULT_25_PLUS -> R.string.age_25_plus
-})
-
-@Composable
-internal fun regionLabel(value: ResidenceRegion): String = stringResource(when (value) {
-    ResidenceRegion.UNKNOWN -> R.string.region_unknown; ResidenceRegion.INDIA -> R.string.region_india
-    ResidenceRegion.EU_EEA -> R.string.region_eu; ResidenceRegion.UK -> R.string.region_uk
-    ResidenceRegion.USA -> R.string.region_usa; ResidenceRegion.BRAZIL -> R.string.region_brazil
-    ResidenceRegion.AUSTRALIA -> R.string.region_australia; ResidenceRegion.OTHER -> R.string.region_other
+    AgeBand.AGE_13_PLUS -> R.string.age_13_plus
 })
 
 @Composable

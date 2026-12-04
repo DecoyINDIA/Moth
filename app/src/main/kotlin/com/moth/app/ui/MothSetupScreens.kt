@@ -95,10 +95,12 @@ internal fun OnboardingScreen(state: MothUiState, onAction: (MothAction) -> Unit
                         MothNotice(stringResource(R.string.test_build_label), stringResource(R.string.about_status))
                     }
                     1 -> {
-                        AgeRegionContent(state.preferences, onAction)
-                        MothPrimaryButton(stringResource(if (under13) R.string.privacy_read else R.string.continue_label), {
-                            if (under13) onAction(MothAction.CompleteOnboarding) else step = 2
-                        })
+                        AgeContent(state.preferences, onAction)
+                        when (state.preferences.ageBand) {
+                            AgeBand.UNDER_13 -> MothPrimaryButton(stringResource(R.string.privacy_read), { onAction(MothAction.CompleteOnboarding) })
+                            AgeBand.AGE_13_PLUS -> MothPrimaryButton(stringResource(R.string.continue_label), { step = 2 })
+                            AgeBand.UNKNOWN -> Unit // AgeContent's confirm button is the way on.
+                        }
                     }
                     else -> {
                         PageHeading(stringResource(R.string.access_title), stringResource(R.string.access_body))
@@ -112,23 +114,44 @@ internal fun OnboardingScreen(state: MothUiState, onAction: (MothAction) -> Unit
     }
 }
 
+/**
+ * The only personal question Moth asks: is the person 13 or older. Both answers are offered side by side with the
+ * same weight, and changing an answer goes through the same neutral question, never a button towards the older one.
+ */
 @Composable
-internal fun AgeRegionContent(preferences: MothPreferencesUi, onAction: (MothAction) -> Unit) {
-    var picker by rememberSaveable { mutableStateOf<String?>(null) }
-    PageHeading(stringResource(R.string.age_region_title), stringResource(R.string.age_region_body))
-    Column {
-        MothRow(stringResource(R.string.age_label), ageLabel(preferences.ageBand)) { picker = "age" }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        MothRow(stringResource(R.string.region_label), regionLabel(preferences.residence)) { picker = "region" }
-    }
+internal fun AgeContent(preferences: MothPreferencesUi, onAction: (MothAction) -> Unit) {
+    var asking by rememberSaveable { mutableStateOf(false) }
+    PageHeading(stringResource(R.string.age_title), stringResource(R.string.age_body))
     when (preferences.ageBand) {
+        AgeBand.UNKNOWN -> AgeAnswers(onAction)
+        AgeBand.AGE_13_PLUS -> MothNotice(stringResource(R.string.age_confirmed_title), stringResource(R.string.age_confirmed_body), Glyph.PRIVACY)
         AgeBand.UNDER_13 -> MothNotice(stringResource(R.string.restricted_title), stringResource(R.string.restricted_body), Glyph.PRIVACY)
-        AgeBand.UNKNOWN -> Text(stringResource(R.string.unknown_age_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        AgeBand.TEEN_13_15, AgeBand.TEEN_16_17 -> MothNotice(stringResource(R.string.local_label), stringResource(R.string.teen_gate_body), Glyph.PRIVACY)
-        else -> Unit
     }
-    if (picker == "age") ChoiceDialog(stringResource(R.string.age_label), AgeBand.entries.map { it to ageLabel(it) }, preferences.ageBand, { onAction(MothAction.SetAgeBand(it)) }, { picker = null }, description = stringResource(R.string.age_change_consequence))
-    if (picker == "region") ChoiceDialog(stringResource(R.string.region_label), ResidenceRegion.entries.map { it to regionLabel(it) }, preferences.residence, { onAction(MothAction.SetResidence(it)) }, { picker = null })
+    if (preferences.ageBand != AgeBand.UNKNOWN) MothSecondaryButton(stringResource(R.string.age_change), { asking = true })
+    if (asking) AlertDialog(
+        onDismissRequest = { asking = false },
+        title = { Text(stringResource(R.string.age_title)) },
+        text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(R.string.age_change_consequence))
+            AgeAnswers { asking = false; onAction(it) }
+        } },
+        confirmButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.cancel_label)) } },
+    )
+}
+
+/** The two answers, equally weighted. Under 13 erases local data, so it asks once more. */
+@Composable
+private fun AgeAnswers(onAction: (MothAction) -> Unit) {
+    var confirmUnder13 by rememberSaveable { mutableStateOf(false) }
+    MothSecondaryButton(stringResource(R.string.age_confirm_13_plus), { onAction(MothAction.SetAgeBand(AgeBand.AGE_13_PLUS)) })
+    MothSecondaryButton(stringResource(R.string.age_under13_button), { confirmUnder13 = true })
+    if (confirmUnder13) AlertDialog(
+        onDismissRequest = { confirmUnder13 = false },
+        title = { Text(stringResource(R.string.age_under13_button)) },
+        text = { Text(stringResource(R.string.age_change_consequence)) },
+        confirmButton = { TextButton(onClick = { confirmUnder13 = false; onAction(MothAction.SetAgeBand(AgeBand.UNDER_13)) }) { Text(stringResource(R.string.age_under13_confirm)) } },
+        dismissButton = { TextButton(onClick = { confirmUnder13 = false }) { Text(stringResource(R.string.cancel_label)) } },
+    )
 }
 
 @Composable

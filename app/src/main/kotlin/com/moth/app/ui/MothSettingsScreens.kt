@@ -25,7 +25,7 @@ internal fun SettingsScreen(state: MothUiState, navigate: (MothRoute) -> Unit) {
         PageHeading(stringResource(R.string.settings_title))
         Column {
             SectionHeading(stringResource(R.string.settings_appearance))
-            MothRow(stringResource(R.string.age_region_settings), "${ageLabel(state.preferences.ageBand)} · ${regionLabel(state.preferences.residence)}", Glyph.PRIVACY) { navigate(MothRoute.PROFILE) }
+            MothRow(stringResource(R.string.age_settings), ageLabel(state.preferences.ageBand), Glyph.PRIVACY) { navigate(MothRoute.PROFILE) }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             if (!restricted) {
                 MothRow(stringResource(R.string.accessibility_settings), glyph = Glyph.ACCESSIBILITY) { navigate(MothRoute.ACCESSIBILITY) }

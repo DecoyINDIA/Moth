@@ -116,11 +116,9 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
         val elapsedMs = SystemClock.elapsedRealtime()
         val occurredAt = Instant.now()
         val labWasRunning = labJob?.isActive == true
-        if (action == MothAction.DeleteAllData || action is MothAction.SetAgeBand ||
-            action is MothAction.SetResidence) invalidateObservationPermit()
+        if (action == MothAction.DeleteAllData || action is MothAction.SetAgeBand) invalidateObservationPermit()
         if (action == MothAction.StopComparisonLab || action is MothAction.RunComparisonLab ||
-            action is MothAction.SetCity || action == MothAction.DeleteAllData || action is MothAction.SetAgeBand ||
-            action is MothAction.SetResidence ||
+            action == MothAction.DeleteAllData || action is MothAction.SetAgeBand ||
             (action is MothAction.SetLabMinutes && action.value < state.value.comparison.labOwnMinutes)) {
             ++labIntentRevision
             invalidateLabWork()
@@ -248,7 +246,7 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
             preferences = config.ui,
             permissions = state.value.permissions,
             tally = LiveTally.counts.value,
-            comparison = MothComparisonUi(city = config.city, labAvailable = BuildConfig.SYNTHETIC_LAB),
+            comparison = MothComparisonUi(city = zoneCity(), labAvailable = BuildConfig.SYNTHETIC_LAB),
             versionName = BuildConfig.VERSION_NAME,
             historyUnavailable = !historyReadable,
             notice = when { !historyReadable -> text(R.string.notice_history_unreadable)
@@ -270,6 +268,7 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
             comparison = MothComparisonUi(labAvailable = BuildConfig.SYNTHETIC_LAB),
             versionName = BuildConfig.VERSION_NAME, notice = text(noticeId), permissions = state.value.permissions,
             tally = LiveTally.counts.value)
+        LiveTally.policyChanged()
     }
 
     private suspend fun retrySettings() {
@@ -292,7 +291,7 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
         }
         val current = state.value
         val restricted = current.preferences.ageBand == AgeBand.UNDER_13
-        if (restricted && action !is MothAction.SetAgeBand && action !is MothAction.SetResidence &&
+        if (restricted && action !is MothAction.SetAgeBand &&
             action !is MothAction.SetTheme && action !is MothAction.SetReducedMotion &&
             action !is MothAction.SetHaptics && action != MothAction.CompleteOnboarding &&
             action != MothAction.DeleteAllData && action != MothAction.DismissNotice &&
@@ -312,12 +311,13 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
                     // Restrictive eligibility takes effect before disk/network cleanup.
                     mutableState.value = state.value.copy(
                         preferences = state.value.preferences.copy(ageBand = AgeBand.UNDER_13,
-                            residence = ResidenceRegion.UNKNOWN, tone = MothTone.PLAIN, voicePack = VoicePack.GLOBAL),
+                            tone = MothTone.PLAIN, voicePack = VoicePack.GLOBAL),
                     )
                     activities = DefaultMothActivities
                     stopLab()
                     // Under 13 offers no counter: drop the tester's in-memory counts too.
                     LiveTally.reset()
+                    LiveTally.policyChanged()
                     val restriction = config()
                     val configSaved = try { preferences.write(restriction); true } catch (_: Exception) { false }
                     try { history.delete(); historyReadable = true } catch (_: Exception) { notice(R.string.notice_delete_failed) }
@@ -326,7 +326,6 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
                 }
                 changePreferences { it.copy(ageBand = action.value) }
             }
-            is MothAction.SetResidence -> changePreferences { it.copy(residence = action.value) }
             is MothAction.SetTheme -> changePreferences { it.copy(theme = action.value) }
             is MothAction.SetReducedMotion -> changePreferences { it.copy(reducedMotion = action.value) }
             is MothAction.SetHaptics -> changePreferences { it.copy(haptics = action.value) }
@@ -338,11 +337,6 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
             is MothAction.SetOverlayCount -> changePreferences { it.copy(showOverlayCount = action.value) }
             is MothAction.SetOverlayComparison -> changePreferences { it.copy(showOverlayComparison = action.value) }
             is MothAction.SetOverlayEdge -> changePreferences { it.copy(overlayEdge = action.value) }
-            is MothAction.SetCity -> {
-                stopLab()
-                preferences.write(config().copy(city = action.value))
-                mutableState.value = state.value.copy(comparison = MothComparisonUi(city = action.value, labAvailable = BuildConfig.SYNTHETIC_LAB))
-            }
             is MothAction.RunComparisonLab -> if (labIntent == labIntentRevision && foregroundRequested) startLab(action.scenario, labIntent)
             MothAction.StopComparisonLab -> stopLab()
             is MothAction.SetLabMinutes -> {
@@ -367,11 +361,21 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
         mutableState.value = state.value.copy(preferences = next)
     }
 
-    private fun config() = SavedPreferences(state.value.preferences, activities, state.value.comparison.city)
+    private fun config() = SavedPreferences(state.value.preferences, activities)
+
+    /** The comparison city for the phone's time zone setting, read fresh each time; never stored. */
+    private fun zoneCity(): CityChoice? = CityChoice.fromZone(java.util.TimeZone.getDefault().id)
 
     private suspend fun visibility(visible: Boolean) {
         foreground = visible
-        if (visible) pruneHistory() else stopLab()
+        if (visible) {
+            // The time zone may have changed while Moth was away; the lab is stopped whenever Moth is hidden.
+            val city = zoneCity()
+            if (settingsReadable && city != state.value.comparison.city) {
+                mutableState.value = state.value.copy(comparison = state.value.comparison.copy(city = city))
+            }
+            pruneHistory()
+        } else stopLab()
     }
 
     private suspend fun deleteAll() {
@@ -389,13 +393,20 @@ class MothViewModel(application: Application) : AndroidViewModel(application), O
         settingsReadable = true
         historyReadable = true
         activities = DefaultMothActivities
-        mutableState.value = MothUiState(comparison = MothComparisonUi(labAvailable = BuildConfig.SYNTHETIC_LAB),
+        mutableState.value = MothUiState(comparison = MothComparisonUi(city = zoneCity(), labAvailable = BuildConfig.SYNTHETIC_LAB),
             versionName = BuildConfig.VERSION_NAME, notice = text(R.string.notice_deleted),
             permissions = state.value.permissions, tally = LiveTally.counts.value)
+        // The age answer is now unconfirmed: the tester drops its pill and status bar number.
+        LiveTally.policyChanged()
     }
 
     private suspend fun startLab(scenario: LabScenario, intentRevision: Long) {
         if (!BuildConfig.SYNTHETIC_LAB || labClient == null) { notice(R.string.notice_lab_only); return }
+        val city = zoneCity()
+        if (city != state.value.comparison.city) {
+            mutableState.value = state.value.copy(comparison = state.value.comparison.copy(city = city))
+        }
+        if (city == null) { notice(R.string.notice_no_zone_city); return }
         if (!foreground || !foregroundRequested || intentRevision != labIntentRevision) return
         stopLab()
         if (!foreground || !foregroundRequested || intentRevision != labIntentRevision) return
