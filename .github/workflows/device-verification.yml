@@ -114,7 +114,7 @@ jobs:
           from pathlib import Path
           import json, os, xml.etree.ElementTree as ET
           variants = {}
-          for variant, expected in (('local', 17), ('lab', 6)):
+          for variant, expected in (('local', 19), ('lab', 6)):
               files = sorted((Path('artifacts/device') / variant / 'xml').rglob('TEST-*.xml'))
               cases = []
               for path in files:
@@ -168,7 +168,7 @@ jobs:
               report.write('## Moth emulator verification\n\n```json\n' + output + '\n```\n')
           for variant, result in variants.items():
               if result['tests'] != result['expected'] or any(result[key] for key in ('failures', 'errors', 'skipped')):
-                  raise SystemExit(f'The complete {variant} instrumentation suite did not pass.')
+                  raise SystemExit(f"The complete {variant} instrumentation suite did not pass: {result['tests']} of {result['expected']} expected tests ran, {result['failures']} failures, {result['errors']} errors, {result['skipped']} skipped.")
           if not all(result.get('passed') is True for phases in settings.values() for result in phases.values()) or not summary['settings_cross_phase_checks_passed']:
               raise SystemExit('All fifteen cold settings-recovery phases and cross-phase checks must pass.')
           if appearance_required and (appearance.get('passed') is not True or not summary['native_large_text_appearance']['configuration_restored']):

@@ -312,7 +312,8 @@ for frame, expected in zip(metadata['captures'], ('DARK', 'LIGHT')):
     assert frame['file'] == 'moth-appearance-' + expected.lower() + '.png'
     image = root / frame['file']
     assert 8 < image.stat().st_size < 8 * 1024 * 1024 and image.read_bytes()[:8] == b'\x89PNG\r\n\x1a\n'
-    assert len(frame['tabs']) == 4 and all(tab['width_dp'] >= 48 and tab['height_dp'] >= 48 for tab in frame['tabs'])
+    assert len(frame['tabs']) == 3, frame['tabs']
+    assert all(tab['width_dp'] >= 48 and tab['height_dp'] >= 48 for tab in frame['tabs'])
 PY
   unset moth_appearance_nonce
   restore_appearance_configuration
