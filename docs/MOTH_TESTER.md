@@ -363,6 +363,12 @@ Owner reports that drove these changes:
 
 ## 12. Open items
 
+Owner decisions and actions pending after MTH-035 and MTH-036 (5 December 2026). Nothing here is done unless a ledger row says so.
+
+- **Refreshing `dist/Moth-Tester.apk` is on hold by owner decision.** The public copy is stale in two ways: it still carries the old signing key (certificate SHA-256 `c2acbf09…4bab5`, not on the machine that builds now), and it predates MTH-035, so it has neither the YouTube Shorts fix nor the app-switch fix. Do not rebuild or push it until the owner says so. When asked to, follow §7: build with the `signing/` folder present, check `apksigner verify --print-certs` shows `bf5b38a0…bf86d27`, copy it to `dist/`, `git add -f`, commit on its own and name both commits in the ledger row.
+- **Back up the `signing/` folder** (§9): the key exists only on the machine that generated it, with no copy elsewhere. Losing it means a new key and another uninstall on every phone. The owner makes the backup; the agent does not copy it anywhere.
+- **One uninstall on each phone** before the first build signed with the Moth Tester key (§9). That clears Moth's saved settings, including the 13 or older answer, and the in-memory counts. Updates install over it afterwards.
+- **A phone cannot yet get the MTH-035 fix** except by building from source with the signing folder, or by installing a build the owner has approved for `dist/`.
 - Capture Instagram Reels events, and the Instagram ↔ YouTube switch, on a phone: the MTH-035 resume rule is tested for Instagram only with a synthetic pager.
 - Capture real Instagram, YouTube Shorts, Facebook, Threads and X structural events on a physical phone (`adb logcat -d -s MothCalibration`). Check the MTH-031 rule against them, especially the 3-item leap limit, feed counting and the burst-timing fallback.
 - Confirm the drag limit and pill placement on a phone with a real camera cutout.
