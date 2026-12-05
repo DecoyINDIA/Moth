@@ -10,7 +10,7 @@ Updated 5 December 2026. This is the single checklist for getting Moth from toda
 
 | Change | Where |
 |---|---|
-| Emulator matrix fixed. It had failed on every push since MTH-029 while every instrumented test passed, because the recorder still expected 17 local tests (there are 19) and the API 36 appearance check still asserted 4 tabs (there are 3). A suite-count failure now says what ran against what was expected. | `.github/workflows/device-verification.yml`, `scripts/run_device_checks.sh` |
+| Emulator matrix fixed ([run 47549223601](https://github.com/DecoyINDIA/Moth/actions/runs/47549223601), all three images green). It had failed on every push since MTH-029 while every instrumented test passed, because the recorder still expected 17 local tests (there are 19) and the API 36 appearance check still asserted 4 tabs (there are 3). A suite-count failure now says what ran against what was expected. | `.github/workflows/device-verification.yml`, `scripts/run_device_checks.sh` |
 | Release signing wired. `localRelease` is signed when `MOTH_RELEASE_STORE_FILE`, `MOTH_RELEASE_STORE_PASSWORD`, `MOTH_RELEASE_KEY_ALIAS` and `MOTH_RELEASE_KEY_PASSWORD` are set (optional `MOTH_RELEASE_STORE_TYPE`, default `pkcs12`), or when the gitignored `signing/release-signing.properties` exists with keys `storeFile`, `storeType`, `storePassword`, `keyAlias` and `keyPassword`. Without either, the build stays unsigned, as before. No key exists in this repository. | `app/build.gradle.kts` |
 | Version override. `-Pmoth.versionCode=N -Pmoth.versionName=X.Y.Z` sets the Play version without editing the build file. The checked-in default stays `1` / `0.1.0`. | `app/build.gradle.kts` |
 | The `labRelease` variant no longer exists. The lab flavor carries INTERNET plus a cleartext loopback config, so it can never become a release by accident. | `app/build.gradle.kts` |
@@ -39,7 +39,7 @@ Owner means who has to act. "Engineering" is work an agent can do once you decid
 - 25 lint warnings, including the floating view's accessibility and docking hints.
 - At 320dp and 200% text, the three nav tabs wrap into two rows with Settings full width. The layout was sized for four tabs.
 - Crash reporting: none exists, by design (no Internet permission). The Play Console's Android vitals covers crashes and ANRs without an SDK. Rely on that rather than adding one.
-- The API 35 16 KiB emulator crash seen twice earlier (runs 46701077258 and 46807182605). It did not appear in run 47538165379. Its cause is still unknown.
+- The API 35 16 KiB emulator crash seen twice earlier (runs 46701077258 and 46807182605). It did not appear in runs 47538165379 or 47549223601. Its cause is still unknown.
 
 ## Release procedure (once 1–7 are done)
 
