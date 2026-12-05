@@ -6,37 +6,52 @@ import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
+import android.util.TypedValue
 import android.view.Gravity
 import android.widget.TextView
 import com.moth.app.R
 import com.moth.app.ui.OverlayEdge
+import kotlin.math.abs
 
 internal class CounterPill(context: Context) : TextView(context) {
     private val ink = context.getColor(R.color.spruce_foreground)
     private val accent = context.getColor(R.color.lilac_mist)
-    private val capsule = GradientDrawable().apply {
-        setColor(context.getColor(R.color.moth_brand_spruce))
-        cornerRadius = dp(40).toFloat()
-    }
+    private val capsule = GradientDrawable().apply { setColor(context.getColor(R.color.moth_brand_spruce)) }
+    private val mark = requireNotNull(context.getDrawable(R.drawable.moth_pill_symbol)).mutate()
     private var pulse: ValueAnimator? = null
+    private var dockedBand: Int? = -1
 
     init {
-        // A small island: 32dp capsule, 16dp mark, number. The view keeps a 48dp touch target.
-        minHeight = dp(48)
-        minWidth = dp(56)
-        setPadding(dp(12), 0, dp(12), 0)
         gravity = Gravity.CENTER
-        textSize = 14f
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         fontFeatureSettings = "tnum"
         setTextColor(ink)
-        background = InsetDrawable(capsule, 0, dp(8), 0, dp(8))
-        val mark = requireNotNull(context.getDrawable(R.drawable.moth_brand_symbol_dark)).mutate()
-        mark.setBounds(0, 0, dp(16), dp(16))
-        setCompoundDrawablesRelative(mark, null, null, null)
-        compoundDrawablePadding = dp(6)
         isClickable = true
         isFocusable = true
+        dock(null)
+    }
+
+    /**
+     * Sizes the capsule. [statusBarHeight] null: the floating pill, a 32dp capsule in a 48dp touch target.
+     * Otherwise the docked pill: a smaller capsule centred in the status bar band at the top of the view.
+     * Either way the mark is half the capsule height and inset equally from the top, bottom and leading
+     * edge, so it nests concentrically in the rounded end (the way system status pills do it).
+     */
+    fun dock(statusBarHeight: Int?) {
+        if (statusBarHeight == dockedBand) return
+        dockedBand = statusBarHeight
+        val g = pillGeometry(statusBarHeight, resources.displayMetrics.density)
+        capsule.cornerRadius = g.capsule / 2f
+        background = InsetDrawable(capsule, 0, g.top, 0, g.bottom)
+        minHeight = g.top + g.capsule + g.bottom
+        minWidth = g.minWidth
+        setPadding(g.lead, g.top, g.trail, g.bottom)
+        mark.setBounds(0, 0, g.mark, g.mark)
+        setCompoundDrawablesRelative(mark, null, null, null)
+        compoundDrawablePadding = g.lead
+        if (statusBarHeight == null) textSize = 14f
+        else setTextSize(TypedValue.COMPLEX_UNIT_PX, g.capsule / 2f)
+        requestLayout()
     }
 
     fun showValue(value: String, reducedMotion: Boolean) {
@@ -79,9 +94,41 @@ internal class CounterPill(context: Context) : TextView(context) {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 }
 
+/** Pixel sizes of the pill. [top] and [bottom] are the transparent space above and below the capsule. */
+internal data class PillGeometry(
+    val capsule: Int, val top: Int, val bottom: Int, val mark: Int, val lead: Int, val trail: Int, val minWidth: Int,
+)
+
+/** [statusBarHeight] null gives the floating pill; otherwise the pill docked in the status bar band. */
+internal fun pillGeometry(statusBarHeight: Int?, density: Float): PillGeometry {
+    fun dp(v: Int) = (v * density).toInt()
+    val capsule = if (statusBarHeight == null) dp(32) else (statusBarHeight - dp(6)).coerceIn(dp(20), dp(28))
+    val top = if (statusBarHeight == null) dp(8) else ((statusBarHeight - capsule) / 2).coerceAtLeast(0)
+    val height = maxOf(dp(48), top + capsule)
+    val mark = capsule / 2
+    val lead = (capsule - mark) / 2
+    return PillGeometry(capsule, top, height - top - capsule, mark, lead, lead + capsule * 3 / 16, capsule * 7 / 4)
+}
+
+/**
+ * Left edge of the docked pill. With a centred camera cutout (a punch hole or notch in the middle of the top
+ * edge), just right of it, where the status bar is normally empty, or just left of it when there is no room.
+ * With a corner cutout the clock or system icons sit beside the camera, so the pill is centred between [left]
+ * and [right] instead, as it is with no top cutout.
+ */
+internal fun dockedPillLeft(cutoutLeft: Int, cutoutRight: Int, left: Int, right: Int, width: Int, gap: Int): Int {
+    val centred = left + (right - left - width) / 2
+    if (cutoutRight <= cutoutLeft) return centred
+    val middle = (left + right) / 2
+    if (abs((cutoutLeft + cutoutRight) / 2 - middle) > (right - left) / 8) return centred
+    val beside = cutoutRight + gap
+    return if (beside + width <= right) beside else (cutoutLeft - gap - width).coerceAtLeast(left)
+}
+
 internal fun OverlayEdge.pillLeft(left: Int, right: Int, width: Int) = when (this) {
     OverlayEdge.LEFT -> left
-    OverlayEdge.CENTER -> left + (right - left - width) / 2
+    // The docked position needs the camera cutout; a bar that cannot read it starts centred.
+    OverlayEdge.STATUS_BAR, OverlayEdge.CENTER -> left + (right - left - width) / 2
     OverlayEdge.RIGHT -> right - width
 }
 

@@ -54,7 +54,7 @@ class PreferencesRepository(private val context: Context) {
                 showOverlayTime = p[bool("overlay_time")] ?: true,
                 showOverlayCount = p[bool("overlay_count")] ?: true,
                 showOverlayComparison = p[bool("overlay_city")] ?: true,
-                overlayEdge = enum(p, "edge", OverlayEdge.CENTER),
+                overlayEdge = enum(p, "edge", OverlayEdge.STATUS_BAR),
             ),
             activities = DefaultMothActivities.map {
                 it.copy(selected = p[bool("activity_${it.kind}_selected")] ?: false,

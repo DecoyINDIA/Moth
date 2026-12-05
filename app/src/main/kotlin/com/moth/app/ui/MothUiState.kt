@@ -33,7 +33,8 @@ enum class VoicePack(val tag: String) {
 }
 enum class ActivityKind { READ, MUSIC, GAME, CREATE, LEARN, WALK, REST, FRIENDS }
 enum class PermissionKind { ACCESSIBILITY }
-enum class OverlayEdge { LEFT, CENTER, RIGHT }
+/** Where the floating counter starts. STATUS_BAR docks it in the status bar band beside the front camera. */
+enum class OverlayEdge { STATUS_BAR, LEFT, CENTER, RIGHT }
 enum class ComparisonStatus { RELEASE_GATED, OFF, LOADING, AVAILABLE, SPARSE, STALE, OFFLINE, ERROR }
 enum class LabScenario { LIVE, SPARSE, STALE, OFFLINE }
 enum class LabStatus { IDLE, LOADING, READY, SPARSE, STALE, OFFLINE, ERROR }
@@ -64,7 +65,7 @@ data class MothPreferencesUi(
     val showOverlayTime: Boolean = true,
     val showOverlayCount: Boolean = true,
     val showOverlayComparison: Boolean = true,
-    val overlayEdge: OverlayEdge = OverlayEdge.CENTER,
+    val overlayEdge: OverlayEdge = OverlayEdge.STATUS_BAR,
 )
 
 /** Persisted activity choices from earlier builds; kept in storage, no longer shown. */

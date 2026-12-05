@@ -74,6 +74,7 @@
     <string name="overlay_body">In the Moth Tester build, the floating counter shows your reel, video and post count over Instagram Reels, YouTube Shorts, Facebook, Threads and X. Choose where it starts; you can drag it anywhere, including into the camera cutout.</string>
     <string name="overlay_preview_label">SYNTHETIC PREVIEW · NO REAL ACTIVITY</string>
     <string name="overlay_edge">Starting position</string>
+    <string name="edge_status_bar">Status bar, beside the camera</string>
     <string name="edge_center">Center</string>
     <string name="edge_left">Left</string>
     <string name="edge_right">Right</string>

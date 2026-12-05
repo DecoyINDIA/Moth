@@ -18,6 +18,7 @@ import com.moth.app.MothApplication
 import com.moth.app.R
 import com.moth.app.overlay.CounterPill
 import com.moth.app.overlay.crossedReelMilestone
+import com.moth.app.overlay.dockedPillLeft
 import com.moth.app.overlay.pillLeft
 import com.moth.app.overlay.pillTopLimit
 import com.moth.app.overlay.pillTop
@@ -88,7 +89,12 @@ internal class TesterBar(
                     }
                     true
                 }
-                MotionEvent.ACTION_UP -> { if (!dragging) view.performClick(); true }
+                MotionEvent.ACTION_UP -> {
+                    if (!dragging) view.performClick()
+                    // Dropped at the top of the screen: snap back into the status bar dock.
+                    else if (edge == OverlayEdge.STATUS_BAR && params.y <= dockSnapY()) { moved = false; place(force = true) }
+                    true
+                }
                 MotionEvent.ACTION_CANCEL -> { dragging = false; true }
                 else -> false
             }
@@ -131,6 +137,21 @@ internal class TesterBar(
         val cutout = metrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.displayCutout())
         val left = safe.left + dp(8)
         val right = metrics.bounds.width() - safe.right - dp(8)
+        // Docked: in the status bar band, just right of the front camera (or at the very top with no cutout).
+        // Read even while an app hides the status bar, so the pill keeps its place in full-screen video.
+        val band = metrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top
+        if (!moved && edge == OverlayEdge.STATUS_BAR && band > 0) {
+            pill.dock(band)
+            root.gravity = Gravity.START
+            val camera = metrics.windowInsets.displayCutout?.boundingRectTop
+            val x = dockedPillLeft(camera?.left ?: 0, camera?.right ?: 0, left, right, pill.width.takeIf { it > 0 } ?: root.width, dp(6))
+            if (!force && params.x == x && params.y == 0) return
+            params.x = x; params.y = 0
+            try { manager.updateViewLayout(root, params) } catch (_: RuntimeException) { /* Detached. */ }
+            return
+        }
+        pill.dock(null)
+        root.gravity = Gravity.CENTER_HORIZONTAL
         // The pill may be dragged up to just below the camera cutout, over the status bar area if needed.
         val top = pillTopLimit(cutout.top, dp(4))
         val x = (if (moved) params.x else (edge ?: OverlayEdge.CENTER).pillLeft(left, right, root.width))
@@ -141,6 +162,14 @@ internal class TesterBar(
         if (!force && params.x == x && params.y == y) return
         params.x = x; params.y = y
         try { manager.updateViewLayout(root, params) } catch (_: RuntimeException) { /* Detached. */ }
+    }
+
+    /** A drag released at or above this top edge counts as a drop into the dock: just below the cutout, plus slack. */
+    private fun dockSnapY(): Int {
+        val insets = manager.currentWindowMetrics.windowInsets
+        val cutout = insets.getInsetsIgnoringVisibility(WindowInsets.Type.displayCutout()).top
+        val band = insets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top
+        return maxOf(pillTopLimit(cutout, dp(4)), band) + dp(16)
     }
 
     private fun dp(value: Int): Int = (value * service.resources.displayMetrics.density).toInt()

@@ -107,7 +107,9 @@ How the pill behaves:
   - It keeps the position you leave it in while the service runs.
   - At the top, it can go up to just below the camera cutout, or to 4 dp from the top edge on a display without a cutout.
   - Left, right and bottom are clamped to 8 dp inside the system bars.
-  - Before the first drag, it starts at the vertical middle of the screen. Horizontally it is centered, unless you chose another edge in Moth's floating bar settings.
+  - By default it starts **docked in the status bar**: a smaller capsule centred in the status bar band. With a camera hole or notch in the middle of the top edge it sits just right of the camera (just left if there is no room); with a corner camera, where the clock sits beside the camera, or no cutout, it is centred in the band. It keeps that place while an app hides the status bar. Dragging it out turns it back into the full-size floating pill; dropping it near the top snaps it back into the dock.
+  - If you chose Left, Center or Right in Moth's floating bar settings instead, it starts at the vertical middle of the screen at that edge.
+  - The pill shows a single-colour (light) Moth mark on the dark capsule. The mark is half the capsule height and inset equally from the top, bottom and leading edge.
 - **Reset count** clears every app's count and shows 0.
 - **Hide until next visit** hides the pill until you leave the watched app and come back. Switching directly from one watched app to the other does not end a hide.
 - **Hides itself** when you go to another app, Moth itself or the home screen, or turn the screen off. Counts and position are kept.
@@ -345,6 +347,7 @@ Each committed APK adds about 37 MB to the repository history, so commit one onl
 | MTH-034 | `e675af6` | Surface rule keeps travel until the page changes, so a pager that reports its current item on every event can turn it on. Log lines carry event time and surface state; closed counting and a blocked status bar number are logged once |
 | MTH-035 | `cfb393e` | Service receives events from views marked not important for accessibility while YouTube is in front (YouTube Shorts sent none before). Surface rule for a pager with travel but no positions, from captured Shorts events. The surface resumes when the person returns to an app they left from a reel pager |
 | MTH-036 | `466bd1f` | Capture build signed with a stable local Moth Tester key kept in the gitignored `signing/` folder; the repository guard rejects tracked signing material |
+| MTH-037 | this change | Pill reworked: single-colour light mark, fully rounded capsule with an equal inset around the mark, and a new default start position docked in the status bar beside the camera. Independent review and a phone check are open |
 
 Owner reports that drove these changes:
 
@@ -372,6 +375,7 @@ Owner decisions and actions pending after MTH-035 and MTH-036 (5 December 2026).
 - Capture Instagram Reels events, and the Instagram ↔ YouTube switch, on a phone: the MTH-035 resume rule is tested for Instagram only with a synthetic pager.
 - Capture real Instagram, YouTube Shorts, Facebook, Threads and X structural events on a physical phone (`adb logcat -d -s MothCalibration`). Check the MTH-031 rule against them, especially the 3-item leap limit, feed counting and the burst-timing fallback.
 - Confirm the drag limit and pill placement on a phone with a real camera cutout.
+- Check the MTH-037 docked pill on a phone: beside a centred camera hole, with a corner hole (it should centre so the clock stays visible), with a notch, in full-screen video, and that dragging out and dropping back near the top docks it again. Network speed beside the count is an idea only, not built.
 - Known gaps in the MTH-031 rule, accepted as non-blocking in review:
   - Two lists of the same class whose events interleave can still add up to 3 per switch when their positions are close.
   - A reopened list's first item counts only on its first forward scroll, so leaving without scrolling misses it.

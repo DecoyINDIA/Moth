@@ -38,7 +38,7 @@ interface ObservationOwner {
 data class ObservationOverlayOptions(
     val showCount: Boolean = true,
     val showTime: Boolean = true,
-    val edge: OverlayEdge = OverlayEdge.CENTER,
+    val edge: OverlayEdge = OverlayEdge.STATUS_BAR,
     val reducedMotion: Boolean = false,
 )
 

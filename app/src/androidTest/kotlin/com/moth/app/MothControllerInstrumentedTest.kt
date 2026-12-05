@@ -106,7 +106,7 @@ class MothControllerInstrumentedTest {
             MothAction.RunComparisonLab(LabScenario.LIVE), MothAction.ResetTally,
         ).forEach(::dispatch)
         val restricted = awaitActorBarrier()
-        assertEquals(OverlayEdge.CENTER, restricted.preferences.overlayEdge)
+        assertEquals(OverlayEdge.STATUS_BAR, restricted.preferences.overlayEdge)
         assertEquals(LabStatus.IDLE, restricted.comparison.labStatus)
         assertEquals(ComparisonStatus.RELEASE_GATED, restricted.comparison.status)
         assertEquals(HistorySnapshot(), readHistory())

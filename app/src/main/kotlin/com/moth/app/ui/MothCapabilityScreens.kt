@@ -38,6 +38,7 @@ internal fun OverlayScreen(state: MothUiState, onAction: (MothAction) -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             for (edge in OverlayEdge.entries) {
                 val label = when (edge) {
+                    OverlayEdge.STATUS_BAR -> R.string.edge_status_bar
                     OverlayEdge.LEFT -> R.string.edge_left
                     OverlayEdge.CENTER -> R.string.edge_center
                     OverlayEdge.RIGHT -> R.string.edge_right
