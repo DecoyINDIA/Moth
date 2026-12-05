@@ -347,7 +347,7 @@ Each committed APK adds about 37 MB to the repository history, so commit one onl
 | MTH-034 | `e675af6` | Surface rule keeps travel until the page changes, so a pager that reports its current item on every event can turn it on. Log lines carry event time and surface state; closed counting and a blocked status bar number are logged once |
 | MTH-035 | `cfb393e` | Service receives events from views marked not important for accessibility while YouTube is in front (YouTube Shorts sent none before). Surface rule for a pager with travel but no positions, from captured Shorts events. The surface resumes when the person returns to an app they left from a reel pager |
 | MTH-036 | `466bd1f` | Capture build signed with a stable local Moth Tester key kept in the gitignored `signing/` folder; the repository guard rejects tracked signing material |
-| MTH-037 | this change | Pill reworked: single-colour light mark, fully rounded capsule with an equal inset around the mark, and a new default start position docked in the status bar beside the camera. Independent review and a phone check are open |
+| MTH-037 | `c2d092c` | Pill reworked: single-colour light mark, fully rounded capsule with an equal inset around the mark, and a new default start position docked in the status bar beside the camera. Independent review and a phone check are open |
 
 Owner reports that drove these changes:
 
