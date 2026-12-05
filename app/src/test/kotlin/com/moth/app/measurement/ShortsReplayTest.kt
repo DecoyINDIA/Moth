@@ -22,17 +22,25 @@ class ShortsReplayTest {
     /** Mirrors TesterCalibration.record for scroll and window events in one gated app. */
     private inner class Glue {
         val gate = ReelSurfaceGate(display)
-        val tallies = AppTallies(display).apply { open(youtube) }
+        // Opened at 0 with the window-state event an app sends as it comes to the front.
+        val tallies = AppTallies(display).apply { open(youtube, 0); screenShown(0) }
         private var lastWindowClass: String? = null
-        val total get() = tallies.total
+        private var lastMs = 0L
+        /** The total once the Short on screen has had its second, as the service's timer would see it. */
+        val total: Long get() {
+            tallies.tick(lastMs + PagedReelTally.MIN_LEAD_MS)
+            return tallies.total
+        }
 
         fun scroll(cls: String, from: Int, to: Int, dy: Int, timeMs: Long, dx: Int = 0) {
+            lastMs = timeMs
             gate.scrolled(ScrollShape(cls, from, to, dy, dx, timeMs))
                 .forEach { tallies.scrolled(it.className, it.from, it.to, it.dy, it.timeMs, it.dx) }
         }
 
         fun window(cls: String) {
             if (lastWindowClass != null && cls != lastWindowClass) gate.windowChanged()
+            tallies.screenShown(lastMs)
             lastWindowClass = cls
         }
     }
@@ -172,6 +180,7 @@ class ShortsReplayTest {
             snap.scrolled(pager, k + 1, k + 1, 100, t)
             t += gapMs
         }
+        current.tick(t); snap.tick(t) // the last Short has had its second
         assertEquals(6, current.count)
         assertEquals(6, snap.count)
     }

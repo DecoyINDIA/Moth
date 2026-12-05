@@ -8,6 +8,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
@@ -57,6 +59,9 @@ internal object TesterCalibration {
     private var cameToFrontMs = 0L
     private var previous = ""
     private var repeats = 0
+    /** Accessibility events arrive on the main thread; the lead timer runs there too. */
+    private val handler = Handler(Looper.getMainLooper())
+    private val leadCheck = Runnable { leadElapsed() }
 
     fun configure(service: AccessibilityService): Boolean {
         stop()
@@ -92,6 +97,7 @@ internal object TesterCalibration {
     }
 
     fun stop() {
+        handler.removeCallbacks(leadCheck)
         leave(forget = true)
         bar?.hide(); bar = null
         notification?.hide(); notification = null
@@ -105,9 +111,11 @@ internal object TesterCalibration {
         val packageName = event.packageName?.toString() ?: return
         // Opening Moth itself is leaving the watched app; Moth's own pill window is not.
         if (packageName == host.packageName && event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
-            event.className?.toString() == MainActivity::class.java.name) { leave(); return }
+            event.className?.toString() == MainActivity::class.java.name) { leave(atMs = event.eventTime); return }
         if (packageName !in watched) {
-            if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && !isTransient(host, packageName)) leave()
+            if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && !isTransient(host, packageName)) {
+                leave(atMs = event.eventTime)
+            }
             return
         }
         // Moth offers no counter under 13: show no pill and count nothing until 13 or older is confirmed.
@@ -132,7 +140,9 @@ internal object TesterCalibration {
             lastWindowClass = null
             cameToFrontMs = event.eventTime
             includeHiddenViews(host, packageName == YOUTUBE)
-            counts.open(packageName)
+            // Reopening on a reel surface it was left on: the reel on screen leads from now. Otherwise first sights
+            // lead from their own events, since the app may have opened on another screen.
+            counts.open(packageName, event.eventTime, onItem = gates[packageName]?.active == true)
             current = packageName
             LiveTally.publish(counts.counts())
             showNotification(host, counts)
@@ -144,14 +154,19 @@ internal object TesterCalibration {
         // A different window class inside the app (another screen) waits for the next pager step. An app coming to
         // the front sends several window classes in a row as it reopens (YouTube on unlock: a frame, then its
         // activity, 31 ms apart; MTH-035); those are not another screen and must not undo a resumed surface.
+        var counted = false
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && className != null) {
             val reopening = event.eventTime - cameToFrontMs in 0..REOPEN_MS
             if (!switched && !reopening && lastWindowClass != null && className != lastWindowClass) {
                 gate?.windowChanged(SystemClock.elapsedRealtime())
             }
+            // Coming to the front, a tab, a sheet or another screen: an item first seen next has been on screen at most
+            // since here. The item that leads keeps leading; a window alone does not show the person left it.
+            counts.screenShown(event.eventTime)
             lastWindowClass = className
         }
-        var counted = false
+        // Read after any window change: only scrolling evidence that the reel surface is gone ends a lead below.
+        val surfaceWasOn = gate?.active == true
         if (event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
             val shape = ScrollShape(className, event.fromIndex, event.toIndex, dy, dx, event.eventTime)
             // In YouTube and Instagram only a reel pager is read; a gate that is off passes nothing to the tally.
@@ -160,6 +175,9 @@ internal object TesterCalibration {
                 if (counts.scrolled(read.className, read.from, read.to, read.dy, read.timeMs, read.dx)) counted = true
             }
         }
+        // Scrolling just showed the reel surface is gone (a list of three or more, the pager resting between pages):
+        // the reel that led stops leading now, so it cannot count up to a second after the person left it.
+        if (surfaceWasOn && gate?.active == false && counts.interrupt(event.eventTime)) counted = true
         // Structure only: event kind, view class, positions, distances, event time and the gate state after it.
         log("$packageName $kind cls=${className ?: "?"} from=${event.fromIndex} to=${event.toIndex} items=${event.itemCount} " +
             "dx=$dx dy=$dy t=${event.eventTime} gate=${gate?.let { if (it.active) "on" else "off" } ?: "none"}")
@@ -168,6 +186,7 @@ internal object TesterCalibration {
             LiveTally.publish(counts.counts())
             showNotification(host, counts)
         }
+        scheduleLeadCheck()
         // Where there is no gate the pill appears as soon as the app is open, so the tester can see the service is running.
         if (gate != null && !gate.active) {
             if (bar?.isShowing == true) log("$packageName surface=off pill hidden")
@@ -177,6 +196,28 @@ internal object TesterCalibration {
         if (hiddenByUser) return
         val pill = bar ?: TesterBar(host, ::reset, { hiddenByUser = true; bar?.hide() }).also { bar = it }
         if (counted || switched || !pill.isShowing) pill.show(counts.total, breakdown(host, counts))
+    }
+
+    /**
+     * An item counts once it has led its view for a second (MTH-039), usually while no scroll event arrives, so a
+     * timer checks when the next one is due. Event times and this timer share the uptime clock.
+     */
+    private fun scheduleLeadCheck() {
+        handler.removeCallbacks(leadCheck)
+        val due = tallies?.nextDueMs() ?: return
+        if (due != PagedReelTally.NONE) handler.postAtTime(leadCheck, due)
+    }
+
+    private fun leadElapsed() {
+        val host = service ?: return
+        val counts = tallies ?: return
+        if (counts.tick(SystemClock.uptimeMillis())) {
+            Log.i(TAG, "TALLY total=${counts.total} ${counts.counts()} after 1 s on screen")
+            LiveTally.publish(counts.counts())
+            showNotification(host, counts)
+            bar?.takeIf { it.isShowing }?.show(counts.total, breakdown(host, counts))
+        }
+        scheduleLeadCheck()
     }
 
     /** Fails closed: no counting or pill until saved settings are loaded, readable and 13 or older is confirmed. */
@@ -189,6 +230,7 @@ internal object TesterCalibration {
     private fun reset() {
         val counts = tallies ?: return
         counts.reset()
+        handler.removeCallbacks(leadCheck)
         LiveTally.publish(counts.counts())
         val host = service ?: return
         bar?.takeIf { it.isShowing }?.show(0, breakdown(host, counts))
@@ -213,7 +255,7 @@ internal object TesterCalibration {
      * No watched app is on screen: hide the pill but keep every count and the pill's position. A gate that was on
      * turns back on if its app returns soon; [forget] clears that too (counting closed, the service stopping).
      */
-    private fun leave(forget: Boolean = false) {
+    private fun leave(forget: Boolean = false, atMs: Long = SystemClock.uptimeMillis()) {
         bar?.hide()
         // The hidden-view flag stays as it is: after the screen turns off in Shorts, YouTube may send no new
         // window event on unlock, and its scrolls must still arrive. Other apps' events are ignored anyway.
@@ -221,7 +263,14 @@ internal object TesterCalibration {
         val now = SystemClock.elapsedRealtime()
         gates.values.forEach { if (forget) it.reset() else it.leave(now) }
         lastWindowClass = null
-        tallies?.leave()
+        handler.removeCallbacks(leadCheck)
+        // The item on screen as the app is left counts if it led long enough; counting closed counts nothing more.
+        val counts = tallies
+        val at = if (forget) PagedReelTally.NONE else atMs
+        if (counts != null && counts.leave(at)) {
+            LiveTally.publish(counts.counts())
+            service?.let { showNotification(it, counts) }
+        }
         current = null; hiddenByUser = false
         previous = ""; repeats = 0
     }

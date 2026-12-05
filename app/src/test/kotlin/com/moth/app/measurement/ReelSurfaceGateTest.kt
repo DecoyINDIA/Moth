@@ -16,7 +16,8 @@ class ReelSurfaceGateTest {
     private fun ReelSurfaceGate.swipe(k: Int, cls: String = list): List<ScrollShape> =
         rv(k, k + 1, 700, cls) + rv(k + 1, k + 1, 1700, cls)
 
-    private fun tallyOf(events: List<ScrollShape>, tally: PagedReelTally = PagedReelTally(page)): PagedReelTally {
+    /** The counter with no lead time, so the count shows which Shorts the gate passes on; the second is tested apart. */
+    private fun tallyOf(events: List<ScrollShape>, tally: PagedReelTally = PagedReelTally(page, dwellMs = 0)): PagedReelTally {
         events.forEach { tally.scrolled(it.className, it.from, it.to, it.dy, it.timeMs, it.dx) }
         return tally
     }

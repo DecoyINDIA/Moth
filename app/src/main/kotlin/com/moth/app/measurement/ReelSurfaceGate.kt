@@ -92,12 +92,17 @@ class ReelSurfaceGate(
         var lastMs = -1L
         /** The page height this view moves by, from a swipe at rest or a counted page; 0 while unknown. */
         var step = 0L
-        /** Pages moved by swipes that came to rest before the gate turned on, not yet passed to the counter. */
-        var pending = 0L
+        /**
+         * Swipes that came to rest before the gate turned on, not yet passed to the counter: the pages each moved and
+         * when it came to rest, so the counter can tell how long each Short stayed on screen.
+         */
+        val pending = ArrayList<Rested>()
         /** The position passed to the counter, kept well above 0 because the counter reads -1 as "no position". */
         var page = FIRST_PAGE
         var misaligned = 0
     }
+
+    private class Rested(val pages: Long, val atMs: Long)
 
     init { require(pageHeight > 0 && quietMs > 0 && resumeMs >= 0) }
 
@@ -181,12 +186,13 @@ class ReelSurfaceGate(
         view.rest += pages * view.step
         view.misaligned = 0
         if (active) return listOf(advance(name, view, pages, event.timeMs))
-        // Off: this swipe moved exactly as far as the last one that came to rest. A pager.
+        // Off: this swipe moved exactly as far as the last one that came to rest. A pager. The Short started on, then
+        // each earlier swipe at the time it came to rest, then this one.
         active = true
         glidePager = name
-        val reads = arrayListOf(pageShape(name, view, 0, event.timeMs))
-        if (view.pending != 0L) reads += advance(name, view, view.pending, event.timeMs)
-        view.pending = 0
+        val reads = arrayListOf(pageShape(name, view, 0, view.pending.firstOrNull()?.atMs ?: event.timeMs))
+        view.pending.forEach { reads += advance(name, view, it.pages, it.atMs) }
+        view.pending.clear()
         reads += advance(name, view, pages, event.timeMs)
         return reads
     }
@@ -200,7 +206,7 @@ class ReelSurfaceGate(
         }
         if (active && glidePager != name) {
             // Another pager holds the gate (or this is a parent view): its travel was already read, or never will be.
-            view.pending = 0
+            view.pending.clear()
             view.rest = view.offset
             return
         }
@@ -209,19 +215,21 @@ class ReelSurfaceGate(
             if (++view.misaligned >= 2) {
                 active = false
                 glidePager = null
-                view.step = 0; view.pending = 0; view.misaligned = 0
+                view.step = 0; view.pending.clear(); view.misaligned = 0
                 view.rest = view.offset
             }
             return
         }
+        // The burst ended with its last event, which is still view.lastMs here: the Short it landed on came to rest then.
         val pages = aligned(moved, view.step)
         when {
-            pages != 0L -> view.pending += pages
+            pages != 0L -> view.pending += Rested(pages, view.lastMs)
             abs(moved) >= pageHeight * MIN_GLIDE_FRACTION && abs(moved) <= pageHeight * MAX_GLIDE_FRACTION -> {
                 view.step = abs(moved)
-                view.pending = if (moved > 0) 1 else -1
+                view.pending.clear()
+                view.pending += Rested(if (moved > 0) 1 else -1, view.lastMs)
             }
-            else -> { view.step = 0; view.pending = 0 }
+            else -> { view.step = 0; view.pending.clear() }
         }
         view.rest = view.offset
     }
@@ -277,7 +285,7 @@ class ReelSurfaceGate(
         // The page height of a travel-only pager is the app's own; keep it so a resumed visit counts at once.
         glidePager = pager
         glides.values.forEach {
-            it.offset = 0; it.rest = 0; it.lastMs = -1; it.pending = 0; it.misaligned = 0
+            it.offset = 0; it.rest = 0; it.lastMs = -1; it.pending.clear(); it.misaligned = 0
         }
     }
 
