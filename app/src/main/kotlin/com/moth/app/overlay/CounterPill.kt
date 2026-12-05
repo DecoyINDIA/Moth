@@ -16,7 +16,7 @@ import kotlin.math.ceil
 
 internal class CounterPill(context: Context) : TextView(context) {
     private val ink = context.getColor(R.color.spruce_foreground)
-    private val accent = context.getColor(R.color.lilac_mist)
+    private val accent = context.getColor(R.color.pomelo_soft)
     private val capsule = GradientDrawable()
     private val mark = requireNotNull(context.getDrawable(R.drawable.moth_pill_symbol)).mutate()
     private var pulse: ValueAnimator? = null

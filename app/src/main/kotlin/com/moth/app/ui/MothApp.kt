@@ -153,9 +153,9 @@ private fun MothNavigation(state: MothUiState, onAction: (MothAction) -> Unit) {
                                 selected = route == destination,
                                 onClick = { selectTab(destination) },
                                 colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = colors.onTertiary,
+                                    selectedIconColor = colors.onPrimary,
                                     selectedTextColor = colors.onSurface,
-                                    indicatorColor = colors.tertiary,
+                                    indicatorColor = colors.primary,
                                     unselectedIconColor = colors.onSurfaceVariant,
                                     unselectedTextColor = colors.onSurfaceVariant,
                                 ),
@@ -219,8 +219,8 @@ private fun LargeTextNavigation(tabs: List<MothRoute>, selected: MothRoute, onSe
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { destination ->
                         val active = destination == selected
-                        val background = if (active) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surfaceContainerLow
-                        val foreground = if (active) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurfaceVariant
+                        val background = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow
+                        val foreground = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                         Column(
                             modifier = Modifier.weight(1f).heightIn(min = 76.dp).clip(RoundedCornerShape(16.dp)).background(background)
                                 .selectable(selected = active, role = Role.Tab, onClick = { onSelect(destination) })

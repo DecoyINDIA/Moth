@@ -39,44 +39,44 @@ private fun mothColors(dark: Boolean): ColorScheme {
     val spruce = colorResource(R.color.midnight_spruce)
     val ink = colorResource(R.color.moth_ink)
     val cream = colorResource(R.color.spruce_foreground)
-    val lilac = colorResource(R.color.lilac_mist)
-    val lilacHighlight = colorResource(R.color.lilac_mist_highlight)
-    val lilacForeground = colorResource(R.color.lilac_mist_foreground)
-    return remember(dark, pomelo, spruce, ink, cream, lilac, lilacHighlight, lilacForeground) {
+    val accent = colorResource(R.color.pomelo_soft)
+    val panel = Color(0xFFFDA79B)
+    val darkPanel = Color(0xFF41493F)
+    return remember(dark, pomelo, spruce, ink, cream, accent) {
         if (dark) darkColorScheme(
-            primary = Color(0xFFFFC4B8), onPrimary = ink,
-            primaryContainer = Color(0xFF41493F), onPrimaryContainer = cream,
-            secondary = Color(0xFFF0D3CA), onSecondary = ink,
-            secondaryContainer = Color(0xFF63403A), onSecondaryContainer = cream,
-            tertiary = lilac, onTertiary = lilacForeground,
-            tertiaryContainer = lilacHighlight, onTertiaryContainer = lilacForeground,
+            primary = accent, onPrimary = ink,
+            primaryContainer = darkPanel, onPrimaryContainer = cream,
+            secondary = accent, onSecondary = ink,
+            secondaryContainer = darkPanel, onSecondaryContainer = cream,
+            tertiary = accent, onTertiary = ink,
+            tertiaryContainer = accent, onTertiaryContainer = ink,
             background = spruce, onBackground = cream,
             surface = spruce, onSurface = cream,
-            surfaceVariant = Color(0xFF495347), onSurfaceVariant = Color(0xFFFFE5DB),
-            surfaceTint = Color(0xFFFFC4B8), surfaceDim = Color(0xFF42473F), surfaceBright = Color(0xFF666C64),
-            surfaceContainerLowest = Color(0xFF353D34), surfaceContainerLow = Color(0xFF4D554B),
-            surfaceContainer = Color(0xFF495147), surfaceContainerHigh = Color(0xFF404A40),
-            surfaceContainerHighest = Color(0xFF394239),
-            outline = Color(0xFFBAC3B7), outlineVariant = Color(0xFF747D71),
-            inverseSurface = cream, inverseOnSurface = ink, inversePrimary = Color(0xFF63302D),
+            surfaceVariant = darkPanel, onSurfaceVariant = cream,
+            surfaceTint = accent, surfaceDim = darkPanel, surfaceBright = spruce,
+            surfaceContainerLowest = darkPanel, surfaceContainerLow = darkPanel,
+            surfaceContainer = darkPanel, surfaceContainerHigh = darkPanel,
+            surfaceContainerHighest = darkPanel,
+            outline = cream, outlineVariant = cream,
+            inverseSurface = cream, inverseOnSurface = ink, inversePrimary = ink,
             error = Color(0xFFFFC8BE), onError = Color(0xFF5D1A17),
             errorContainer = Color(0xFF71302B), onErrorContainer = Color(0xFFFFDAD4),
         ) else lightColorScheme(
             primary = ink, onPrimary = cream,
-            primaryContainer = Color(0xFFFDA79B), onPrimaryContainer = ink,
-            secondary = Color(0xFF553430), onSecondary = cream,
-            secondaryContainer = Color(0xFFFFD6C9), onSecondaryContainer = ink,
-            tertiary = lilac, onTertiary = lilacForeground,
-            tertiaryContainer = lilacHighlight, onTertiaryContainer = lilacForeground,
+            primaryContainer = panel, onPrimaryContainer = ink,
+            secondary = ink, onSecondary = cream,
+            secondaryContainer = accent, onSecondaryContainer = ink,
+            tertiary = accent, onTertiary = ink,
+            tertiaryContainer = accent, onTertiaryContainer = ink,
             background = pomelo, onBackground = ink,
             surface = pomelo, onSurface = ink,
-            surfaceVariant = Color(0xFFFDA79B), onSurfaceVariant = Color(0xFF2E201E),
-            surfaceTint = ink, surfaceDim = Color(0xFFD85651), surfaceBright = cream,
-            surfaceContainerLowest = Color(0xFFFFD5C8), surfaceContainerLow = Color(0xFFF17D73),
-            surfaceContainer = Color(0xFFF6A095), surfaceContainerHigh = Color(0xFFFFB8AB),
-            surfaceContainerHighest = Color(0xFFFFC9BA),
-            outline = Color(0xFF52302D), outlineVariant = Color(0xFF9D4F48),
-            inverseSurface = ink, inverseOnSurface = cream, inversePrimary = Color(0xFFFFC4B8),
+            surfaceVariant = panel, onSurfaceVariant = ink,
+            surfaceTint = ink, surfaceDim = pomelo, surfaceBright = cream,
+            surfaceContainerLowest = accent, surfaceContainerLow = panel,
+            surfaceContainer = panel, surfaceContainerHigh = panel,
+            surfaceContainerHighest = accent,
+            outline = ink, outlineVariant = ink,
+            inverseSurface = ink, inverseOnSurface = cream, inversePrimary = accent,
             error = Color(0xFF450B07), onError = Color.White,
             errorContainer = Color(0xFFFAD7D2), onErrorContainer = Color(0xFF5B1717),
         )

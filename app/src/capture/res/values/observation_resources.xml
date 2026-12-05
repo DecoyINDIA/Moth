@@ -17,7 +17,7 @@
     <!-- Segment colours of the by-app bar, from the Moth palette, in the order apps first appear in the tally. -->
     <array name="tester_card_app_colors">
         <item>#CE8672</item>
-        <item>#D9C9E8</item>
+        <item>#FFD6C9</item>
         <item>#A9C4A0</item>
         <item>#E8C872</item>
         <item>#8FB4D9</item>

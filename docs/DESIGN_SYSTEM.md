@@ -57,34 +57,28 @@ The How We Feel iOS breathing preview shows one focal shape across stages and a 
 
 ## Visual tokens
 
-Pomelo Pink fills the light-mode canvas. Midnight Spruce fills the dark-mode canvas. Supporting surfaces use tonal steps. Lilac Mist accents primary actions, active navigation, selected activities, the running indicator and the synthetic preview label. The 60% target guides the canvas and stays approximate as the amount of content, window size and font scale change.
+Pomelo Pink fills the light canvas and Midnight Spruce the dark canvas. A soft pomelo (`#FFD6C9`) replaces lilac for primary actions, with ink text. Most panels share one supporting color per theme; Material roles remain distinct in code but reuse these colors. Selected navigation uses a high-contrast ink or soft-pomelo indicator. Error colors remain reserved for destructive actions and errors.
 
-| Semantic token | Light | Dark |
+| Role | Light | Dark |
 |---|---|---|
-| Background / surface | Pomelo Pink `#EB5C57` | Midnight Spruce `#555B53` |
-| Primary text | `#251C1A` | `#FFF3EC` |
-| Supporting text | `#2E201E` | `#FFE5DB` |
-| Primary action / selected tab | Lilac Mist `#D9C9E8` | Lilac Mist `#D9C9E8` |
-| On primary action | `#211D1B` | `#211D1B` |
-| Emphasized notice | `#FDA79B` | `#41493F` |
-| Session and selected activity panel | `#FFB8AB` | `#404A40` |
-| List and navigation surface | `#F17D73` | `#4D554B` |
-| Preview panel | `#FFD6C9` | `#63403A` |
-| Control outline | `#52302D` | `#BAC3B7` |
-| Quiet separator | `#9D4F48` | `#747D71` |
+| Canvas | `#EB5C57` | `#555B53` |
+| Text and outline | `#251C1A` | `#FFF3EC` |
+| Supporting panel | `#FDA79B` | `#41493F` |
+| Primary action | `#FFD6C9` with `#251C1A` text | `#FFD6C9` with `#251C1A` text |
+| Selected navigation | `#251C1A` with `#FFF3EC` icon | `#FFD6C9` with `#251C1A` icon |
 | Destructive action | `#450B07` | `#FFC8BE` |
 
-The proposed pressed token is `#C5B1D8` and subtle highlight is `#EDE5F5`; foreground is `#211D1B`. The pressed token is reserved, while controls retain their existing interaction indication. Lilac against the light navigation surface is 1.70:1; selection-state visibility and all interaction states require accessibility testing before release.
+The tester breakdown retains distinct segment colors for the individual apps. The archived source logo kit remains unchanged; Android logo drawables replace its lilac details with soft pomelo. The counter pulse uses the same accent.
 
-`MothTheme.kt` assigns Compose roles. The interface palette also feeds the in-app floating-bar preview. Error color is reserved for destructive actions and errors. Duration and comparison state carry direct labels.
+The iOS [Atoms home](https://mobbin.com/screens/40bfa1f9-bfd4-43fc-9dae-4ec671814404) uses a restrained neutral interface with warm accent details, and [5 Minute Journal home](https://mobbin.com/screens/d69022ce-0e2c-48b3-8f76-7324f9c4f8a6) uses warm accents across neutral panels. These visible examples inform the reduction in competing interface colors, not a copy of either app.
 
 ### Logo assets
 
-The [Moth logo kit](../assets/brand/moth/Usage%20Guide.md) is the source for Android vectors and repository artwork. Loading, welcome and About use the horizontal lockup. The main header uses the small symbol and custom wordmark. Recovery, the timer and empty history use the full symbol. The wordmark has the app name in accessibility semantics wherever it identifies Moth. The remaining symbols are decorative.
+The [Moth logo kit](../assets/brand/moth/Usage%20Guide.md) is the source for Android vectors and repository artwork; the Android vectors use the newer soft-pomelo detail described above. Loading, welcome and About use the horizontal lockup. The main header uses the small symbol and custom wordmark. Recovery, the timer and empty history use the full symbol. The wordmark has the app name in accessibility semantics wherever it identifies Moth. The remaining symbols are decorative.
 
 The main header uses a one-color symbol and wordmark directly on the app canvas, using the theme foreground for contrast. Other logo backings use the kit's exact Pomelo Pink `#CE8672` and Spruce Night `#252921`. In-app artwork follows the effective Moth appearance, including Light and Dark overrides. The Android 11 launch window shows the horizontal lockup in the system appearance. From Android 12, the system splash uses the adaptive launcher icon on the system-appearance background. Its one-color layer supports Android themed icons. The kit also contains favicons and web manifest exports.
 
-The timer places the full symbol on a circular backing inside the animated ring. The reduced-motion preference selects immediate phase changes. The running state also has a Lilac dot and a text label.
+The timer places the full symbol on a circular backing inside the animated ring. The reduced-motion preference selects immediate phase changes. The running state also has an accent dot and a text label.
 
 ### Floating counter preview (removed in MTH-029)
 
@@ -96,15 +90,13 @@ The compact icon-and-value arrangement was informed by iOS examples from [Yazio]
 
 ### Computed contrast
 
-Relative-luminance ratios use the literal sRGB tokens. Scroll position, system chrome and assistive technology are separate rendered checks.
+Relative-luminance ratios use literal sRGB colors; rendered accessibility remains a separate check.
 
 | Pair | Light | Dark |
 |---|---:|---:|
-| Primary text / canvas | 4.92:1 | 6.41:1 |
-| Supporting text / canvas | 4.62:1 | 5.81:1 |
-| Control outline / canvas | 3.41:1 | 3.85:1 |
-| Destructive action / canvas | 4.76:1 | 4.74:1 |
-| Action ink / Lilac Mist | 10.72:1 | 10.72:1 |
+| Text / canvas | 4.92:1 | 6.41:1 |
+| Text / supporting panel | 8.87:1 | 8.57:1 |
+| Action text / soft pomelo | 12.47:1 | 12.47:1 |
 
 ### Type and layout
 

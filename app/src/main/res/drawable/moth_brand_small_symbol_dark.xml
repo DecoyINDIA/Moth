@@ -7,9 +7,9 @@
             <path android:fillColor="#CE8672" android:pathData="M68 50C53 54 35 60 22 71C11 80 6 89 8.5 100C10 107 13 112 17 115Q19 116.5 19 113L19 110C23 111 27 115 31 120C38 127 48 131 58 135C64 138 70 143 73 148Q74.3 150 74.2 147C73.4 131 71 119 66 105C59.5 89 58.8 75 63.5 62Z M17 86C35 81 55 91 60 116C40 112 26 103 17 86Z" android:fillType="evenOdd" />
         </group>
         <path android:fillColor="#CE8672" android:pathData="M80 42C91 42 94 49 91 58L85 77L80 92L75 77L69 58C66 49 69 42 80 42Z" />
-        <path android:fillColor="#D9C9E8" android:pathData="M31.8 92.5C36.5 91.1 40.5 92.4 44 95.6C45.5 97 46.6 98.4 47.5 100C42.2 100.3 37.9 98.6 34.8 95.6Z" />
+        <path android:fillColor="@color/pomelo_soft" android:pathData="M31.8 92.5C36.5 91.1 40.5 92.4 44 95.6C45.5 97 46.6 98.4 47.5 100C42.2 100.3 37.9 98.6 34.8 95.6Z" />
         <group android:translateX="160" android:translateY="0" android:scaleX="-1" android:scaleY="1">
-            <path android:fillColor="#D9C9E8" android:pathData="M31.8 92.5C36.5 91.1 40.5 92.4 44 95.6C45.5 97 46.6 98.4 47.5 100C42.2 100.3 37.9 98.6 34.8 95.6Z" />
+            <path android:fillColor="@color/pomelo_soft" android:pathData="M31.8 92.5C36.5 91.1 40.5 92.4 44 95.6C45.5 97 46.6 98.4 47.5 100C42.2 100.3 37.9 98.6 34.8 95.6Z" />
         </group>
     </group>
 </vector>
