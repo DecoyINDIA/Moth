@@ -15,8 +15,9 @@ android {
         applicationId = "com.moth.app"
         minSdk = 30
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        // A release pipeline passes -Pmoth.versionCode / -Pmoth.versionName; local builds keep the checked-in values.
+        versionCode = providers.gradleProperty("moth.versionCode").orNull?.toInt() ?: 1
+        versionName = providers.gradleProperty("moth.versionName").orNull ?: "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     // Moth Tester key: a stable, local, self-signed key for the capture build only, so a rebuilt tester APK installs
@@ -33,6 +34,29 @@ android {
                 storePassword = testerSigning.getProperty("storePassword")
                 keyAlias = testerSigning.getProperty("keyAlias")
                 keyPassword = testerSigning.getProperty("keyPassword")
+            }
+        }
+    }
+    // Release (upload) key: read from MOTH_RELEASE_* environment variables, or from the gitignored
+    // signing/release-signing.properties. Without either, the release build stays unsigned, as before.
+    val releaseSigning = rootProject.file("signing/release-signing.properties")
+        .takeIf { it.isFile }
+        ?.let { file -> Properties().apply { file.inputStream().use(::load) } }
+    fun releaseValue(env: String, key: String): String? =
+        System.getenv(env)?.takeIf { it.isNotBlank() } ?: releaseSigning?.getProperty(key)
+    val releaseStore = releaseValue("MOTH_RELEASE_STORE_FILE", "storeFile")
+    if (releaseStore != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = if (System.getenv("MOTH_RELEASE_STORE_FILE").isNullOrBlank()) {
+                    rootProject.file("signing/$releaseStore")
+                } else {
+                    file(releaseStore)
+                }
+                storeType = releaseValue("MOTH_RELEASE_STORE_TYPE", "storeType") ?: "pkcs12"
+                storePassword = releaseValue("MOTH_RELEASE_STORE_PASSWORD", "storePassword")
+                keyAlias = releaseValue("MOTH_RELEASE_KEY_ALIAS", "keyAlias")
+                keyPassword = releaseValue("MOTH_RELEASE_KEY_PASSWORD", "keyPassword")
             }
         }
     }
@@ -62,6 +86,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
     compileOptions {
@@ -72,6 +97,12 @@ android {
     lint { abortOnError = true; checkReleaseBuilds = true }
     testOptions { unitTests.isReturnDefaultValues = false }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+}
+
+// The lab flavor exists only for loopback synthetic tests and carries INTERNET plus a cleartext loopback
+// config, so it never gets a release variant.
+androidComponents {
+    beforeVariants(selector().withFlavor("environment" to "lab").withBuildType("release")) { it.enable = false }
 }
 
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
