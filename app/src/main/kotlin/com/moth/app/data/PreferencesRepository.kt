@@ -47,7 +47,7 @@ class PreferencesRepository(private val context: Context) {
                 ageBand = age,
                 voicePack = enum(p, "voice", VoicePack.GLOBAL),
                 tone = enum(p, "tone", MothTone.PLAIN),
-                theme = enum(p, "theme", MothTheme.SYSTEM),
+                theme = enum(p, "theme", MothTheme.LIGHT),
                 reducedMotion = p[bool("motion")] ?: false,
                 haptics = p[bool("haptics")] ?: true,
                 retentionDays = retention,

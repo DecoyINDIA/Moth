@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
@@ -99,6 +101,28 @@ class MothSafetyUiTest {
         compose.onNodeWithText(text(R.string.start_setup)).performScrollTo().performClick()
         compose.onNodeWithText(text(R.string.age_title)).assertExists()
         compose.runOnIdle { assertTrue(actions.isEmpty()) }
+    }
+
+    @Test fun freshDefaultThemeStaysLightWhenSystemIsInDarkMode() {
+        val state = mutableStateOf(MothUiState())
+        compose.setContent {
+            val nightConfig = Configuration(LocalConfiguration.current).apply {
+                uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or Configuration.UI_MODE_NIGHT_YES
+            }
+            CompositionLocalProvider(LocalConfiguration provides nightConfig) {
+                MothApp(state.value, {})
+            }
+        }
+        compose.waitForIdle()
+        val lightPixel = compose.onRoot().captureToImage().asAndroidBitmap().getPixel(2, 2)
+        assertEquals(context.getColor(R.color.pomelo_pink), lightPixel)
+
+        compose.runOnIdle {
+            state.value = state.value.copy(preferences = state.value.preferences.copy(theme = MothTheme.SYSTEM))
+        }
+        compose.waitForIdle()
+        val systemDarkPixel = compose.onRoot().captureToImage().asAndroidBitmap().getPixel(2, 2)
+        assertEquals(context.getColor(R.color.midnight_spruce), systemDarkPixel)
     }
 
     @Test fun ageIsOneTapAndAsksNothingElse() {

@@ -58,7 +58,7 @@ data class MothPreferencesUi(
     val ageBand: AgeBand = AgeBand.UNKNOWN,
     val voicePack: VoicePack = VoicePack.GLOBAL,
     val tone: MothTone = MothTone.PLAIN,
-    val theme: MothTheme = MothTheme.SYSTEM,
+    val theme: MothTheme = MothTheme.LIGHT,
     val reducedMotion: Boolean = false,
     val haptics: Boolean = true,
     val retentionDays: Int = 30,

@@ -22,6 +22,7 @@ import com.moth.app.R
 private val previewPreferences = MothPreferencesUi(
     onboardingCompleted = true,
     ageBand = AgeBand.AGE_13_PLUS,
+    theme = MothTheme.SYSTEM,
     reducedMotion = true,
     haptics = false,
 )

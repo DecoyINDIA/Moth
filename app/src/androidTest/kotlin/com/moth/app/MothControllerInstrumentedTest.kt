@@ -15,6 +15,7 @@ import com.moth.app.ui.LabScenario
 import com.moth.app.ui.LabStatus
 import com.moth.app.ui.MothAction
 import com.moth.app.ui.MothPreferencesUi
+import com.moth.app.ui.MothTheme
 import com.moth.app.ui.MothUiState
 import com.moth.app.ui.OverlayEdge
 import com.moth.core.MeasurementKind
@@ -64,6 +65,7 @@ class MothControllerInstrumentedTest {
         val initial = awaitState { !it.isLoading }
         assertTrue("Refusing a configured installation; use a fresh local-debug test sandbox",
             initial.preferences == MothPreferencesUi())
+        assertEquals(MothTheme.LIGHT, initial.preferences.theme)
         historyReader = EncryptedHistory(application)
         preferencesReader = PreferencesRepository(application)
         // Loading publishes only after its initial storage operation. An empty loaded model has
@@ -89,10 +91,12 @@ class MothControllerInstrumentedTest {
     @Test fun deleteAllAndUnderThirteenEraseStorageAndRejectRestrictedActions() {
         writeGeneratedHistory("moth-controller-delete")
         actAndAwait(MothAction.SetOverlayEdge(OverlayEdge.LEFT)) { it.preferences.overlayEdge == OverlayEdge.LEFT }
+        actAndAwait(MothAction.SetTheme(MothTheme.DARK)) { it.preferences.theme == MothTheme.DARK }
         actAndAwait(MothAction.DeleteAllData) { it.preferences == MothPreferencesUi() }
         // Delete publishes only after both erases finish; a haptics barrier here would write a nondefault value.
         assertEquals(HistorySnapshot(), readHistory())
         assertEquals(SavedPreferences(), readPreferences())
+        assertEquals(MothTheme.LIGHT, readPreferences().ui.theme)
 
         configureAdultFixture()
         writeGeneratedHistory("moth-controller-under13")
