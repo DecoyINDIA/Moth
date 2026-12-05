@@ -190,7 +190,7 @@ class ReelSurfaceGateTest {
         assertFalse(gate.active)
     }
 
-    @Test fun `a view that reports distance without positions never turns the surface on`() {
+    @Test fun `a view without positions that moves under half a screen per swipe never turns the surface on`() {
         val gate = ReelSurfaceGate(page)
         repeat(5) { assertTrue(gate.scrolled(ScrollShape("ScrollView", -1, -1, 900, 0, it * 1_000L)).isEmpty()) }
         assertFalse(gate.active)
@@ -239,5 +239,180 @@ class ReelSurfaceGateTest {
         assertTrue(gate.blank(5_000).isEmpty())
         assertFalse(gate.active)
         assertEquals(3, gate.blank(6_000).size)
+    }
+
+    // MTH-035: a pager that reports travel but no positions (the YouTube Shorts shape).
+
+    private val shorts = "TravelPager"
+    private val pageTravel = 2_200 // a Short is the screen minus the bottom bar
+
+    /** One burst of travel-only events starting at [t0], 100 ms apart. */
+    private fun ReelSurfaceGate.travel(t0: Long, vararg dy: Int, cls: String = shorts): List<ScrollShape> =
+        dy.withIndex().flatMap { (i, d) -> scrolled(ScrollShape(cls, -1, -1, d, 0, t0 + i * 100L)) }
+
+    private fun ReelSurfaceGate.pageSwipe(t0: Long, sign: Int = 1) = travel(t0, sign * 1_200, sign * 950, sign * 50)
+
+    @Test fun `a travel-only pager turns on when a second swipe moves exactly as far as the first`() {
+        val gate = ReelSurfaceGate(page)
+        assertTrue(gate.pageSwipe(0).isEmpty())
+        assertFalse(gate.active)
+        val reads = gate.pageSwipe(2_000)
+        assertTrue(gate.active)
+        // The Short started on, then one position per swipe: the counter adds 3.
+        assertEquals(3, tallyOf(reads).count)
+        assertEquals(1, tallyOf(gate.pageSwipe(4_000), tallyOf(reads)).count - 3)
+    }
+
+    @Test fun `a scroll view that never moves the same distance twice stays off`() {
+        val gate = ReelSurfaceGate(page)
+        var t = 0L
+        for (d in intArrayOf(1_500, 1_800, 1_400, 2_000, 1_650)) { assertTrue(gate.travel(t, d / 2, d - d / 2).isEmpty()); t += 2_000 }
+        assertFalse(gate.active)
+    }
+
+    @Test fun `swiping back moves the position without counting and the next forward swipe counts again`() {
+        val gate = ReelSurfaceGate(page)
+        val tally = tallyOf(gate.pageSwipe(0) + gate.pageSwipe(2_000))
+        assertEquals(3, tally.count)
+        tallyOf(gate.pageSwipe(4_000, sign = -1), tally)
+        assertEquals(3, tally.count)
+        tallyOf(gate.pageSwipe(6_000), tally)
+        assertEquals(4, tally.count)
+    }
+
+    @Test fun `two quick swipes merged into one burst count two Shorts`() {
+        val gate = ReelSurfaceGate(page)
+        val tally = tallyOf(gate.pageSwipe(0) + gate.pageSwipe(2_000))
+        tallyOf(gate.travel(4_000, 1_200, 1_000, 1_100, 1_100), tally) // 4400 px: two pages, no quiet gap
+        assertEquals(5, tally.count)
+    }
+
+    @Test fun `a drag held still part-way then finished counts once and keeps the gate on`() {
+        val gate = ReelSurfaceGate(page)
+        val tally = tallyOf(gate.pageSwipe(0) + gate.pageSwipe(2_000))
+        tallyOf(gate.travel(4_000, 600), tally) // finger held still for over a second
+        tallyOf(gate.travel(6_000, 1_000, 600), tally)
+        assertTrue(gate.active)
+        assertEquals(4, tally.count)
+    }
+
+    @Test fun `two swipes that come to rest between pages turn a travel-only pager off`() {
+        val gate = ReelSurfaceGate(page)
+        gate.pageSwipe(0); gate.pageSwipe(2_000)
+        assertTrue(gate.active)
+        gate.travel(4_000, 700); gate.travel(6_000, 900); gate.travel(8_000, 300)
+        assertFalse(gate.active)
+    }
+
+    @Test fun `parent views that move with the pager are never passed to the counter`() {
+        val gate = ReelSurfaceGate(page)
+        gate.pageSwipe(0); gate.pageSwipe(2_000)
+        assertTrue(gate.travel(4_100, 1_100, -1_100, cls = "android.view.ViewGroup").isEmpty())
+    }
+
+    @Test fun `leaving from a reel pager and coming back soon turns the gate straight back on`() {
+        val gate = ReelSurfaceGate(page, resumeMs = 60_000)
+        gate.open(0)
+        gate.pageSwipe(0); gate.pageSwipe(2_000)
+        gate.leave(10_000)
+        assertFalse(gate.active)
+        gate.open(30_000)
+        assertTrue(gate.active)
+        // The page height is kept, so the first swipe after returning counts.
+        assertEquals(1, tallyOf(gate.pageSwipe(31_000)).count)
+    }
+
+    @Test fun `coming back after the resume time, after leaving from a feed, or after reset waits for a pager step`() {
+        val late = ReelSurfaceGate(page, resumeMs = 60_000)
+        late.open(0); late.pageSwipe(0); late.pageSwipe(2_000)
+        late.leave(10_000); late.open(70_001)
+        assertFalse(late.active)
+
+        val feed = ReelSurfaceGate(page, resumeMs = 60_000)
+        feed.open(0)
+        feed.rv(0, 3, 400)
+        feed.leave(1_000); feed.open(2_000)
+        assertFalse(feed.active)
+
+        val reset = ReelSurfaceGate(page, resumeMs = 60_000)
+        reset.open(0); reset.pageSwipe(0); reset.pageSwipe(2_000)
+        reset.leave(10_000); reset.reset(); reset.open(11_000)
+        assertFalse(reset.active)
+    }
+
+    @Test fun `a positioned reel pager also resumes when its app returns`() {
+        val gate = ReelSurfaceGate(page)
+        gate.open(0)
+        gate.rv(0, 0, 0); gate.swipe(0)
+        assertTrue(gate.active)
+        gate.leave(5_000); gate.open(6_000)
+        assertTrue(gate.active)
+        assertEquals(1, gate.rv(1, 1, 0).size) // passes to the counter at once
+    }
+
+    @Test fun `while a travel-only pager is on, layout passes and parent events without distance count nothing`() {
+        val gate = ReelSurfaceGate(page)
+        val tally = tallyOf(gate.pageSwipe(0) + gate.pageSwipe(2_000))
+        assertEquals(3, tally.count)
+        assertTrue(gate.scrolled(ScrollShape("android.view.ViewGroup", -1, -1, 0, 0, 4_000)).isEmpty())
+        assertTrue(gate.scrolled(ScrollShape(shorts, -1, -1, 0, 0, 5_000)).isEmpty())
+        assertTrue(gate.scrolled(ScrollShape("android.widget.FrameLayout", -1, -1, -1, -1, 6_000)).isEmpty())
+        assertEquals(3, tally.count)
+    }
+
+    @Test fun `after returning, a layout pass then one swipe counts one Short`() {
+        val gate = ReelSurfaceGate(page)
+        gate.open(0)
+        gate.pageSwipe(0); gate.pageSwipe(2_000)
+        gate.leave(10_000); gate.open(20_000)
+        val reads = gate.scrolled(ScrollShape(shorts, -1, -1, 0, 0, 20_100)) + gate.pageSwipe(21_000)
+        assertEquals(1, tallyOf(reads).count)
+    }
+
+    @Test fun `real positions from the pager class do not disturb the counted pages`() {
+        val gate = ReelSurfaceGate(page)
+        val tally = tallyOf(gate.pageSwipe(0) + gate.pageSwipe(2_000))
+        tallyOf(gate.rv(0, 1, 300, cls = shorts), tally) // two items: not decisive, passed through while on
+        tallyOf(gate.pageSwipe(4_000), tally)
+        assertEquals("the two-item event adds nothing and the next page counts once", 4, tally.count)
+        assertTrue(gate.active)
+    }
+
+    @Test fun `a window change just before leaving, as the screen turns off, still resumes on return`() {
+        val gate = ReelSurfaceGate(page, resumeMs = 60_000)
+        gate.open(0)
+        gate.pageSwipe(0); gate.pageSwipe(2_000)
+        gate.windowChanged(10_000)
+        assertFalse(gate.active)
+        gate.leave(10_500)
+        gate.open(20_000)
+        assertTrue(gate.active)
+    }
+
+    @Test fun `a window change long before leaving does not resume`() {
+        val gate = ReelSurfaceGate(page, resumeMs = 60_000)
+        gate.open(0)
+        gate.pageSwipe(0); gate.pageSwipe(2_000)
+        gate.windowChanged(10_000)
+        gate.leave(15_000)
+        gate.open(20_000)
+        assertFalse(gate.active)
+    }
+
+    @Test fun `after a screen-off resume one swipe counts exactly one Short, parents and layout passes included`() {
+        val gate = ReelSurfaceGate(page, resumeMs = 60_000)
+        gate.open(0)
+        gate.pageSwipe(0); gate.pageSwipe(2_000)
+        gate.windowChanged(10_000) // the app's window event as the screen turns off
+        gate.leave(10_500)
+        gate.open(20_000)
+        assertTrue(gate.active)
+        val reads = gate.scrolled(ScrollShape("android.view.ViewGroup", -1, -1, 0, 0, 20_100)) +
+            gate.scrolled(ScrollShape(shorts, -1, -1, 0, 0, 20_200)) +
+            gate.travel(21_000, 1_200, cls = "android.view.ViewGroup") +
+            gate.pageSwipe(21_000) +
+            gate.travel(21_100, -1_200, cls = "android.widget.FrameLayout") +
+            gate.scrolled(ScrollShape("android.widget.FrameLayout", -1, -1, 0, 0, 21_300))
+        assertEquals(1, tallyOf(reads).count)
     }
 }

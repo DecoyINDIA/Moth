@@ -17,8 +17,10 @@ class ScrollShape(
  * structure alone, whether the person is in a full-screen vertical pager (Shorts, Reels) or somewhere else
  * (home, a long video page, an Instagram feed). While [active] is false the pill is hidden and nothing counts.
  *
- * It is a heuristic, not verified measurement. The only captured evidence is one emulator event from the YouTube
- * Shorts pager (MTH-027: no index, zero distance); no Instagram event and no live swipe have been captured.
+ * It is a heuristic, not verified measurement. Captured evidence: the YouTube Shorts pager on an API 36 emulator
+ * (YouTube 20.10.41, MTH-035) reports no positions but the exact travel of each swipe, one page per swipe (544 px on
+ * a 640 px screen), while YouTube Home reports positions with three or more videos visible. One earlier emulator event
+ * (MTH-027) had no positions and zero distance. No Instagram event has been captured.
  *
  * Reel evidence is a pager step: a view class reports one page, then the page right before or after it, having
  * moved about a screen height (net, back and forth cancels) since its page last changed, when the distance is
@@ -35,12 +37,25 @@ class ScrollShape(
  *   are three swipes. An empty list that is still loading sends the same shape, so this needs one burst more than
  *   a positioned pager, and only applies to a class that has never reported a position or a scroll distance.
  *   If that class later reports either, it was not such a pager: the gate turns off and the class is excluded.
+ * - A pager that reports no positions but measured travel (the YouTube Shorts shape, MTH-035): a swipe is a burst
+ *   of events, and a pager comes to rest exactly a whole page from where the burst started. Two swipes in a row
+ *   that each move the same distance, between half and 1.1 screen heights, turn the gate on; a feed or a scroll view
+ *   rarely moves the same distance twice to the pixel. While on, each further page of travel is passed to the
+ *   counter as the next position of that view (see [glide]); the parent views that move along with the pager are
+ *   not read, nor are events without positions or distance from any view. Two swipes that come to rest between
+ *   pages turn the gate off.
  * - Three or more items visible at once cannot happen in a full-screen pager, even mid-swipe, so a vertical
  *   event like that marks a list: the gate turns off and that class forgets its baseline.
  * - Sideways events and other events without positions never change the surface.
- * - Leaving the app, a window change inside it ([windowChanged]), or [reset] turns the gate off.
+ * - A window change inside the app ([windowChanged]) or [reset] turns the gate off. Leaving the app ([leave])
+ *   turns it off too, but if a reel pager was on screen, coming back within [resumeMs] ([open]) turns it straight
+ *   back on: apps reopen on the screen they were left on, and the person expects the count to be there.
  */
-class ReelSurfaceGate(private val pageHeight: Int, private val quietMs: Long = 600) {
+class ReelSurfaceGate(
+    private val pageHeight: Int,
+    private val quietMs: Long = 600,
+    private val resumeMs: Long = 10 * 60_000L,
+) {
     var active = false
         private set
     private val views = HashMap<String, ViewTrack>()
@@ -48,6 +63,15 @@ class ReelSurfaceGate(private val pageHeight: Int, private val quietMs: Long = 6
     private val listClasses = HashSet<String>()
     /** The no-position class that turned the gate on, if any. */
     private var blankPager: String? = null
+    private val glides = HashMap<String, GlideTrack>()
+    /** The class whose measured travel turned the gate on (the Shorts shape), if any. Kept across a resumed visit. */
+    private var glidePager: String? = null
+    private var visiting = false
+    private var resumeUntilMs = -1L
+    /** When a window change last turned an active gate off, on the [leave] clock; -1 if it did not. */
+    private var windowOffMs = -1L
+    /** The travel-only pager that window change took the gate from, restored if the app is left within the grace. */
+    private var windowOffPager: String? = null
 
     private class ViewTrack {
         var page = -1
@@ -60,7 +84,22 @@ class ReelSurfaceGate(private val pageHeight: Int, private val quietMs: Long = 6
         val bursts = ArrayList<ScrollShape>()
     }
 
-    init { require(pageHeight > 0 && quietMs > 0) }
+    /** A view that reports travel but no positions. Offsets are in pixels of net vertical travel in this visit. */
+    private class GlideTrack {
+        var offset = 0L
+        /** The offset at which the view last came to rest on a page, as far as is known. */
+        var rest = 0L
+        var lastMs = -1L
+        /** The page height this view moves by, from a swipe at rest or a counted page; 0 while unknown. */
+        var step = 0L
+        /** Pages moved by swipes that came to rest before the gate turned on, not yet passed to the counter. */
+        var pending = 0L
+        /** The position passed to the counter, kept well above 0 because the counter reads -1 as "no position". */
+        var page = FIRST_PAGE
+        var misaligned = 0
+    }
+
+    init { require(pageHeight > 0 && quietMs > 0 && resumeMs >= 0) }
 
     /** Returns the events the counter should read for [event]: none while off, the baseline and the event on switching on. */
     fun scrolled(event: ScrollShape): List<ScrollShape> {
@@ -75,12 +114,14 @@ class ReelSurfaceGate(private val pageHeight: Int, private val quietMs: Long = 6
             blankPager = null
             active = false
         }
+        if (event.from < 0 && event.to < 0) return glide(name, event)
         if (event.from < 0 || event.to < event.from) return passThrough(event)
         val shown = event.to - event.from + 1
         if (shown >= 3) {
             views.remove(name)
             listClasses.add(name)
             active = false
+            glidePager = null
             return emptyList()
         }
         val view = views.getOrPut(name) { ViewTrack() }
@@ -107,6 +148,8 @@ class ReelSurfaceGate(private val pageHeight: Int, private val quietMs: Long = 6
 
     /** No positions and no measured distance: a pager that reports nothing. A new burst after a quiet gap is a swipe. */
     private fun noPosition(name: String, event: ScrollShape): List<ScrollShape> {
+        // A travel-only pager is on: its own layout passes and its parents' events say nothing about a new Short.
+        if (glidePager != null) return emptyList()
         if (active || name in listClasses) return passThrough(event)
         val view = views.getOrPut(name) { ViewTrack() }
         val quiet = view.lastBurstMs < 0 || event.timeMs - view.lastBurstMs >= quietMs
@@ -119,18 +162,149 @@ class ReelSurfaceGate(private val pageHeight: Int, private val quietMs: Long = 6
         return view.bursts.toList().also { view.bursts.clear() }
     }
 
-    /** A window changed inside the app (another screen or a sheet): wait for the next pager step. */
-    fun windowChanged() {
+    /**
+     * No positions but measured vertical travel. The view's offset is the sum of the reported travel, which Android
+     * reports in full even when it batches events. A burst ends at the first event after [quietMs] without one.
+     */
+    private fun glide(name: String, event: ScrollShape): List<ScrollShape> {
+        val view = glides.getOrPut(name) { GlideTrack() }
+        if (view.lastMs >= 0 && event.timeMs - view.lastMs >= quietMs) settle(name, view)
+        view.lastMs = event.timeMs
+        view.offset += event.dy
+        val owner = glidePager
+        // A positioned or blank pager turned the gate on: other views are read as before.
+        if (active && owner == null) return listOf(event)
+        // Views that move along with the pager (its parents) would count the same swipe again.
+        if (active && owner != name) return emptyList()
+        val pages = aligned(view.offset - view.rest, view.step)
+        if (pages == 0L) return emptyList()
+        view.rest += pages * view.step
+        view.misaligned = 0
+        if (active) return listOf(advance(name, view, pages, event.timeMs))
+        // Off: this swipe moved exactly as far as the last one that came to rest. A pager.
+        active = true
+        glidePager = name
+        val reads = arrayListOf(pageShape(name, view, 0, event.timeMs))
+        if (view.pending != 0L) reads += advance(name, view, view.pending, event.timeMs)
+        view.pending = 0
+        reads += advance(name, view, pages, event.timeMs)
+        return reads
+    }
+
+    /** The burst before this event ended: decide what its travel says about the view. */
+    private fun settle(name: String, view: GlideTrack) {
+        val moved = view.offset - view.rest
+        if (abs(moved) <= tolerance(if (view.step > 0) view.step else pageHeight.toLong())) {
+            view.rest = view.offset // it came back, or this is the last pixel or two of a counted page
+            return
+        }
+        if (active && glidePager != name) {
+            // Another pager holds the gate (or this is a parent view): its travel was already read, or never will be.
+            view.pending = 0
+            view.rest = view.offset
+            return
+        }
+        if (active) {
+            // Between pages: a drag held still part-way (the rest of the page may follow) or not a pager after all.
+            if (++view.misaligned >= 2) {
+                active = false
+                glidePager = null
+                view.step = 0; view.pending = 0; view.misaligned = 0
+                view.rest = view.offset
+            }
+            return
+        }
+        val pages = aligned(moved, view.step)
+        when {
+            pages != 0L -> view.pending += pages
+            abs(moved) >= pageHeight * MIN_GLIDE_FRACTION && abs(moved) <= pageHeight * MAX_GLIDE_FRACTION -> {
+                view.step = abs(moved)
+                view.pending = if (moved > 0) 1 else -1
+            }
+            else -> { view.step = 0; view.pending = 0 }
+        }
+        view.rest = view.offset
+    }
+
+    /** Whole pages in [moved] when it lands on a page boundary of height [step], else 0. */
+    private fun aligned(moved: Long, step: Long): Long {
+        if (step <= 0) return 0
+        val pages = Math.round(moved.toDouble() / step)
+        return if (pages != 0L && abs(moved - pages * step) <= tolerance(step)) pages else 0
+    }
+
+    private fun tolerance(step: Long): Long = maxOf(3L, step / 200)
+
+    /**
+     * Moves the view's position by [pages] and returns it in the shape the counter reads: one page, then the next.
+     * The counter keeps these positions under their own key, apart from any real positions the same class reports.
+     */
+    private fun advance(name: String, view: GlideTrack, pages: Long, timeMs: Long): ScrollShape {
+        view.page += pages
+        return pageShape(name, view, (pages * view.step).toInt(), timeMs)
+    }
+
+    private fun pageShape(name: String, view: GlideTrack, dy: Int, timeMs: Long): ScrollShape {
+        val position = view.page.toInt()
+        return ScrollShape(name + PAGES_SUFFIX, position, position, dy, 0, timeMs)
+    }
+
+    /**
+     * A window changed inside the app (another screen or a sheet): wait for the next pager step. [nowMs], on the
+     * [leave] clock, lets a [leave] right after it still resume: apps send a window change as the screen turns off
+     * (YouTube did, MTH-035), just before the person leaves.
+     */
+    fun windowChanged(nowMs: Long = -1) {
+        if (active) { windowOffMs = nowMs; windowOffPager = glidePager }
         active = false
         blankPager = null
+        glidePager = null
         views.values.forEach { it.bursts.clear(); it.lastBurstMs = -1 }
+    }
+
+    /**
+     * The person left the app (another app, the home screen, the screen turned off). If a reel pager was on screen,
+     * remember that for [resumeMs]; every view is forgotten either way.
+     */
+    fun leave(nowMs: Long) {
+        val justTurnedOff = windowOffMs >= 0 && nowMs - windowOffMs in 0..LEAVE_GRACE_MS
+        if (visiting) resumeUntilMs = if (active || justTurnedOff) nowMs + resumeMs else -1
+        visiting = false
+        val pager = if (justTurnedOff && !active) windowOffPager else glidePager
+        windowOffMs = -1
+        windowOffPager = null
+        clearSurface()
+        // The page height of a travel-only pager is the app's own; keep it so a resumed visit counts at once.
+        glidePager = pager
+        glides.values.forEach {
+            it.offset = 0; it.rest = 0; it.lastMs = -1; it.pending = 0; it.misaligned = 0
+        }
+    }
+
+    /** The app is on screen again. Soon after it was left from a reel pager, the gate turns straight back on. */
+    fun open(nowMs: Long) {
+        if (visiting) return
+        visiting = true
+        active = resumeUntilMs >= 0 && nowMs <= resumeUntilMs
+        if (!active) glidePager = null
+        resumeUntilMs = -1
     }
 
     /** Whether [event] passes while the gate is on; events that say nothing about the surface never turn it on. */
     private fun passThrough(event: ScrollShape): List<ScrollShape> = if (active) listOf(event) else emptyList()
 
-    /** The viewer left the app: forget every view and turn off. */
+    /** Forget everything, including a pager to resume (Reset, a policy change, the service stopping). */
     fun reset() {
+        clearSurface()
+        glides.clear()
+        glidePager = null
+        visiting = false
+        resumeUntilMs = -1
+        windowOffMs = -1
+        windowOffPager = null
+    }
+
+    private fun clearSurface() {
         views.clear()
         listClasses.clear()
         blankPager = null
@@ -142,5 +316,13 @@ class ReelSurfaceGate(private val pageHeight: Int, private val quietMs: Long = 6
         const val MIN_STEP_FRACTION = 0.8
         /** Swipes needed from a pager that reports nothing, one more than an empty loading list is likely to send. */
         const val BLANK_BURSTS = 3
+        /** One swipe of a travel-only pager moves a whole page: between half and 1.1 screen heights. */
+        const val MIN_GLIDE_FRACTION = 0.5
+        const val MAX_GLIDE_FRACTION = 1.1
+        const val FIRST_PAGE = 1_000_000L
+        /** A window change this soon before leaving the app is part of leaving it. */
+        const val LEAVE_GRACE_MS = 2_000L
+        /** Added to a travel-only pager's class name for the positions passed to the counter. */
+        const val PAGES_SUFFIX = "#pages"
     }
 }

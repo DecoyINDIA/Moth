@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
@@ -22,7 +23,8 @@ import java.text.NumberFormat
  * Local capture build only. For Instagram, YouTube, Facebook, Threads and X it reads Android structure (event kind,
  * window class name, list indexes, scroll distance) and keeps an UNVERIFIED tally of items scrolled per app, shown as
  * a total in a small floating pill and as a number in an ongoing notification. In YouTube and Instagram the pill and
- * the count wait for a full-screen vertical pager (Shorts, Reels); see [ReelSurfaceGate]. It never touches event text, descriptions, nodes or screen content,
+ * the count wait for a full-screen vertical pager (Shorts, Reels), and come straight back when the person returns to
+ * an app they left from one; see [ReelSurfaceGate]. It never touches event text, descriptions, nodes or screen content,
  * stores nothing and sends nothing. For every other app it looks only at the package name of a window
  * change, to know when the watched app was left. Counts and the pill position are kept in memory while
  * the service runs, across leaving an app, switching apps and the screen turning off; Reset clears them.
@@ -30,6 +32,7 @@ import java.text.NumberFormat
  */
 internal object TesterCalibration {
     private const val TAG = "MothCalibration"
+    private const val REOPEN_MS = 1_500L
     private const val YOUTUBE = "com.google.android.youtube"
     private const val FACEBOOK = "com.facebook.katana"
     private const val THREADS = "com.instagram.barcelona"
@@ -49,6 +52,9 @@ internal object TesterCalibration {
     private var current: String? = null
     private var hiddenByUser = false
     private var closedLogged = false
+    private var includingHiddenViews = false
+    /** Event time (uptime) of the event that brought the watched app now in front to the front. */
+    private var cameToFrontMs = 0L
     private var previous = ""
     private var repeats = 0
 
@@ -68,10 +74,12 @@ internal object TesterCalibration {
             eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or AccessibilityEvent.TYPE_VIEW_SCROLLED
             feedbackType = AccessibilityServiceInfo.FEEDBACK_GENERIC
             notificationTimeout = 0
+            // Raised while YouTube is the watched app in front; see includeHiddenViews.
             flags = 0
             // Other apps' window changes are needed only to notice that the watched app was left.
             packageNames = null
         }
+        includingHiddenViews = false
         receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) { leave() }
         }.also {
@@ -84,7 +92,7 @@ internal object TesterCalibration {
     }
 
     fun stop() {
-        leave()
+        leave(forget = true)
         bar?.hide(); bar = null
         notification?.hide(); notification = null
         receiver?.let { try { service?.unregisterReceiver(it) } catch (_: RuntimeException) { } }
@@ -107,7 +115,7 @@ internal object TesterCalibration {
             // Logged once per closed spell, without saying which answer or state closed it.
             if (!closedLogged) Log.i(TAG, "counting off: settings not loaded or 13 or older not confirmed")
             closedLogged = true
-            leave(); notification?.hide(); return
+            leave(forget = true); notification?.hide(); return
         }
         closedLogged = false
         val kind = when (event.eventType) {
@@ -117,6 +125,13 @@ internal object TesterCalibration {
         }
         val switched = packageName != current
         if (switched) {
+            val now = SystemClock.elapsedRealtime()
+            // Straight from one watched app to another (a quick-switch gesture): the first one was left.
+            current?.let { gates[it]?.leave(now) }
+            gates[packageName]?.open(now)
+            lastWindowClass = null
+            cameToFrontMs = event.eventTime
+            includeHiddenViews(host, packageName == YOUTUBE)
             counts.open(packageName)
             current = packageName
             LiveTally.publish(counts.counts())
@@ -126,9 +141,14 @@ internal object TesterCalibration {
         val dx = event.scrollDeltaX
         val dy = event.scrollDeltaY
         val gate = gates[packageName]
-        // A different window class inside the app (another screen) waits for the next pager step.
+        // A different window class inside the app (another screen) waits for the next pager step. An app coming to
+        // the front sends several window classes in a row as it reopens (YouTube on unlock: a frame, then its
+        // activity, 31 ms apart; MTH-035); those are not another screen and must not undo a resumed surface.
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && className != null) {
-            if (!switched && lastWindowClass != null && className != lastWindowClass) gate?.windowChanged()
+            val reopening = event.eventTime - cameToFrontMs in 0..REOPEN_MS
+            if (!switched && !reopening && lastWindowClass != null && className != lastWindowClass) {
+                gate?.windowChanged(SystemClock.elapsedRealtime())
+            }
             lastWindowClass = className
         }
         var counted = false
@@ -179,7 +199,7 @@ internal object TesterCalibration {
     private fun policyChanged() {
         val host = service ?: return
         if (!underThirteen(host)) return
-        leave()
+        leave(forget = true)
         notification?.hide()
     }
 
@@ -189,14 +209,38 @@ internal object TesterCalibration {
         notification?.show(counts.total, breakdown(host, counts))
     }
 
-    /** No watched app is on screen: hide the pill but keep every count and the pill's position. */
-    private fun leave() {
+    /**
+     * No watched app is on screen: hide the pill but keep every count and the pill's position. A gate that was on
+     * turns back on if its app returns soon; [forget] clears that too (counting closed, the service stopping).
+     */
+    private fun leave(forget: Boolean = false) {
         bar?.hide()
-        gates.values.forEach { it.reset() }
+        // The hidden-view flag stays as it is: after the screen turns off in Shorts, YouTube may send no new
+        // window event on unlock, and its scrolls must still arrive. Other apps' events are ignored anyway.
+        // Keeps running in deep sleep, so a phone left asleep for hours does not resume a reel surface.
+        val now = SystemClock.elapsedRealtime()
+        gates.values.forEach { if (forget) it.reset() else it.leave(now) }
         lastWindowClass = null
         tallies?.leave()
         current = null; hiddenByUser = false
         previous = ""; repeats = 0
+    }
+
+    /**
+     * Android drops scroll events from views an app marks not important for accessibility unless the service asks
+     * for them. The YouTube Shorts pager is one (MTH-035): none of its scrolls reached the service. This asks for
+     * them from the moment YouTube is the watched app in front until another watched app is, so the other watched
+     * apps receive what they did before from their first event on. It widens
+     * which events arrive, not what is read: window content stays unavailable (canRetrieveWindowContent is false).
+     */
+    private fun includeHiddenViews(host: AccessibilityService, include: Boolean) {
+        if (include == includingHiddenViews) return
+        try {
+            host.serviceInfo = host.serviceInfo.apply {
+                flags = if (include) AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS else 0
+            }
+            includingHiddenViews = include
+        } catch (_: RuntimeException) { /* Service disconnected: nothing more arrives. */ }
     }
 
     private fun breakdown(host: AccessibilityService, counts: AppTallies): String {
