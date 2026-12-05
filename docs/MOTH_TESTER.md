@@ -30,7 +30,7 @@ The tester exists so that:
 |---|---|
 | Application id | `com.moth.app.capture`, labeled "Moth Tester". It installs beside any other Moth build |
 | Build | The `capture` build type, `versionName` 0.1.0, min API 30, target API 36. The distributed copy is `localCapture`. The build type also combines with the `lab` flavor (`labCapture`); that variant is not distributed |
-| Signing | Debug-signed. This is not a release signature |
+| Signing | Signed with the local Moth Tester key (see §9). This is not a release signature |
 | Where it exists | Only in the `capture` build type. The `debug` and `release` build types keep the service disabled |
 | Distributed copy | `dist/Moth-Tester.apk` on `main` in the public repository (see §9) |
 
@@ -324,8 +324,7 @@ The capture build is signed with a dedicated, self-signed **Moth Tester key**, s
 This is a tester key. It is not a release or production key, and having it does not satisfy the separate authorization for production signing, public deployment or store submission (AGENTS.md).
 
 - **Back it up.** Copy the whole `signing/` folder somewhere private, such as a password manager. If it is lost, a new key means uninstalling Moth Tester from every phone once more. Never commit it, paste it into chat, or put it in CI.
-- **One-time migration.** Earlier APKs used other debug keys: the committed `dist/Moth-Tester.apk` is signed by one whose key is not on this machine (SHA-256 `c2acbf09…4bab5`), and this machine's own debug key is `f7092f2a…c1683`. Uninstall Moth Tester on the phone once before installing the first Moth-Tester-key build. That clears Moth's saved settings (including the 13 or older answer) and the in-memory counts. After that, updates install over it.
-- `dist/Moth-Tester.apk` carries the old key until it is refreshed with a build from this key (§7).
+- **One-time migration.** Earlier APKs used other debug keys: the prior committed `dist/Moth-Tester.apk` (`82131dc`) used one whose key is not on this machine (SHA-256 `c2acbf09…4bab5`), and this machine's own debug key is `f7092f2a…c1683`. Since `daafa23`, `dist/Moth-Tester.apk` is signed with the Moth Tester key (`bf5b38a0…bf86d27`). Uninstall Moth Tester on the phone once before installing a Moth-Tester-key build over an earlier key. That clears Moth's saved settings (including the 13 or older answer) and the in-memory counts. After that, updates install over it.
 - Anyone else who builds the tester needs the same folder, or must uninstall first.
 
 Each committed APK adds about 37 MB to the repository history, so commit one only when a phone needs it. Anyone installing it should know that it asks for an accessibility service, and that the service reads only the structure listed in §5.
@@ -364,6 +363,8 @@ Each committed APK adds about 37 MB to the repository history, so commit one onl
 | MTH-037 | `c2d092c` | Pill reworked: single-colour light mark, fully rounded capsule with an equal inset around the mark, and a new default start position docked in the status bar beside the camera. Independent review and a phone check are open |
 | MTH-038 | `69180e6` | Docked pill no longer sits beside the camera over the status icons: centred on the camera, it spans it in the band when its window reports the status bar hidden and hangs just below the bar otherwise. Black capsule with a faint ring. Tap opens a by-app card with a share bar and per-app counts and percentages |
 | MTH-039 | `06f775d` | One-second rule for every watched app: an item counts once it has led its view (the reel on screen, the post at the top) for at least 1 s, by a timer or on leaving. Fast swipes and flings count only the item stopped on, in Instagram, YouTube, Facebook, Threads and X alike. The Shorts surface rule passes on when each earlier swipe came to rest |
+| MTH-040 | `22c6f82` | Simplified Moth palette replacing lilac with soft pomelo across UI, pill pulse and brand vectors |
+| MTH-041 | `0b47758`, APK `daafa23` | Light theme is now the default on fresh install (`MothTheme.LIGHT`). Refreshed `dist/Moth-Tester.apk` with the Moth Tester key (`bf5b38a0…bf86d27`), including MTH-035–MTH-041 |
 
 Owner reports that drove these changes:
 
@@ -386,10 +387,9 @@ Owner reports that drove these changes:
 
 Owner decisions and actions pending after MTH-035 and MTH-036 (5 December 2026). Nothing here is done unless a ledger row says so.
 
-- **Refreshing `dist/Moth-Tester.apk` is on hold by owner decision.** The public copy is stale in two ways: it still carries the old signing key (certificate SHA-256 `c2acbf09…4bab5`, not on the machine that builds now), and it predates MTH-035, so it has neither the YouTube Shorts fix nor the app-switch fix. Do not rebuild or push it until the owner says so. When asked to, follow §7: build with the `signing/` folder present, check `apksigner verify --print-certs` shows `bf5b38a0…bf86d27`, copy it to `dist/`, `git add -f`, commit on its own and name both commits in the ledger row.
+- **Distributed APK refreshed (`daafa23` from `0b47758`, owner-requested on 5 December 2026):** `dist/Moth-Tester.apk` now carries the Moth Tester key (`bf5b38a0…bf86d27`) and includes MTH-035–MTH-041.
 - **Back up the `signing/` folder** (§9): the key exists only on the machine that generated it, with no copy elsewhere. Losing it means a new key and another uninstall on every phone. The owner makes the backup; the agent does not copy it anywhere.
 - **One uninstall on each phone** before the first build signed with the Moth Tester key (§9). That clears Moth's saved settings, including the 13 or older answer, and the in-memory counts. Updates install over it afterwards.
-- **A phone cannot yet get the MTH-035 fix** except by building from source with the signing folder, or by installing a build the owner has approved for `dist/`.
 - Capture Instagram Reels events, and the Instagram ↔ YouTube switch, on a phone: the MTH-035 resume rule is tested for Instagram only with a synthetic pager.
 - Capture real Instagram, YouTube Shorts, Facebook, Threads and X structural events on a physical phone (`adb logcat -d -s MothCalibration`). Check the MTH-031 rule against them, especially the 3-item leap limit, feed counting and the burst-timing fallback.
 - Confirm the drag limit and pill placement on a phone with a real camera cutout.
