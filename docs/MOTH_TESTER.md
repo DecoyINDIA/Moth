@@ -294,6 +294,25 @@ Every scroll frame is one line (about 60 a second while swiping), so stream to a
 
 The owner asked for the debug APK to be committed to the public repository, so it can be downloaded on a phone. Committing it is public distribution of a debug-signed tester build, done at the owner's request. It does not satisfy the separate authorization AGENTS.md requires for a public deployment or release. It is not a release, not store-submitted and not production-signed.
 
+### Signing key (MTH-036)
+
+The capture build is signed with a dedicated, self-signed **Moth Tester key**, so each rebuilt APK installs over the last one instead of needing an uninstall.
+
+| Item | Value |
+|---|---|
+| Key | RSA 4096, SHA256withRSA, subject `CN=Moth Tester, O=Moth` (no personal data), valid until 22 April 2054 |
+| Certificate SHA-256 | `bf5b38a01de944b8b98a895fae601d93291b767294c47fc9c33b26832bf86d27` (a public fingerprint; check an APK with `apksigner verify --print-certs`) |
+| Where it lives | `signing/moth-tester.p12` and `signing/tester-signing.properties` (storeFile, storeType, keyAlias and two passwords, in plain text). The folder is gitignored; `scripts/check_repository.py` fails if any signing material is tracked |
+| Used by | The `capture` build type only (`app/build.gradle.kts`), so `localCapture` and `labCapture`. Every other variant (`localDebug`, `labDebug`, release) keeps the ordinary debug key or is unsigned |
+| Without the folder | A fresh clone or CI builds the capture APK with the ordinary debug key. That APK installs, but cannot update one signed with the Moth Tester key |
+
+This is a tester key. It is not a release or production key, and having it does not satisfy the separate authorization for production signing, public deployment or store submission (AGENTS.md).
+
+- **Back it up.** Copy the whole `signing/` folder somewhere private, such as a password manager. If it is lost, a new key means uninstalling Moth Tester from every phone once more. Never commit it, paste it into chat, or put it in CI.
+- **One-time migration.** Earlier APKs used other debug keys: the committed `dist/Moth-Tester.apk` is signed by one whose key is not on this machine (SHA-256 `c2acbf09…4bab5`), and this machine's own debug key is `f7092f2a…c1683`. Uninstall Moth Tester on the phone once before installing the first Moth-Tester-key build. That clears Moth's saved settings (including the 13 or older answer) and the in-memory counts. After that, updates install over it.
+- `dist/Moth-Tester.apk` carries the old key until it is refreshed with a build from this key (§7).
+- Anyone else who builds the tester needs the same folder, or must uninstall first.
+
 Each committed APK adds about 37 MB to the repository history, so commit one only when a phone needs it. Anyone installing it should know that it asks for an accessibility service, and that the service reads only the structure listed in §5.
 
 ## 10. Troubleshooting
@@ -325,6 +344,7 @@ Each committed APK adds about 37 MB to the repository history, so commit one onl
 | MTH-032, MTH-033 | `82131dc` | Surface rule for Instagram and YouTube, status bar number, 13+ confirmation replacing age bands |
 | MTH-034 | `e675af6` | Surface rule keeps travel until the page changes, so a pager that reports its current item on every event can turn it on. Log lines carry event time and surface state; closed counting and a blocked status bar number are logged once |
 | MTH-035 | `cfb393e` | Service receives events from views marked not important for accessibility while YouTube is in front (YouTube Shorts sent none before). Surface rule for a pager with travel but no positions, from captured Shorts events. The surface resumes when the person returns to an app they left from a reel pager |
+| MTH-036 | see ledger | Capture build signed with a stable local Moth Tester key kept in the gitignored `signing/` folder; the repository guard rejects tracked signing material |
 
 Owner reports that drove these changes:
 

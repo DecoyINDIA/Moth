@@ -3,6 +3,7 @@
 from pathlib import Path
 import argparse
 import re
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
@@ -79,6 +80,17 @@ for base in ['app/src', 'core/src/main', 'server']:
                 errors.append('Forbidden accessibility action: ' + path.relative_to(ROOT).as_posix())
         if re.search(r'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{30,}', source):
             errors.append('Potential committed credential: ' + path.relative_to(ROOT).as_posix())
+
+# Signing material (the local Moth Tester key lives in the gitignored signing/ folder) must never be tracked.
+try:
+    tracked = subprocess.run(['git', 'ls-files', '-z'], cwd=ROOT, capture_output=True, encoding='utf-8', errors='replace', check=True, timeout=30).stdout.split('\0')
+except (OSError, subprocess.SubprocessError):
+    tracked = []  # not a git checkout (an archive or a test fixture): nothing to inspect
+for name in tracked:
+    lowered = name.lower()
+    if name and (lowered.startswith('signing/') or lowered.endswith(('.jks', '.keystore', '.p12', '.pfx', '.pem'))
+                 or lowered.rsplit('/', 1)[-1] == 'tester-signing.properties'):
+        errors.append('Signing material is tracked: ' + name)
 
 observation_definitions = 0
 for path in (ROOT / 'app/src').rglob('*.xml'):

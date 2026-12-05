@@ -6,6 +6,9 @@ local.properties
 *.keystore
 *.p12
 *.pem
+
+# Local Moth Tester signing key and its passwords (see docs/MOTH_TESTER.md, section 9)
+/signing/
 .env
 .env.*
 !.env.example

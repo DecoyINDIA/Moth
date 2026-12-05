@@ -102,6 +102,28 @@ class RepositoryGuardCaptureTest(unittest.TestCase):
         self.append_to_approved_test(f'val syntheticGuardPattern = "{synthetic_pattern}"')
         self.assert_rejected("Potential committed credential", APPROVED_CAPTURE)
 
+    def git(self, *arguments):
+        subprocess.run(["git", *arguments], cwd=self.fixture, capture_output=True, check=True, timeout=30)
+
+    def test_tracked_signing_material_is_rejected(self):
+        self.git("init", "-q")
+        # An empty placeholder file, not a key: only the name and location are checked.
+        for relative in ("signing/moth-tester.p12", "signing/tester-signing.properties", "other/release.jks"):
+            self.add_source(Path(relative), "")
+        self.git("add", "-A")
+        result = self.run_guard()
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        for relative in ("signing/moth-tester.p12", "signing/tester-signing.properties", "other/release.jks"):
+            self.assertIn(f"Signing material is tracked: {relative}", result.stderr)
+
+    def test_ignored_signing_material_passes(self):
+        self.git("init", "-q")
+        (self.fixture / ".gitignore").write_text("/signing/\n", encoding="utf-8")
+        self.add_source(Path("signing/moth-tester.p12"), "")
+        self.git("add", "-A")
+        result = self.run_guard()
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

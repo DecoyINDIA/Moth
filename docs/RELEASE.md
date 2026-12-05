@@ -180,4 +180,4 @@ Toolchain source references checked during foundation work: [AGP compatibility](
 
 ## Moth Tester APK
 
-`dist/Moth-Tester.apk` is a debug-signed `localCapture` build, committed at the owner's request so it can be installed on a phone. It is not a release artifact. It is not production-signed or store-submitted, and it does not satisfy any release gate. See [MOTH_TESTER.md](MOTH_TESTER.md#9-distribution-and-its-limits).
+`dist/Moth-Tester.apk` is a debug-class `localCapture` build. Builds made since MTH-036 are signed with a local, self-signed Moth Tester key kept in the gitignored `signing/` folder; the copy committed so far predates it and carries an ordinary debug key (see [MOTH_TESTER.md](MOTH_TESTER.md#9-distribution-and-its-limits)). It was committed at the owner's request so it can be installed on a phone. It is not a release artifact. It is not production-signed or store-submitted, and it does not satisfy any release gate. See [MOTH_TESTER.md](MOTH_TESTER.md#9-distribution-and-its-limits).

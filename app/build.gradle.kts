@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -16,6 +18,23 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+    // Moth Tester key: a stable, local, self-signed key for the capture build only, so a rebuilt tester APK installs
+    // over the previous one. Material lives in the gitignored signing/ folder; without it (CI, a fresh clone) the
+    // capture build falls back to the ordinary debug key. It is not a release or production key.
+    val testerSigning = rootProject.file("signing/tester-signing.properties")
+        .takeIf { it.isFile }
+        ?.let { file -> Properties().apply { file.inputStream().use(::load) } }
+    if (testerSigning != null) {
+        signingConfigs {
+            create("tester") {
+                storeFile = rootProject.file("signing/" + testerSigning.getProperty("storeFile"))
+                storeType = testerSigning.getProperty("storeType", "pkcs12")
+                storePassword = testerSigning.getProperty("storePassword")
+                keyAlias = testerSigning.getProperty("keyAlias")
+                keyPassword = testerSigning.getProperty("keyPassword")
+            }
+        }
     }
     flavorDimensions += "environment"
     productFlavors {
@@ -37,6 +56,7 @@ android {
             initWith(getByName("debug"))
             applicationIdSuffix = ".capture"
             matchingFallbacks += "debug"
+            signingConfigs.findByName("tester")?.let { signingConfig = it }
         }
         release {
             isMinifyEnabled = true
