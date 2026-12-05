@@ -10,7 +10,7 @@ A native Android digital well-being app being developed to make scrolling visibl
 
 **Version 0.1.0 is an engineering test build. Public-release gates and M6 remain open.** The approved logo is integrated across Android. The header and timer artwork refinements were independently reviewed and checked on an Android 36 emulator, and standard CI passed for the header revision `256dc17` ([Standard CI](https://github.com/DecoyINDIA/Moth/actions/runs/46814056708) · [Emulator matrix](https://github.com/DecoyINDIA/Moth/actions/runs/46814056896)). The last fully passing emulator matrix for app code is [run 46801922418](https://github.com/DecoyINDIA/Moth/actions/runs/46801922418) for the earlier `e0d321e` revision (145 invocations). The MTH-020 palette revision `fdf1671` passed [standard CI](https://github.com/DecoyINDIA/Moth/actions/runs/46807182598) but failed the [emulator matrix 46807182605](https://github.com/DecoyINDIA/Moth/actions/runs/46807182605) (API 36 passed; API 35 16 KiB crashed during the local suite, cause unknown; API 30 did not start tests because of a Maven Central 429), so current source has no passing emulator matrix. [Testing details](docs/TESTING.md)
 
-The local experience works offline and requires no account. Real Instagram Reels/X observation, the external measured bar, exact city rank and all real comparisons remain disabled. Physical-device verification and real-feed validation remain open. [Release status](docs/RELEASE.md) · [Known limitations](docs/KNOWN_LIMITATIONS.md)
+The local experience works offline and requires no account. Real Instagram Reels/X observation, the external measured bar, exact city rank and all real comparisons remain disabled. Physical-device verification and real-feed validation remain open. [Production readiness](docs/PRODUCTION_READINESS.md) · [Release status](docs/RELEASE.md) · [Known limitations](docs/KNOWN_LIMITATIONS.md)
 
 ## Walk through the Android UI
 
@@ -70,7 +70,7 @@ Output: `app/build/outputs/apk/local/debug/app-local-debug.apk`. This debug vari
 
 **Moth Tester.** A separate owner-directed `capture` build (`./gradlew :app:assembleLocalCapture`, package `com.moth.app.capture`) adds an accessibility service that shows an unverified per-app and total reel/short/video/post count over Instagram, YouTube, Facebook, Threads and X. It is a debug-signed test aid, not verified measurement and not a release; every other variant keeps the service disabled. Install, behavior, privacy boundary, evidence and open items: [docs/MOTH_TESTER.md](docs/MOTH_TESTER.md).
 
-[Build, verification, lab setup and artifact instructions](docs/RELEASE.md) include the separate lab APK and unsigned release-build artifact. Production signing material is not present.
+[Build, verification, lab setup and artifact instructions](docs/RELEASE.md) include the separate lab APK and unsigned release-build artifact. Production signing material is not present; the release build signs itself only when `MOTH_RELEASE_*` variables or `signing/release-signing.properties` supply a key ([how](docs/PRODUCTION_READINESS.md#release-procedure-once-17-are-done)).
 
 ## Repository guide
 

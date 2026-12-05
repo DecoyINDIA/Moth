@@ -1,5 +1,7 @@
 # Build and release record
 
+> **Start here for shipping:** [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) lists what blocks a Play release, who has to act on each item, and how to sign a release build.
+
 **Status: delivered local/synthetic engineering test implementation, version 0.1.0. Not ready for public release. M6 remains open.** Local and lab debug APKs are installable test artifacts. The R8/resource-shrunk local artifact is unsigned and cannot serve as a production release.
 
 **Verification for the session UI update**
