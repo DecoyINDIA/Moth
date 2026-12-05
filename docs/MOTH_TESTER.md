@@ -97,17 +97,21 @@ How the pill behaves:
 - **Appears** in Facebook, Threads and X as soon as the app is on screen, starting at 0. In **Instagram and YouTube** it appears only on a reel or Short: after the first swipe in a full-screen vertical pager (see §4, "Surface rule"). It stays off on the home feed, search, profiles and long-video pages. The accessibility service draws it as an accessibility overlay, so it needs no "display over other apps" permission.
 - **Status bar number.** An ongoing, silent notification shows the same total as a number in the status bar icon, with each app's count when expanded. It appears once a watched app has been opened, stays while the service runs, is hidden on the lock screen and opens Moth when tapped. Android 13 and later ask for notification permission when Moth opens; without it the notification is skipped and counting is unaffected. It is separate from the pill, so Hide only hides the pill.
 - **Shows the total** across all watched apps.
-- **Tap** opens a panel with:
-  - each app's own count (for example `Instagram: 12` and `YouTube: 5`)
-  - **Reset count**
-  - **Hide until next visit**
+- **Tap** opens a black card below the pill (MTH-038), in the manner of a system pill's expanded card:
+  - the total, large, labelled as an unverified tester count across all apps since the last reset
+  - a **By app** panel: a segmented bar of each app's share and one row per app with its count and percentage (for example `Instagram 12 · 71%`). Each app keeps its colour from when it first appeared in the tally
+  - **Reset count** and **Hide until next visit**
 
-  Tap again to close the panel.
+  Tap the pill again, or anywhere else, to close it. While the card is open the pill's window is told that a touch landed elsewhere (Android gives no position for another app's touch), only to close the card.
 - **Drag** to move it.
   - It keeps the position you leave it in while the service runs.
   - At the top, it can go up to just below the camera cutout, or to 4 dp from the top edge on a display without a cutout.
   - Left, right and bottom are clamped to 8 dp inside the system bars.
-  - By default it starts **docked in the status bar**: a smaller capsule centred in the status bar band. With a camera hole or notch in the middle of the top edge it sits just right of the camera (just left if there is no room); with a corner camera, where the clock sits beside the camera, or no cutout, it is centred in the band. It keeps that place while an app hides the status bar. Dragging it out turns it back into the full-size floating pill; dropping it near the top snaps it back into the dock.
+  - By default it starts **docked in the status bar** (reworked in MTH-038): a black capsule with a faint ring, centred on a camera hole, waterdrop or notch in the middle of the top edge, or on the screen with a corner camera or none. Where it sits depends on whether the pill's own window reports the status bar as shown:
+    - **reported hidden:** in the status bar band, spanning the camera. The Moth mark is left of the camera, the count right of it, both sides equally wide so the camera is in the exact middle
+    - **reported shown:** just below the status bar (4 dp under the band), so it cannot touch the clock or status icons
+
+    On the owner's OnePlus (Android 17) that report says hidden even while the status bar shows (the system itself reported it shown throughout Instagram, X and Facebook), so there the pill always spans the camera. That is the owner's choice after trying the below-the-bar position. The network icons there start 22 dp right of the camera, so a long count can reach them. Dragging it out turns it back into the full-size floating pill; dropping it near the top snaps it back into the dock.
   - If you chose Left, Center or Right in Moth's floating bar settings instead, it starts at the vertical middle of the screen at that edge.
   - The pill shows a single-colour (light) Moth mark on the dark capsule. The mark is half the capsule height and inset equally from the top, bottom and leading edge.
 - **Reset count** clears every app's count and shows 0.
@@ -225,7 +229,7 @@ Read the log with `adb logcat -d -s MothCalibration` (§8, Shorts capture script
 |---|---|
 | Capture build type and enabling resource | `app/build.gradle.kts` (`capture`); `app/src/capture/res/values/observation_resources.xml` (`moth_observation_service_enabled = true`) |
 | Service glue and state | `app/src/capture/kotlin/com/moth/app/measurement/TesterCalibration.kt` |
-| Floating pill | `app/src/capture/kotlin/com/moth/app/measurement/TesterBar.kt`. It reuses `overlay/CounterPill.kt`; `pillTopLimit` gives the cutout-based top limit |
+| Floating pill | `app/src/capture/kotlin/com/moth/app/measurement/TesterBar.kt`. It reuses `overlay/CounterPill.kt`; `pillTopLimit` gives the cutout-based top limit, `dockedPlacement` and `splitPillWidth` the docked position (MTH-038) |
 | Bridge to the Counter tab | `app/src/main/kotlin/com/moth/app/measurement/LiveTally.kt` |
 | Per-app tallies | `app/src/main/kotlin/com/moth/app/measurement/AppTallies.kt` |
 | Counting rule | `app/src/main/kotlin/com/moth/app/measurement/PagedReelTally.kt` |
@@ -358,7 +362,8 @@ Each committed APK adds about 37 MB to the repository history, so commit one onl
 | MTH-035 | `cfb393e` | Service receives events from views marked not important for accessibility while YouTube is in front (YouTube Shorts sent none before). Surface rule for a pager with travel but no positions, from captured Shorts events. The surface resumes when the person returns to an app they left from a reel pager |
 | MTH-036 | `466bd1f` | Capture build signed with a stable local Moth Tester key kept in the gitignored `signing/` folder; the repository guard rejects tracked signing material |
 | MTH-037 | `c2d092c` | Pill reworked: single-colour light mark, fully rounded capsule with an equal inset around the mark, and a new default start position docked in the status bar beside the camera. Independent review and a phone check are open |
-| MTH-039 | not committed | One-second rule for every watched app: an item counts once it has led its view (the reel on screen, the post at the top) for at least 1 s, by a timer or on leaving. Fast swipes and flings count only the item stopped on, in Instagram, YouTube, Facebook, Threads and X alike. The Shorts surface rule passes on when each earlier swipe came to rest |
+| MTH-038 | not committed | Docked pill no longer sits beside the camera over the status icons: centred on the camera, it spans it in the band when its window reports the status bar hidden and hangs just below the bar otherwise. Black capsule with a faint ring. Tap opens a by-app card with a share bar and per-app counts and percentages |
+| MTH-039 | `06f775d` | One-second rule for every watched app: an item counts once it has led its view (the reel on screen, the post at the top) for at least 1 s, by a timer or on leaving. Fast swipes and flings count only the item stopped on, in Instagram, YouTube, Facebook, Threads and X alike. The Shorts surface rule passes on when each earlier swipe came to rest |
 
 Owner reports that drove these changes:
 
@@ -372,7 +377,7 @@ Owner reports that drove these changes:
 - MTH-034: on a real phone, YouTube Shorts showed no pill, no status bar number and no count.
 - MTH-035: still no pill in YouTube Shorts; after switching Instagram → YouTube → Instagram the pill showed in neither app until both were closed and reopened.
 - MTH-039: continuous scrolling in Instagram counted even without watching, but not in X or Facebook; fast scrolls in X and YouTube did not count; counting started late in YouTube and X. The owner decided that skimming should count nowhere: an item counts after at least 1 second, the same in every app.
-- MTH-038 (reported, not fixed): after MTH-037 on a real phone, the docked pill is not in the middle of the status bar and overlaps other status icons, including the network indicator. Seen in a watched app; the pill's centre was about 61% of the screen width.
+- MTH-038: after MTH-037 on a real phone, the docked pill is not in the middle of the status bar and overlaps other status icons, including the network indicator. Seen in a watched app; the pill's centre was about 61% of the screen width. The owner asked for the look of a system pill (a live sports pill centred on the camera, logos left, time right, opening a stats card), on every phone from Android 14.
 - MTH-029:
   - no counter card or accessibility option was visible after a fresh install
   - the app had too many unnecessary options for "counting the reel, comparing, making a leaderboard, and comparing it with friends"
@@ -388,8 +393,7 @@ Owner decisions and actions pending after MTH-035 and MTH-036 (5 December 2026).
 - Capture Instagram Reels events, and the Instagram ↔ YouTube switch, on a phone: the MTH-035 resume rule is tested for Instagram only with a synthetic pager.
 - Capture real Instagram, YouTube Shorts, Facebook, Threads and X structural events on a physical phone (`adb logcat -d -s MothCalibration`). Check the MTH-031 rule against them, especially the 3-item leap limit, feed counting and the burst-timing fallback.
 - Confirm the drag limit and pill placement on a phone with a real camera cutout.
-- **MTH-038, open:** the MTH-037 docked pill sits right of centre and covers the network indicator and other status icons on the owner's phone. Cause not yet found. Until it is fixed, dragging the pill down out of the status bar, or choosing Center in Settings, avoids the overlap.
-- Check the MTH-037 docked pill on a phone: beside a centred camera hole, with a corner hole (it should centre so the clock stays visible), with a notch, in full-screen video, and that dragging out and dropping back near the top docks it again. Network speed beside the count is an idea only, not built.
+- **MTH-038 follow-ups:** the owner saw the camera-spanning pill positioned correctly on their OnePlus; not yet checked: whether it floats over the notification shade or lock screen (an accessibility overlay draws above both), a count wide enough to reach the network icons, a corner hole, a notch, full-screen video, other brands' status bars, and Android 14 or 15. Dragging the pill down, or choosing Center in Settings, avoids any overlap. Network speed beside the count is an idea only, not built.
 - Known gaps in the MTH-031 rule, accepted as non-blocking in review:
   - Two lists of the same class whose events interleave take the leading item from each other, so neither counts while they alternate faster than once a second (MTH-039; before, they could add up to 3 per switch).
   - A reopened list's first item counts only on its first forward scroll, so leaving without scrolling misses it.

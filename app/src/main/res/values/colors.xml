@@ -11,6 +11,10 @@
     <color name="moth_brand_pomelo">#CE8672</color>
     <color name="moth_brand_spruce">#252921</color>
     <color name="moth_window_background">@color/moth_brand_pomelo</color>
+    <!-- The docked counter pill: black like the camera it spans, with a faint ring against dark backgrounds. -->
+    <color name="moth_pill_island">#000000</color>
+    <color name="moth_pill_island_ring">#33FFFFFF</color>
+    <color name="moth_pill_card_panel">#1C1C1E</color>
     <item type="drawable" name="moth_launch_logo">@drawable/moth_brand_horizontal_light</item>
     <bool name="moth_window_light_status_bar">true</bool>
 </resources>

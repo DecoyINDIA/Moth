@@ -195,7 +195,7 @@ internal object TesterCalibration {
         }
         if (hiddenByUser) return
         val pill = bar ?: TesterBar(host, ::reset, { hiddenByUser = true; bar?.hide() }).also { bar = it }
-        if (counted || switched || !pill.isShowing) pill.show(counts.total, breakdown(host, counts))
+        if (counted || switched || !pill.isShowing) pill.show(counts.total, shares(host, counts))
     }
 
     /**
@@ -215,7 +215,7 @@ internal object TesterCalibration {
             Log.i(TAG, "TALLY total=${counts.total} ${counts.counts()} after 1 s on screen")
             LiveTally.publish(counts.counts())
             showNotification(host, counts)
-            bar?.takeIf { it.isShowing }?.show(counts.total, breakdown(host, counts))
+            bar?.takeIf { it.isShowing }?.show(counts.total, shares(host, counts))
         }
         scheduleLeadCheck()
     }
@@ -233,7 +233,7 @@ internal object TesterCalibration {
         handler.removeCallbacks(leadCheck)
         LiveTally.publish(counts.counts())
         val host = service ?: return
-        bar?.takeIf { it.isShowing }?.show(0, breakdown(host, counts))
+        bar?.takeIf { it.isShowing }?.show(0, shares(host, counts))
         if (underThirteen(host)) notification?.hide() else showNotification(host, counts)
     }
 
@@ -298,6 +298,9 @@ internal object TesterCalibration {
             host.getString(R.string.tester_app_count, label(host, app), format.format(count))
         }
     }
+
+    private fun shares(host: AccessibilityService, counts: AppTallies) =
+        counts.counts().map { (app, count) -> AppShare(label(host, app), count) }
 
     private fun label(host: AccessibilityService, packageName: String) = host.getString(
         when (packageName) {

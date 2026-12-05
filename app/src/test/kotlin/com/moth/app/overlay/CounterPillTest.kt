@@ -29,15 +29,45 @@ class CounterPillTest {
         assertEquals(0, pillGeometry(statusBarHeight = 18, density = 1f).top)
     }
 
-    @Test fun `the docked pill sits right of a centred camera, left of it without room, centred otherwise`() {
-        // Centre punch hole: just right of it.
-        assertEquals(556, dockedPillLeft(cutoutLeft = 500, cutoutRight = 540, left = 8, right = 1072, width = 120, gap = 16))
-        // Centred camera with no room on the right (a very wide pill): just left of it.
-        assertEquals(8, dockedPillLeft(cutoutLeft = 500, cutoutRight = 580, left = 8, right = 1072, width = 500, gap = 16))
-        // Corner hole: the clock is beside it, so the pill is centred.
-        assertEquals(480, dockedPillLeft(cutoutLeft = 0, cutoutRight = 136, left = 0, right = 1080, width = 120, gap = 16))
-        // No top cutout: centred.
-        assertEquals(480, dockedPillLeft(cutoutLeft = 0, cutoutRight = 0, left = 0, right = 1080, width = 120, gap = 16))
+    @Test fun `with the status bar shown the docked pill hangs below it, centred on the camera, never beside it`() {
+        // MTH-038, the owner's phone: 1440 px wide, camera hole at 682-758, network icons from 847. The MTH-037 rule
+        // put the pill just right of the camera, over those icons; reported shown, it now stays out of the band.
+        assertEquals(DockedPlacement(centre = 720, inBand = false, cameraGap = 0),
+            dockedPlacement(screenWidth = 1440, statusBarShown = true, cutoutLeft = 682, cutoutRight = 758, clearance = 16))
+        // Corner hole or none: centred on the screen.
+        assertEquals(DockedPlacement(centre = 540, inBand = false, cameraGap = 0),
+            dockedPlacement(screenWidth = 1080, statusBarShown = true, cutoutLeft = 0, cutoutRight = 136, clearance = 16))
+        assertEquals(DockedPlacement(centre = 540, inBand = false, cameraGap = 0),
+            dockedPlacement(screenWidth = 1080, statusBarShown = true, cutoutLeft = 0, cutoutRight = 0, clearance = 16))
+    }
+
+    @Test fun `with the status bar hidden the docked pill spans a centred camera in the empty band`() {
+        // The camera is kept clear in the middle of the pill: its width plus the clearance on both sides.
+        assertEquals(DockedPlacement(centre = 720, inBand = true, cameraGap = 108),
+            dockedPlacement(screenWidth = 1440, statusBarShown = false, cutoutLeft = 682, cutoutRight = 758, clearance = 16))
+        // A wide centred notch is spanned the same way.
+        assertEquals(DockedPlacement(centre = 540, inBand = true, cameraGap = 432),
+            dockedPlacement(screenWidth = 1080, statusBarShown = false, cutoutLeft = 340, cutoutRight = 740, clearance = 16))
+        // A camera slightly off the middle (within an eighth of the width) is still the one spanned.
+        assertEquals(DockedPlacement(centre = 600, inBand = true, cameraGap = 72),
+            dockedPlacement(screenWidth = 1080, statusBarShown = false, cutoutLeft = 580, cutoutRight = 620, clearance = 16))
+        // Corner hole or none: nothing to span, the pill is centred on the screen.
+        assertEquals(DockedPlacement(centre = 540, inBand = true, cameraGap = 0),
+            dockedPlacement(screenWidth = 1080, statusBarShown = false, cutoutLeft = 944, cutoutRight = 1080, clearance = 16))
+        assertEquals(DockedPlacement(centre = 540, inBand = true, cameraGap = 0),
+            dockedPlacement(screenWidth = 1080, statusBarShown = false, cutoutLeft = 0, cutoutRight = 0, clearance = 16))
+    }
+
+    @Test fun `the spanning pill has equal sides so the camera is in its exact middle, and stays on screen`() {
+        assertEquals(2 * 48 + 108, splitPillWidth(markSide = 30, textSide = 48, cameraGap = 108))
+        assertEquals(2 * 30 + 108, splitPillWidth(markSide = 30, textSide = 20, cameraGap = 108))
+        // Centred on the camera: the pill's middle is the camera's middle.
+        val width = splitPillWidth(markSide = 30, textSide = 48, cameraGap = 108)
+        assertEquals(720, centredLeft(centre = 720, width = width, screenWidth = 1440) + width / 2)
+        // Never off either edge, even for a view wider than the room on one side.
+        assertEquals(0, centredLeft(centre = 100, width = 400, screenWidth = 1080))
+        assertEquals(680, centredLeft(centre = 1000, width = 400, screenWidth = 1080))
+        assertEquals(0, centredLeft(centre = 540, width = 1200, screenWidth = 1080))
     }
 
     @Test fun `the pulse fires on crossings and not on repeated frames or first display`() {

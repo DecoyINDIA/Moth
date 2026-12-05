@@ -9,4 +9,17 @@
     <string name="tester_notification_channel">Moth Tester count</string>
     <string name="tester_notification_title">Moth Tester: %1$s</string>
     <string name="tester_app_count">%1$s: %2$s</string>
+    <string name="tester_card_caption">reels, Shorts and posts</string>
+    <string name="tester_card_note">Unverified tester count, all apps, since the last reset</string>
+    <string name="tester_card_by_app">By app</string>
+    <string name="tester_card_empty">Nothing counted yet</string>
+    <string name="tester_card_share">%1$s · %2$d%%</string>
+    <!-- Segment colours of the by-app bar, from the Moth palette, in the order apps first appear in the tally. -->
+    <array name="tester_card_app_colors">
+        <item>#CE8672</item>
+        <item>#D9C9E8</item>
+        <item>#A9C4A0</item>
+        <item>#E8C872</item>
+        <item>#8FB4D9</item>
+    </array>
 </resources>
