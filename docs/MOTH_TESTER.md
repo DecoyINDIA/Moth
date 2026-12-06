@@ -365,6 +365,7 @@ Each committed APK adds about 37 MB to the repository history, so commit one onl
 | MTH-039 | `06f775d` | One-second rule for every watched app: an item counts once it has led its view (the reel on screen, the post at the top) for at least 1 s, by a timer or on leaving. Fast swipes and flings count only the item stopped on, in Instagram, YouTube, Facebook, Threads and X alike. The Shorts surface rule passes on when each earlier swipe came to rest |
 | MTH-040 | `22c6f82` | Simplified Moth palette replacing lilac with soft pomelo across UI, pill pulse and brand vectors |
 | MTH-041 | `0b47758`, APK `daafa23` | Light theme is now the default on fresh install (`MothTheme.LIGHT`). Refreshed `dist/Moth-Tester.apk` with the Moth Tester key (`bf5b38a0…bf86d27`), including MTH-035–MTH-041 |
+| MTH-043 | `88faf72`, APK `f84321b` | The counter code moves to `app/src/counter`, shared with the release build. Turning the counter on now shows the "How Moth counts" disclosure first; counts read "estimated" instead of "unverified tester count"; onboarding and About say "Early access". Refreshed `dist/Moth-Tester.apk` from `5f1086e` with the same Moth Tester key (`bf5b38a0…bf86d27`), so it installs over the MTH-041 copy without an uninstall. SHA-256 `6b9ebfa1…bfcda5` |
 
 Owner reports that drove these changes:
 
@@ -387,7 +388,7 @@ Owner reports that drove these changes:
 
 Owner decisions and actions pending after MTH-035 and MTH-036 (5 December 2026). Nothing here is done unless a ledger row says so.
 
-- **Distributed APK refreshed (`daafa23` from `0b47758`, owner-requested on 5 December 2026):** `dist/Moth-Tester.apk` now carries the Moth Tester key (`bf5b38a0…bf86d27`) and includes MTH-035–MTH-041.
+- **Distributed APK refreshed (`f84321b` from `5f1086e`, owner-requested on 6 December 2026):** `dist/Moth-Tester.apk` carries the Moth Tester key (`bf5b38a0…bf86d27`) and includes MTH-035–MTH-043. It installs over the `daafa23` copy without an uninstall.
 - **Back up the `signing/` folder** (§9): the key exists only on the machine that generated it, with no copy elsewhere. Losing it means a new key and another uninstall on every phone. The owner makes the backup; the agent does not copy it anywhere.
 - **One uninstall on each phone** before the first build signed with the Moth Tester key (§9). That clears Moth's saved settings, including the 13 or older answer, and the in-memory counts. Updates install over it afterwards.
 - Capture Instagram Reels events, and the Instagram ↔ YouTube switch, on a phone: the MTH-035 resume rule is tested for Instagram only with a synthetic pager.
