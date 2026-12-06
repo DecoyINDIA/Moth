@@ -2,6 +2,8 @@
 <resources>
     <bool name="moth_observation_service_enabled">false</bool>
     <string name="observation_service_description">No feed detector is approved in this build. Moth keeps observation disabled. A future supported detector would use limited interface structure, without reading feed text, messages or media.</string>
+    <string name="observation_service_summary">Keeps the observation off in this build.</string>
+    <string name="observation_service_intro">Moth keeps this off in this build. Nothing here reads feeds, text, messages or media.</string>
     <string name="observation_bar_label">Moth · measured feed</string>
     <string name="observation_bar_time">%1$s min</string>
     <plurals name="observation_bar_exposures">

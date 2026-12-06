@@ -104,9 +104,13 @@ internal fun OnboardingScreen(state: MothUiState, onAction: (MothAction) -> Unit
                     }
                     else -> {
                         PageHeading(stringResource(R.string.access_title), stringResource(R.string.access_body))
-                        if (state.permissions.testerAvailable) TesterCounterSetup(state.permissions.testerOn, onAction)
-                        else PermissionEducation(state, onAction)
-                        MothPrimaryButton(stringResource(R.string.begin_local), { onAction(MothAction.CompleteOnboarding) })
+                        if (state.permissions.testerAvailable) {
+                            // One screen at a time, chosen from the phone's real state; each has its own way on or out.
+                            CounterSetupStep(state, onboarding = true, onAction = onAction, onSkipSetup = { onAction(MothAction.CompleteOnboarding) })
+                        } else {
+                            PermissionEducation(state, onAction)
+                            MothPrimaryButton(stringResource(R.string.begin_local), { onAction(MothAction.CompleteOnboarding) })
+                        }
                     }
                 }
             }

@@ -17,6 +17,7 @@ import android.view.accessibility.AccessibilityEvent
 import com.moth.app.MainActivity
 import com.moth.app.MothApplication
 import com.moth.app.R
+import com.moth.app.SetupRun
 import com.moth.app.ui.AgeBand
 import com.moth.core.FeedId
 import java.text.NumberFormat
@@ -93,10 +94,25 @@ internal object TesterCalibration {
             else @Suppress("DEPRECATION") service.registerReceiver(it, filter)
         }
         Log.i(TAG, "capture started for $watched: structure only, tally is unverified")
+        SetupRun.counterRunning = true
+        bringMothBack(service)
         return true
     }
 
+    /**
+     * Guided setup sent the person to accessibility settings a moment ago, so show Moth again now that the counter is on.
+     * Only then: a service starting after a reboot, an update or a manual switch never opens Moth. If Android refuses
+     * the start, nothing else changes and the person comes back with Back, as before.
+     */
+    private fun bringMothBack(service: AccessibilityService) {
+        if (!SetupRun.consumeBringBack()) return
+        try {
+            service.startActivity(Intent(service, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
+        } catch (_: RuntimeException) { Log.i(TAG, "could not bring Moth to the front") }
+    }
+
     fun stop() {
+        SetupRun.counterRunning = false
         handler.removeCallbacks(leadCheck)
         leave(forget = true)
         bar?.hide(); bar = null

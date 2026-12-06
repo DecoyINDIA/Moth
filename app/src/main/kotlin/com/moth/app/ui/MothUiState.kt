@@ -91,6 +91,24 @@ data class MothPermissionsUi(
     val testerAvailable: Boolean = false,
     /** The tester's accessibility service is switched on in Android's accessibility settings. */
     val testerOn: Boolean = false,
+    /** The service has configured itself in this process. Switched on but not running means Android stopped it. */
+    val running: Boolean = testerOn,
+    /** False while a switched-on service may still be starting. */
+    val graceOver: Boolean = true,
+    /** Android 13+ and not installed from the Play Store: Android probably refuses the switch the first time. */
+    val restrictedLikely: Boolean = false,
+    /** Android 13+ asks for notification permission before the status bar number can show. */
+    val notificationsApplies: Boolean = false,
+    val notificationsAllowed: Boolean = true,
+    /** Android has stopped showing the notification prompt, so only Android's settings can allow it now. */
+    val notificationPromptBlocked: Boolean = false,
+    /** Android's battery optimization is off for Moth. Defaults to true so builds without the counter show no step. */
+    val batteryUnrestricted: Boolean = true,
+    /** Samsung words its settings differently ("Installed apps" rather than "Downloaded apps"). */
+    val samsung: Boolean = false,
+    /** Watched apps installed on this phone, for the Try it screen. */
+    val watchedInstalled: List<String> = emptyList(),
+    val setup: SetupProgress = SetupProgress(),
 )
 
 data class MothComparisonUi(
@@ -136,6 +154,21 @@ sealed interface MothAction {
     data class OpenPermissionSettings(val kind: PermissionKind) : MothAction
     data object RefreshPermissions : MothAction
     data object OpenAccessibilitySettings : MothAction
+    // Guided setup (MTH-045). The Activity builds every Android intent; none of these reaches the view model.
+    data object AgreeCounterDisclosure : MothAction
+    /** Opens accessibility settings from setup, highlighting Moth's row where Android allows it. */
+    data object TurnOnCounter : MothAction
+    data object OpenAppInfo : MothAction
+    /** Android did not refuse, or the person wants to skip App info: go on to the switch. */
+    data object SkipAllowOnce : MothAction
+    /** Android refused although Moth did not expect it: show how to allow restricted settings. */
+    data object ShowAllowOnce : MothAction
+    data object ContinueCounterOn : MothAction
+    data object RequestNotifications : MothAction
+    data object SkipStatusBar : MothAction
+    data object RequestBatteryUnrestricted : MothAction
+    data object SkipBattery : MothAction
+    data class OpenWatchedApp(val packageName: String) : MothAction
     /** Clears the unverified tester counts. */
     data object ResetTally : MothAction
     data class SetOverlayTime(val value: Boolean) : MothAction

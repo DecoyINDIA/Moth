@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Package visibility (API 30+) for the Try it step, which opens the five apps the counter watches. No permission. -->
+    <queries>
+        <package android:name="com.instagram.android" />
+        <package android:name="com.google.android.youtube" />
+        <package android:name="com.facebook.katana" />
+        <package android:name="com.instagram.barcelona" />
+        <package android:name="com.twitter.android" />
+    </queries>
     <application
         android:name=".MothApplication"
         android:allowBackup="false"

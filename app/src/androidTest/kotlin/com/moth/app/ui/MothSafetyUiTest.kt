@@ -169,18 +169,30 @@ class MothSafetyUiTest {
         compose.runOnIdle { assertEquals(listOf(MothAction.ResetTally), actions) }
     }
 
-    @Test fun testerCounterOffOffersAccessibilitySettingsFirst() {
+    @Test fun testerCounterOffShowsTheDisclosureBeforeAnySettingsAction() {
         val actions = mutableListOf<MothAction>()
         compose.setContent { MothApp(configured.copy(permissions = MothPermissionsUi(testerAvailable = true)), actions::add) }
-        compose.onNodeWithText(text(R.string.tester_counter_off_title)).assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.tester_open_accessibility)).performScrollTo().performClick()
-        // The prominent disclosure comes first; declining opens nothing.
+        // The prominent disclosure is the first thing; nothing has opened a settings page yet.
         compose.onNodeWithText(text(R.string.counter_disclosure_title)).assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.counter_disclosure_decline)).performClick()
         compose.runOnIdle { assertTrue(actions.isEmpty()) }
-        compose.onNodeWithText(text(R.string.tester_open_accessibility)).performScrollTo().performClick()
-        compose.onNodeWithText(text(R.string.counter_disclosure_agree)).performClick()
-        compose.runOnIdle { assertEquals(listOf(MothAction.OpenAccessibilitySettings), actions) }
+        compose.onNodeWithText(text(R.string.counter_disclosure_agree)).performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(listOf(MothAction.AgreeCounterDisclosure), actions) }
+    }
+
+    @Test fun testerCounterOffAfterTheDisclosureOffersTurnItOn() {
+        val actions = mutableListOf<MothAction>()
+        val agreed = MothPermissionsUi(testerAvailable = true, setup = SetupProgress(disclosureAgreed = true))
+        compose.setContent { MothApp(configured.copy(permissions = agreed), actions::add) }
+        compose.onNodeWithText(text(R.string.setup_turn_on_title)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.setup_open_settings)).performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(listOf(MothAction.TurnOnCounter), actions) }
+    }
+
+    @Test fun testerSwitchedOnButNotRunningShowsTheStoppedCard() {
+        val actions = mutableListOf<MothAction>()
+        val stopped = MothPermissionsUi(testerAvailable = true, testerOn = true, running = false, graceOver = true)
+        compose.setContent { MothApp(configured.copy(permissions = stopped), actions::add) }
+        compose.onNodeWithText(text(R.string.setup_stopped_title)).assertIsDisplayed()
     }
 
     @Test fun deletingLocalDataRequiresConfirmationAndEmitsOnlyAfterConfirming() {

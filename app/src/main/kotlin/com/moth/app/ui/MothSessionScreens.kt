@@ -37,33 +37,19 @@ import com.moth.app.R
 import java.text.NumberFormat
 
 /**
- * Builds with the counter: explains it and opens Android's accessibility settings. Turning it on always passes
- * through the prominent disclosure first, with an affirmative choice, as Google Play requires for a
- * non-accessibility-tool service. Turning it off goes straight to settings.
+ * Builds with the counter, counter running: says what it does and opens Android's accessibility list to turn it off.
+ * Turning it on is guided setup (see [CounterSetupStep]), which always passes through the prominent disclosure first,
+ * with an affirmative choice, as Google Play requires for a non-accessibility-tool service.
  */
 @Composable
-internal fun TesterCounterSetup(on: Boolean, onAction: (MothAction) -> Unit) {
-    var disclosing by rememberSaveable { mutableStateOf(false) }
+internal fun TesterCounterSetup(onAction: (MothAction) -> Unit) {
     val appName = stringResource(R.string.app_name)
     MothNotice(
-        stringResource(if (on) R.string.tester_counter_on_title else R.string.tester_counter_off_title),
-        stringResource(if (on) R.string.tester_counter_on_body else R.string.tester_counter_off_body, appName),
+        stringResource(R.string.tester_counter_on_title),
+        stringResource(R.string.tester_counter_on_body, appName),
         Glyph.ACCESSIBILITY,
-        emphasized = !on,
     )
-    if (on) MothSecondaryButton(stringResource(R.string.tester_open_accessibility), { onAction(MothAction.OpenAccessibilitySettings) })
-    else MothPrimaryButton(stringResource(R.string.tester_open_accessibility), { disclosing = true })
-    if (disclosing) AlertDialog(
-        onDismissRequest = { disclosing = false },
-        title = { Text(stringResource(R.string.counter_disclosure_title)) },
-        text = { Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) { Text(stringResource(R.string.counter_disclosure_body)) } },
-        confirmButton = {
-            TextButton(onClick = { disclosing = false; onAction(MothAction.OpenAccessibilitySettings) }) {
-                Text(stringResource(R.string.counter_disclosure_agree))
-            }
-        },
-        dismissButton = { TextButton(onClick = { disclosing = false }) { Text(stringResource(R.string.counter_disclosure_decline)) } },
-    )
+    MothSecondaryButton(stringResource(R.string.tester_open_accessibility), { onAction(MothAction.OpenAccessibilitySettings) })
 }
 
 /** The Counter tab: the unverified reel and Shorts count, per app and in total, and the counter's switch. */
@@ -83,7 +69,11 @@ internal fun TodayScreen(state: MothUiState, onAction: (MothAction) -> Unit, nav
             MothNotice(stringResource(R.string.age_needed_title), stringResource(R.string.age_needed_body), Glyph.PRIVACY)
             MothSecondaryButton(stringResource(R.string.age_answer), { navigate(MothRoute.PROFILE) })
         }
-        if (tester && !state.permissions.testerOn) TesterCounterSetup(false, onAction)
+        // At most one setup card, chosen by the same function as first-run setup: the counter is off or stopped, or an
+        // optional step (status bar number, battery) was skipped or is still open.
+        if (tester && state.preferences.ageBand == AgeBand.AGE_13_PLUS && counterSetupPending(state)) {
+            CounterSetupStep(state, onboarding = false, onAction = onAction, onSkipSetup = {})
+        }
         if (tester) CounterPanel(state.tally, onAction)
         else MothNotice(stringResource(R.string.counter_unavailable_title), stringResource(R.string.counter_unavailable_body), Glyph.FEEDS)
         Column {
@@ -92,7 +82,7 @@ internal fun TodayScreen(state: MothUiState, onAction: (MothAction) -> Unit, nav
             MothRow(stringResource(R.string.compare_tab), stringResource(R.string.city_disabled_title), Glyph.CITY) { navigate(MothRoute.CITY) }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
-        if (tester && state.permissions.testerOn) TesterCounterSetup(true, onAction)
+        if (tester && state.permissions.testerOn && state.permissions.running) TesterCounterSetup(onAction)
     }
 }
 

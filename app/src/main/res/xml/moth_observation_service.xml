@@ -8,4 +8,7 @@
     android:canTakeScreenshot="false"
     android:isAccessibilityTool="false"
     tools:targetApi="31"
-    android:description="@string/observation_service_description" />
+    android:description="@string/observation_service_description"
+    android:summary="@string/observation_service_summary"
+    android:intro="@string/observation_service_intro"
+    tools:ignore="UnusedAttribute" />

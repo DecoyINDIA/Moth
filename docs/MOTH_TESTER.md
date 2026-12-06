@@ -99,7 +99,7 @@ When any accessibility service is switched on, Android may add its own floating 
 How the pill behaves:
 
 - **Appears** in Facebook, Threads and X as soon as the app is on screen, starting at 0. In **Instagram and YouTube** it appears only on a reel or Short: after the first swipe in a full-screen vertical pager (see §4, "Surface rule"). It stays off on the home feed, search, profiles and long-video pages. The accessibility service draws it as an accessibility overlay, so it needs no "display over other apps" permission.
-- **Status bar number.** An ongoing, silent notification shows the same total as a number in the status bar icon, with each app's count when expanded. It appears once a watched app has been opened, stays while the service runs, is hidden on the lock screen and opens Moth when tapped. Android 13 and later ask for notification permission when Moth opens; without it the notification is skipped and counting is unaffected. It is separate from the pill, so Hide only hides the pill.
+- **Status bar number.** An ongoing, silent notification shows the same total as a number in the status bar icon, with each app's count when expanded. It appears once a watched app has been opened, stays while the service runs, is hidden on the lock screen and opens Moth when tapped. On Android 13 and later, guided setup asks for notification permission on its own screen ("Show the total in the status bar?"), not when Moth opens; without it the notification is skipped and counting is unaffected. It is separate from the pill, so Hide only hides the pill.
 - **Shows the total** across all watched apps.
 - **Tap** opens a black card below the pill (MTH-038), in the manner of a system pill's expanded card:
   - the total, large, labelled as an unverified tester count across all apps since the last reset
@@ -231,14 +231,14 @@ Read the log with `adb logcat -d -s MothCalibration` (§8, Shorts capture script
 
 | Piece | Location |
 |---|---|
-| Counter source set and enabling resource (MTH-043) | `app/src/counter/`, wired into exactly the `capture` and `release` build types by `sourceSets` in `app/build.gradle.kts`; `app/src/counter/res/values/counter_resources.xml` (`moth_observation_service_enabled = true`). `app/src/capture` keeps only the "Moth Tester" label and its POST_NOTIFICATIONS manifest; `app/src/release/AndroidManifest.xml` adds the same permission |
+| Counter source set and enabling resource (MTH-043) | `app/src/counter/`, wired into exactly the `capture` and `release` build types by `sourceSets` in `app/build.gradle.kts`; `app/src/counter/res/values/counter_resources.xml` (`moth_observation_service_enabled = true`). `app/src/capture` keeps only the "Moth Tester" label and its POST_NOTIFICATIONS and REQUEST_IGNORE_BATTERY_OPTIMIZATIONS manifest (MTH-045: setup asks Android once to leave the counter running); `app/src/release/AndroidManifest.xml` adds the same two permissions |
 | Service glue and state | `app/src/counter/kotlin/com/moth/app/measurement/TesterCalibration.kt` |
 | Floating pill | `app/src/counter/kotlin/com/moth/app/measurement/TesterBar.kt`. It reuses `overlay/CounterPill.kt`; `pillTopLimit` gives the cutout-based top limit, `dockedPlacement` and `splitPillWidth` the docked position (MTH-038) |
 | Bridge to the Counter tab | `app/src/main/kotlin/com/moth/app/measurement/LiveTally.kt` |
 | Per-app tallies | `app/src/main/kotlin/com/moth/app/measurement/AppTallies.kt` |
 | Counting rule | `app/src/main/kotlin/com/moth/app/measurement/PagedReelTally.kt` |
 | Counter tab and setup card | `ui/MothSessionScreens.kt` (`TodayScreen`, `CounterPanel`, `TesterCounterSetup`) |
-| Accessibility button | `MainActivity.kt` (`openAccessibilitySettings`, `observationServiceOn`); `ui/MothSetupScreens.kt`; `ui/MothUiState.kt` (`MothPermissionsUi.testerAvailable/testerOn`, `MothAction.OpenAccessibilitySettings`, `MothAction.ResetTally`) |
+| Accessibility button and guided setup (MTH-045) | `MainActivity.kt` (`openAccessibilitySettings`, `openAccessibilityFromSetup`, `observationServiceOn`, `refreshPermissions`); `SetupRun.kt`; `ui/SetupFlow.kt` (`nextSetupStep`); `ui/MothCounterSetupScreens.kt`; `ui/MothSetupScreens.kt`; `ui/MothUiState.kt` (`MothPermissionsUi`, setup `MothAction`s); the full design and device record are in [SETUP_JOURNEY.md](SETUP_JOURNEY.md) |
 | Strings | `app/src/main/res/values/strings.xml` (`tester_*`, `counter_*`, `app_instagram`, `app_youtube`, `app_facebook`, `app_x`) and the capture resources above |
 | Tests | JVM: `PagedReelTallyTest` (26) and `AppTalliesTest` (6) under `app/src/test/kotlin/com/moth/app/measurement/`. Compose: `MothSafetyUiTest` checks the Counter tab's total, per-app rows, Reset and the setup card with a synthetic tally |
 
