@@ -34,6 +34,12 @@ android {
                 storePassword = testerSigning.getProperty("storePassword")
                 keyAlias = testerSigning.getProperty("keyAlias")
                 keyPassword = testerSigning.getProperty("keyPassword")
+                // minSdk 30 makes AGP emit a v2-only signature. Some sideload installers (third-party APK
+                // installers, older file managers) still verify the v1 JAR signature and reject a v2-only APK
+                // with a bare "App not installed". Sign with every scheme so any installer accepts the tester.
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
     }
@@ -109,6 +115,12 @@ android {
 // config, so it never gets a release variant.
 androidComponents {
     beforeVariants(selector().withFlavor("environment" to "lab").withBuildType("release")) { it.enable = false }
+    // The sideloaded tester stores native libraries compressed (android:extractNativeLibs="true"). Uncompressed,
+    // page-aligned libraries are fine for the system installer, but installers that copy or repackage the APK can
+    // break the alignment and fail. Compressing also shrinks the download. Release and debug keep the default.
+    onVariants(selector().withBuildType("capture")) { variant ->
+        variant.packaging.jniLibs.useLegacyPackaging.set(true)
+    }
 }
 
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }

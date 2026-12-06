@@ -333,6 +333,7 @@ Each committed APK adds about 37 MB to the repository history, so commit one onl
 
 | Symptom | Likely cause and action |
 |---|---|
+| "App not installed" (Samsung My Files and other installers show no reason) | Usually a key clash: a Moth Tester signed with an older debug key is still on the phone, and Android refuses an update signed with a different key (§9, one-time migration). Uninstall Moth Tester (Settings → Apps → Moth Tester → Uninstall; check every user profile and Secure Folder), then install again. Before MTH-044 the APK also had only a v2 signature and uncompressed native libraries, which some third-party installers reject; since MTH-044 the tester is signed v1+v2+v3 and its native libraries are compressed |
 | No "Turn on the reel counter" card | An older APK was installed. Delete old downloads, uninstall Moth Tester, then install the file just downloaded. The card shows only while the service is off; when it is on, the Counter tab shows "Reel counter is on" at the bottom |
 | No pill and no count after an update | The service is under "Crashed services". Turn Moth Tester off and on in accessibility settings. If the log has no `capture started` line since the install, the service is not running |
 | No pill, no status bar number and no count in any watched app | Counting is closed: the log shows `counting off: settings not loaded or 13 or older not confirmed`. Confirm 13 or older in Settings → Age. Since MTH-033 an earlier "Prefer not to say" answer no longer counts |
