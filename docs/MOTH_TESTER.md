@@ -76,6 +76,10 @@ A friends leaderboard is **not** built. It needs accounts and a server, and AGEN
 
 ## 2. Install and set up
 
+> **Read [SETUP_JOURNEY.md](SETUP_JOURNEY.md) first if you are sharing the tester.** It has the full field report (Samsung S21 FE, India) and every block a sideloading user can meet. In short, two Android blocks are expected because the tester uses an accessibility service, and neither is a bug:
+> - **Before install:** Google Play Protect may block it ("App blocked to protect your device"). Samsung's own installer shows this only as "App not installed". Turn off Play Store → Play Protect → settings → "Scan apps with Play Protect", install, then turn it back on.
+> - **After install:** the service is greyed out as "Controlled by restricted setting". Allow it in App info → ⋮ → **Allow restricted settings** (step 4 below).
+
 1. Download the APK from `https://github.com/DecoyINDIA/Moth/raw/main/dist/Moth-Tester.apk` and open it on the phone. Android will ask you to allow installs from the browser or file manager.
    - If you downloaded an earlier copy, delete it first. Browsers may save a new download as `Moth-Tester (1).apk` and leave the old file under the original name.
 2. Open Moth Tester and finish the two setup steps. Both the second step and the **Counter** tab show the card "Turn on the reel counter". Its **Open accessibility settings** button opens Android's accessibility settings directly.
