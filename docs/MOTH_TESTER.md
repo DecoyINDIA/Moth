@@ -227,9 +227,9 @@ Read the log with `adb logcat -d -s MothCalibration` (§8, Shorts capture script
 
 | Piece | Location |
 |---|---|
-| Capture build type and enabling resource | `app/build.gradle.kts` (`capture`); `app/src/capture/res/values/observation_resources.xml` (`moth_observation_service_enabled = true`) |
-| Service glue and state | `app/src/capture/kotlin/com/moth/app/measurement/TesterCalibration.kt` |
-| Floating pill | `app/src/capture/kotlin/com/moth/app/measurement/TesterBar.kt`. It reuses `overlay/CounterPill.kt`; `pillTopLimit` gives the cutout-based top limit, `dockedPlacement` and `splitPillWidth` the docked position (MTH-038) |
+| Counter source set and enabling resource (MTH-043) | `app/src/counter/`, wired into exactly the `capture` and `release` build types by `sourceSets` in `app/build.gradle.kts`; `app/src/counter/res/values/counter_resources.xml` (`moth_observation_service_enabled = true`). `app/src/capture` keeps only the "Moth Tester" label and its POST_NOTIFICATIONS manifest; `app/src/release/AndroidManifest.xml` adds the same permission |
+| Service glue and state | `app/src/counter/kotlin/com/moth/app/measurement/TesterCalibration.kt` |
+| Floating pill | `app/src/counter/kotlin/com/moth/app/measurement/TesterBar.kt`. It reuses `overlay/CounterPill.kt`; `pillTopLimit` gives the cutout-based top limit, `dockedPlacement` and `splitPillWidth` the docked position (MTH-038) |
 | Bridge to the Counter tab | `app/src/main/kotlin/com/moth/app/measurement/LiveTally.kt` |
 | Per-app tallies | `app/src/main/kotlin/com/moth/app/measurement/AppTallies.kt` |
 | Counting rule | `app/src/main/kotlin/com/moth/app/measurement/PagedReelTally.kt` |
@@ -240,8 +240,8 @@ Read the log with `adb logcat -d -s MothCalibration` (§8, Shorts capture script
 
 Guards that keep the tester from leaking into other variants:
 
-- `scripts/check_repository.py` permits the enabling resource only under `app/src/capture`. It fails if any other source set turns the service on.
-- The `debug` and `release` build types ship the stub in `main`, and the service stays manifest-disabled. There `testerAvailable` is `false`, so the setup card, the counts and the accessibility-settings interception never appear. The Counter tab shows that counting is not available.
+- `scripts/check_repository.py` permits the enabling resource only under `app/src/counter`. It fails if any other source set turns the service on, or if the counter source set feeds any build type other than `capture` and `release`.
+- Since MTH-043 the `release` build counts too, behind the "How Moth counts" prominent disclosure; R8 strips the `MothCalibration` info logs there. The `debug` build type ships the stub in `src/debug`, and the service stays manifest-disabled. There `testerAvailable` is `false`, so the setup card, the counts and the accessibility-settings interception never appear. The Counter tab shows that counting is not available.
 - The bundled detector registry (`BundledObservationProfiles`) is empty and is not touched by this build.
 
 The service lifecycle:

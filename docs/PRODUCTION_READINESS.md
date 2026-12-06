@@ -1,10 +1,10 @@
 # Production readiness
 
-Updated 5 December 2026. This is the single checklist for getting Moth from today's tester build to a release people can install from Google Play. [RELEASE.md](RELEASE.md) keeps the evidence history, and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) keeps the detail.
+Updated 6 December 2026. This is the single checklist for getting Moth from today's tester build to a release people can install from Google Play. [RELEASE.md](RELEASE.md) keeps the evidence history, and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) keeps the detail.
 
 ## Verdict
 
-**Not shippable yet.** The engineering base is solid: CI, an encrypted local store, R8-shrunk release packaging, an emulator matrix on API 30, 35 (16 KiB pages) and 36, and no Internet permission in the shipping flavor. The main gap is the product itself. **The release build does not count anything.** The floating counter runs only in the debug-class `capture` build (`dist/Moth-Tester.apk`). In `localRelease` the accessibility service is disabled. Shipping today would put a Counter tab with nothing behind it on Play.
+**Not shippable yet, but the release build is now the real product.** Since MTH-043 `localRelease` carries the reel counter: the accessibility service, the floating pill and the status bar number, behind a Play-style prominent disclosure. The engineering base is solid: CI, an encrypted local store, R8-shrunk release packaging, an emulator matrix on API 30, 35 (16 KiB pages) and 36, and no Internet permission in the shipping flavor. What still blocks Play is evidence and paperwork, not code: real-phone accuracy (item 3), the upload key, publisher identity, the Play declarations and a legal check for teens (items 5–8).
 
 ## What this pass changed
 
@@ -15,6 +15,8 @@ Updated 5 December 2026. This is the single checklist for getting Moth from toda
 | Version override. `-Pmoth.versionCode=N -Pmoth.versionName=X.Y.Z` sets the Play version without editing the build file. The checked-in default stays `1` / `0.1.0`. | `app/build.gradle.kts` |
 | The `labRelease` variant no longer exists. The lab flavor carries INTERNET plus a cleartext loopback config, so it can never become a release by accident. | `app/build.gradle.kts` |
 | CI builds the unsigned release bundle (`:app:bundleLocalRelease`, the AAB that Play takes), so R8 and release lint run on every push. | `.github/workflows/verify.yml` |
+| **The release build counts (MTH-043).** The counter code moved from `app/src/capture` to a shared `app/src/counter` source set used by exactly the `release` and `capture` build types; `debug` and `lab` keep the service manifest-disabled for instrumentation. The repository guard fails if any other source set enables the service or if the counter set feeds any other build type. Release copy says "estimated count" instead of "unverified tester count", and onboarding/About say "Early access" instead of "Test build". R8 strips `Log.i/d/v` in release, so the `MothCalibration` diagnostics exist only in the tester build. | `app/src/counter/`, `app/build.gradle.kts`, `app/proguard-rules.pro`, `scripts/check_repository.py` |
+| **Prominent disclosure (MTH-043).** Tapping "Open accessibility settings" while the counter is off now shows "How Moth counts": what Moth reads, what it never reads, that nothing leaves the phone and that it is not an accessibility tool, with "Agree and open settings" and "Not now". Only Agree opens settings. Turning the counter off goes straight to settings. The instrumented UI test checks both paths. | `MothSessionScreens.kt`, `strings.xml`, `MothSafetyUiTest.kt` |
 
 ## Blocking items, in order
 
@@ -22,8 +24,8 @@ Owner means who has to act. "Engineering" is work an agent can do once you decid
 
 | # | Item | Owner | What clears it |
 |---|---|---|---|
-| 1 | **Decide to ship the counter in release.** Enable `MothObservationService` and the capture logic in `localRelease`, which today has a no-op `TesterCalibration` in `app/src/release`. | You, then engineering | Your go-ahead. Engineering then moves the capture code into `main`, keeps the per-app allowlist and the no-content rule, and adds a test that the release manifest enables exactly one service. |
-| 2 | **Prominent disclosure and consent screen.** Play requires an in-app disclosure, separate from the system accessibility screen, before the user turns on a non-tool AccessibilityService. It must say what is read (structural scroll events in the listed apps), what is not (no text, no screenshots) and that nothing leaves the phone. | Engineering | A screen shown before the accessibility settings shortcut, with an affirmative button. Copy reviewed by you. |
+| 1 | ~~Ship the counter in release.~~ **Done (MTH-043).** Owner approved on 6 December 2026. | — | Release emulator check: a throwaway-signed `localRelease` on API 36 bound the service, configured counting, recognised YouTube and posted "Moth: 0 / YouTube: 0" with no crash. No Short was counted there because the overloaded emulator turned swipes into long-presses; counting itself is item 3. |
+| 2 | ~~Prominent disclosure and consent screen.~~ **Done (MTH-043), copy needs your read.** | You | Read the "How Moth counts" text in `strings.xml` (`counter_disclosure_body`) and the accessibility service description (`observation_service_description` in `app/src/counter`). Play reviewers compare them with the declaration form and the demo video. |
 | 3 | **Counting accuracy on real phones.** The counting rules (MTH-031, MTH-039) have only synthetic and emulator evidence. The owner saw counting start late in YouTube and X. | You (phones), engineering (fixes) | Run the tally protocol in [MEASUREMENT.md](MEASUREMENT.md) on two or three phones for Instagram, YouTube Shorts, Facebook, Threads and X. Capture `adb logcat -d -s MothCalibration` and fix the rules against it. Decide an acceptable error, for example within 10% of a hand tally. |
 | 4 | **Keep counts across process death.** Counts live in memory and vanish when Android kills the service. | Engineering | Persist per-day per-app totals in the existing encrypted store. Delete-all and the under-13 erase must clear them. |
 | 5 | **Upload key and Play App Signing.** | You | Generate an upload key (`keytool -genkeypair -keystore upload.p12 -storetype pkcs12 -keyalg RSA -keysize 4096 -validity 10000 -alias upload`), back it up in two places, enrol in Play App Signing and set the `MOTH_RELEASE_*` variables. Back up `signing/` (the tester key) at the same time. |

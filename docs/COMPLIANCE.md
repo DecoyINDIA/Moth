@@ -52,7 +52,7 @@ Before public distribution, the release owner must obtain and archive:
 
 An independent agent's engineering PASS is not legal, platform, or ethics approval. A closed-track acceptance does not guarantee production approval. No field in a remote configuration may relax these constraints without a reviewed, versioned eligibility decision and applicable new consent.
 
-The current source includes a manifest-disabled AccessibilityService bridge with no approved profile or permit issuer. A disabled component is not assumed to exempt the final APK from Google Play accessibility declarations or review. Confirm the actual submitted manifest, declarations and disclosure scope with the current Play requirements before distribution; do not enable the component to make a review demo appear complete.
+Since MTH-043 the release build enables the AccessibilityService for the estimated counter (structural window and scroll events in five named apps, `canRetrieveWindowContent=false`, no gestures or screenshots, `isAccessibilityTool=false`), behind an in-app prominent disclosure with an affirmative "Agree and open settings" step. The verified-detector path inside the same service still has no approved profile or permit issuer. A disabled component is not assumed to exempt the final APK from Google Play accessibility declarations or review. Confirm the actual submitted manifest, declarations and disclosure scope with the current Play requirements before distribution; do not enable the component to make a review demo appear complete.
 
 ## Primary sources
 
