@@ -6,14 +6,23 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -27,18 +36,34 @@ import androidx.compose.ui.unit.sp
 import com.moth.app.R
 import java.text.NumberFormat
 
-/** Local tester build only: explains the counter and opens Android's accessibility settings. */
+/**
+ * Builds with the counter: explains it and opens Android's accessibility settings. Turning it on always passes
+ * through the prominent disclosure first, with an affirmative choice, as Google Play requires for a
+ * non-accessibility-tool service. Turning it off goes straight to settings.
+ */
 @Composable
 internal fun TesterCounterSetup(on: Boolean, onAction: (MothAction) -> Unit) {
+    var disclosing by rememberSaveable { mutableStateOf(false) }
+    val appName = stringResource(R.string.app_name)
     MothNotice(
         stringResource(if (on) R.string.tester_counter_on_title else R.string.tester_counter_off_title),
-        stringResource(if (on) R.string.tester_counter_on_body else R.string.tester_counter_off_body),
+        stringResource(if (on) R.string.tester_counter_on_body else R.string.tester_counter_off_body, appName),
         Glyph.ACCESSIBILITY,
         emphasized = !on,
     )
-    val open = { onAction(MothAction.OpenAccessibilitySettings) }
-    if (on) MothSecondaryButton(stringResource(R.string.tester_open_accessibility), open)
-    else MothPrimaryButton(stringResource(R.string.tester_open_accessibility), open)
+    if (on) MothSecondaryButton(stringResource(R.string.tester_open_accessibility), { onAction(MothAction.OpenAccessibilitySettings) })
+    else MothPrimaryButton(stringResource(R.string.tester_open_accessibility), { disclosing = true })
+    if (disclosing) AlertDialog(
+        onDismissRequest = { disclosing = false },
+        title = { Text(stringResource(R.string.counter_disclosure_title)) },
+        text = { Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) { Text(stringResource(R.string.counter_disclosure_body)) } },
+        confirmButton = {
+            TextButton(onClick = { disclosing = false; onAction(MothAction.OpenAccessibilitySettings) }) {
+                Text(stringResource(R.string.counter_disclosure_agree))
+            }
+        },
+        dismissButton = { TextButton(onClick = { disclosing = false }) { Text(stringResource(R.string.counter_disclosure_decline)) } },
+    )
 }
 
 /** The Counter tab: the unverified reel and Shorts count, per app and in total, and the counter's switch. */

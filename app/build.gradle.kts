@@ -89,6 +89,12 @@ android {
             signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
+    // The reel counter (accessibility service, floating pill, status bar number) ships in the release build and
+    // in the local capture build; debug and lab builds keep the service manifest-disabled for instrumentation.
+    sourceSets {
+        getByName("capture") { kotlin.srcDir("src/counter/kotlin"); res.srcDir("src/counter/res") }
+        getByName("release") { kotlin.srcDir("src/counter/kotlin"); res.srcDir("src/counter/res") }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

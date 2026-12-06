@@ -174,6 +174,12 @@ class MothSafetyUiTest {
         compose.setContent { MothApp(configured.copy(permissions = MothPermissionsUi(testerAvailable = true)), actions::add) }
         compose.onNodeWithText(text(R.string.tester_counter_off_title)).assertIsDisplayed()
         compose.onNodeWithText(text(R.string.tester_open_accessibility)).performScrollTo().performClick()
+        // The prominent disclosure comes first; declining opens nothing.
+        compose.onNodeWithText(text(R.string.counter_disclosure_title)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.counter_disclosure_decline)).performClick()
+        compose.runOnIdle { assertTrue(actions.isEmpty()) }
+        compose.onNodeWithText(text(R.string.tester_open_accessibility)).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.counter_disclosure_agree)).performClick()
         compose.runOnIdle { assertEquals(listOf(MothAction.OpenAccessibilitySettings), actions) }
     }
 

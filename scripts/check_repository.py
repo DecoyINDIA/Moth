@@ -99,8 +99,9 @@ for path in (ROOT / 'app/src').rglob('*.xml'):
         for node in resource:
             if (node.tag == 'bool' or node.tag == 'item' and node.attrib.get('type') == 'bool') and \
                     node.attrib.get('name') == 'moth_observation_service_enabled':
-                # The local capture build type (app/src/capture) may enable capture mode; no other source set may.
-                is_tester = (ROOT / 'app/src/capture') in path.parents
+                # The shared counter source set (app/src/counter, used only by the release and capture build
+                # types) may enable the counter; no other source set may.
+                is_tester = (ROOT / 'app/src/counter') in path.parents
                 if not is_tester:
                     observation_definitions += 1
                 if (node.text or '').strip() != 'false' and not is_tester:
@@ -109,6 +110,12 @@ for path in (ROOT / 'app/src').rglob('*.xml'):
         errors.append(path.relative_to(ROOT).as_posix() + ': ' + str(exc))
 if observation_definitions == 0:
     errors.append('Missing explicit disabled observation resource.')
+# The counter source set feeds exactly the release and local capture build types; debug and lab stay disabled.
+build_script = ROOT / 'app/build.gradle.kts'
+if build_script.is_file():
+    counter_users = sorted(re.findall(r'getByName\("(\w+)"\)\s*\{[^}]*src/counter', build_script.read_text(encoding='utf-8')))
+    if counter_users != ['capture', 'release']:
+        errors.append('The counter source set must feed exactly the capture and release build types, found: ' + ', '.join(counter_users))
 
 if args.merged:
     generated = [p for p in (ROOT / 'app/build/intermediates').rglob('AndroidManifest.xml')
