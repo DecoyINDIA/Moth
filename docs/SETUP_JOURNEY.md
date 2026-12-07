@@ -361,4 +361,6 @@ What Moth does:
 
 Setup now says this up front: the Counter is on screen, Android's service page and the Counter tab mention that Moth switches itself off for payment and bank apps.
 
+Full write-up, sources, evidence, field test plan and a message to testers: [PAYMENT_APPS.md](PAYMENT_APPS.md).
+
 Not decided or built: a manual "Pause to pay" button for payments inside other apps (Amazon Pay, WhatsApp Pay), and a way to count without an accessibility service at all.

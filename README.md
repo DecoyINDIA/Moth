@@ -80,6 +80,7 @@ Output: `app/build/outputs/apk/local/debug/app-local-debug.apk`. This debug vari
 | `core/` | Android-independent measurement, sessions, eligibility and comparison contracts |
 | `server/` and `spec/` | Synthetic comparison service, tests and API contract |
 | [`assets/brand/moth/`](assets/brand/moth/Usage%20Guide.md) | Approved Moth logo kit, app icons and web exports |
+| [`docs/PAYMENT_APPS.md`](docs/PAYMENT_APPS.md) | Why UPI and bank apps block Moth, how Moth steps aside for them, evidence and the field test plan |
 | `docs/` | Research traceability, architecture, design, privacy, security, compliance, testing and evidence |
 | `scripts/` | Copy preservation, repository boundaries, dependency inventory, notices and advisory checks |
 
