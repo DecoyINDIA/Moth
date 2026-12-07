@@ -380,7 +380,7 @@ Each committed APK adds about 37 MB to the repository history, so commit one onl
 | MTH-041 | `0b47758`, APK `daafa23` | Light theme is now the default on fresh install (`MothTheme.LIGHT`). Refreshed `dist/Moth-Tester.apk` with the Moth Tester key (`bf5b38a0…bf86d27`), including MTH-035–MTH-041 |
 | MTH-043 | `88faf72`, APK `f84321b` | The counter code moves to `app/src/counter`, shared with the release build. Turning the counter on now shows the "How Moth counts" disclosure first; counts read "estimated" instead of "unverified tester count"; onboarding and About say "Early access". Refreshed `dist/Moth-Tester.apk` from `5f1086e` with the same Moth Tester key (`bf5b38a0…bf86d27`), so it installs over the MTH-041 copy without an uninstall. SHA-256 `6b9ebfa1…bfcda5` |
 
-| MTH-047 | see ledger | Moth switches its accessibility service off when a payment or bank app opens (`PaymentApps`), so UPI apps will pay, and offers to switch it back on from a notification and a "Paused for your payment" card on the Counter tab |
+| MTH-047 | `76120ef`, APK `164934b` | Moth switches its accessibility service off when a payment or bank app opens (`PaymentApps`), so UPI apps will pay, and offers to switch it back on from a notification and a "Paused for your payment" card on the Counter tab |
 
 Owner reports that drove these changes:
 
@@ -403,6 +403,8 @@ Owner reports that drove these changes:
 ## 12. Open items
 
 Owner decisions and actions pending after MTH-035 and MTH-036 (5 December 2026). Nothing here is done unless a ledger row says so.
+
+- **Distributed APK refreshed for the payment fix (`164934b` from `76120ef`, 7 December 2026):** includes MTH-046 and MTH-047, same Moth Tester key, installs over the MTH-045 copy. Ask the S21 FE tester to install it, switch Moth back on, then make one real UPI payment and report what the payment app says. That payment is the check MTH-047 still lacks.
 
 - **Distributed APK refreshed (`f84321b` from `5f1086e`, owner-requested on 6 December 2026):** `dist/Moth-Tester.apk` carries the Moth Tester key (`bf5b38a0…bf86d27`) and includes MTH-035–MTH-043. It installs over the `daafa23` copy without an uninstall.
 - **Back up the `signing/` folder** (§9): the key exists only on the machine that generated it, with no copy elsewhere. Losing it means a new key and another uninstall on every phone. The owner makes the backup; the agent does not copy it anywhere.
