@@ -182,7 +182,7 @@
     <string name="reduce_motion">Reduce motion</string>
     <string name="reduce_motion_body">Use direct state changes without screen transitions. Device animation settings are also respected.</string>
     <string name="haptics_label">Touch feedback</string>
-    <string name="haptics_body">Light feedback for your own button presses. Never for counts or rank changes.</string>
+    <string name="haptics_body">Light feedback for your own button presses and when the count passes a milestone. Never for rank changes.</string>
     <string name="accessibility_detail">Text follows your device font size. Controls have at least 48 dp touch targets. Counts are not announced on every change. No information depends on color alone.</string>
     <string name="about_title">Made for awareness.</string>
     <string name="about_body">Moth counts the reels and Shorts you scroll so the number stays in sight. It does not decide what your time is worth.</string>

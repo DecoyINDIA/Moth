@@ -121,7 +121,13 @@ How the pill behaves:
 - **Reset count** clears every app's count and shows 0.
 - **Hide until next visit** hides the pill until you leave the watched app and come back. Switching directly from one watched app to the other does not end a hide.
 - **Hides itself** when you go to another app, Moth itself or the home screen, or turn the screen off. Counts and position are kept.
-- **Milestones**: crossing 50 and 100 gives the pill an accent color and plays a short pulse. With reduced motion on, the accent color still appears but the pulse is skipped.
+- **Milestones** (MTH-046): the ladder is 50, 100, 250, 500, 1,000, 1,500, 2,000, then every 500. Each crossing in a session plays once, in this order: a haptic, the pill's effect, then (from 100) an effect around the pill. When one update jumps past several milestones, only the highest plays. Nothing plays when the pill first appears, after Reset, or while the by-app card is open (the pill still pops then).
+  - **50, Flicker**: a light tick; the pill pops on a damped spring, the wings beat twice and a peach ring fades from the capsule.
+  - **100, Halo**: a double click; a bigger pop with three wing beats, and two gold rings spread from the pill.
+  - **250, Dust**: a rising buzz and a click; the pill opens into a dark card around itself showing "250" and "reels, Shorts and posts", gold dust falls from it, then the card closes. Milestones from 500 up play Dust too until their own effects are built.
+  - The number takes a warmer colour at each milestone and keeps it until Reset, so it stays right if the pill is redrawn.
+  - **Reduced motion**, or Android's animations turned off, keeps the colour and the haptic and drops all motion. **Touch feedback** off in Moth's settings drops the haptic. Haptics follow the phone's vibration and Do Not Disturb settings.
+  - The effects around the pill live in a separate window that takes no touches and is removed when the effect ends. Particles are timed per second, not per frame, and nothing is allocated per frame. On-device smoothness has not been measured yet.
 
 The **Counter** tab shows the same counts: the total, a row per watched app and **Reset**. Reset there clears the same in-memory counts as the pill's Reset, and redraws the pill if it is showing. The counts reach the screen through `LiveTally`, an in-memory `StateFlow` shared by the service and the app in the same process. Nothing in it is stored or sent.
 

@@ -1,6 +1,7 @@
 package com.moth.app.measurement
 
 import android.accessibilityservice.AccessibilityService
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.graphics.PixelFormat
 import android.graphics.Typeface
@@ -17,12 +18,17 @@ import android.widget.TextView
 import com.moth.app.MothApplication
 import com.moth.app.R
 import com.moth.app.overlay.CounterPill
+import com.moth.app.overlay.MilestoneEffectLayer
+import com.moth.app.overlay.MilestoneHaptics
 import com.moth.app.overlay.centredLeft
-import com.moth.app.overlay.crossedReelMilestone
+import com.moth.app.overlay.crossedMilestone
 import com.moth.app.overlay.dockedPlacement
+import com.moth.app.overlay.milestoneAt
+import com.moth.app.overlay.milestoneIndexAt
 import com.moth.app.overlay.pillLeft
 import com.moth.app.overlay.pillTopLimit
 import com.moth.app.overlay.pillTop
+import com.moth.app.overlay.playedMilestoneTier
 import com.moth.app.ui.OverlayEdge
 import java.text.NumberFormat
 import kotlin.math.abs
@@ -47,6 +53,8 @@ internal class TesterBar(
 ) {
     private val manager = service.getSystemService(WindowManager::class.java)
     private val pill = CounterPill(service)
+    private val effects = MilestoneEffectLayer(service)
+    private val haptics = MilestoneHaptics(service)
     private val card = LinearLayout(service)
     private val cardTotal = TextView(service)
     private val cardBar = LinearLayout(service)
@@ -135,11 +143,11 @@ internal class TesterBar(
     /** [count] is the total over every watched app; [shares] lists each app's own count. */
     fun show(count: Long, shares: List<AppShare>) {
         val options = try { (service.application as? MothApplication)?.model?.overlayOptions() } catch (_: RuntimeException) { null }
-        val reduced = options?.reducedMotion ?: false
-        pill.showValue(format.format(count), reduced)
+        pill.showValue(format.format(count))
+        pill.setMilestone(milestoneIndexAt(count))
         pill.contentDescription = service.getString(R.string.tester_pill_description, count)
         fillCard(count, shares)
-        if (crossedReelMilestone(lastCount, count)) pill.emphasize(reduced)
+        val crossed = crossedMilestone(lastCount, count)
         lastCount = count
         if (!attached) {
             try { manager.addView(root, params); attached = true }
@@ -147,9 +155,27 @@ internal class TesterBar(
         }
         edge = options?.edge
         place()
+        if (crossed != null) celebrate(crossed, options?.reducedMotion ?: false, options?.haptics ?: true)
+    }
+
+    /**
+     * The milestone effect for ladder [index] (MTH-046): the haptic, then the pill's pop, then the rings or island
+     * around it. Reduced motion, or Android's animations off, keeps the haptic and the pill's colour only. With the
+     * by-app card open the pill pops but nothing is drawn over the card.
+     */
+    private fun celebrate(index: Int, reducedMotion: Boolean, haptic: Boolean) {
+        val tier = playedMilestoneTier(index)
+        if (haptic) haptics.play(tier)
+        pill.celebrate(tier, reducedMotion)
+        if (reducedMotion || !ValueAnimator.areAnimatorsEnabled() || card.visibility == View.VISIBLE) return
+        val label = format.format(milestoneAt(index))
+        // After place(): the pill's window may move, so the effect is laid out on its next frame.
+        pill.post { if (attached) effects.play(tier, pill, label, service.getString(R.string.tester_card_caption)) }
     }
 
     fun hide() {
+        effects.cancel()
+        pill.clearEmphasis()
         if (!attached) return
         attached = false
         toggleCard(false)
@@ -264,7 +290,8 @@ internal class TesterBar(
         card.addView(panel, matchWidth().apply { topMargin = dp(14) })
         val actions = LinearLayout(service).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         actions.addView(action(R.string.tester_reset, ink) {
-            toggleCard(false); lastCount = null; onReset(); pill.showValue("0", true)
+            toggleCard(false); lastCount = null; onReset()
+            effects.cancel(); pill.clearEmphasis(); pill.showValue("0"); pill.setMilestone(-1)
         })
         actions.addView(action(R.string.tester_hide, ink) { onHide() })
         card.addView(actions, matchWidth().apply { topMargin = dp(6) })

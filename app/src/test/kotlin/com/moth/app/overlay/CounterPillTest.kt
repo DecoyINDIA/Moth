@@ -1,8 +1,6 @@
 package com.moth.app.overlay
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CounterPillTest {
@@ -68,14 +66,5 @@ class CounterPillTest {
         assertEquals(0, centredLeft(centre = 100, width = 400, screenWidth = 1080))
         assertEquals(680, centredLeft(centre = 1000, width = 400, screenWidth = 1080))
         assertEquals(0, centredLeft(centre = 540, width = 1200, screenWidth = 1080))
-    }
-
-    @Test fun `the pulse fires on crossings and not on repeated frames or first display`() {
-        assertTrue(crossedReelMilestone(49, 50))
-        assertTrue(crossedReelMilestone(97, 101))
-        assertFalse(crossedReelMilestone(null, 50))
-        assertFalse(crossedReelMilestone(50, 50))
-        assertFalse(crossedReelMilestone(100, 99))
-        assertFalse(crossedReelMilestone(149, 150))
     }
 }

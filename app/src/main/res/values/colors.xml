@@ -12,6 +12,17 @@
     <color name="moth_pill_island">#000000</color>
     <color name="moth_pill_island_ring">#33FFFFFF</color>
     <color name="moth_pill_card_panel">#1C1C1E</color>
+    <!-- The pill number's colour at each milestone tier (MTH-046): pale at 50, ember red from 2,000. Each reads on the
+         black docked capsule and the spruce floating one. -->
+    <array name="moth_milestone_tints">
+        <item>#FFE7DD</item>
+        <item>#FFD6C9</item>
+        <item>#F6B9A3</item>
+        <item>#EE9E80</item>
+        <item>#F2895C</item>
+        <item>#F0744F</item>
+        <item>#EB5C57</item>
+    </array>
     <item type="drawable" name="moth_launch_logo">@drawable/moth_brand_horizontal_light</item>
     <bool name="moth_window_light_status_bar">true</bool>
 </resources>

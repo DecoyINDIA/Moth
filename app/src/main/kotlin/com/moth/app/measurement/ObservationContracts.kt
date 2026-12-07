@@ -40,6 +40,8 @@ data class ObservationOverlayOptions(
     val showTime: Boolean = true,
     val edge: OverlayEdge = OverlayEdge.STATUS_BAR,
     val reducedMotion: Boolean = false,
+    /** Settings > Touch feedback, which also covers milestone haptics. */
+    val haptics: Boolean = true,
 )
 
 /** A local permit is not age assurance, legal approval, or permission to upload anything. */

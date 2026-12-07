@@ -1,6 +1,7 @@
 package com.moth.app.overlay
 
-import android.animation.ArgbEvaluator
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Typeface
@@ -8,6 +9,7 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.animation.LinearInterpolator
 import android.widget.TextView
 import com.moth.app.R
 import com.moth.app.ui.OverlayEdge
@@ -16,18 +18,34 @@ import kotlin.math.ceil
 
 internal class CounterPill(context: Context) : TextView(context) {
     private val ink = context.getColor(R.color.spruce_foreground)
-    private val accent = context.getColor(R.color.pomelo_soft)
+    /** The number's colour for each milestone tier (MTH-046), pale to ember. */
+    private val tierTints = context.resources.obtainTypedArray(R.array.moth_milestone_tints).let { colors ->
+        try { IntArray(colors.length()) { colors.getColor(it, 0) } } finally { colors.recycle() }
+    }
     private val capsule = GradientDrawable()
     private val mark = requireNotNull(context.getDrawable(R.drawable.moth_pill_symbol)).mutate()
-    private var pulse: ValueAnimator? = null
+    private var celebration: ValueAnimator? = null
     private var dockedBand: Int? = -1
     private var cameraGap = 0
+    private var markSize = 0
     /** The faint ring a docked pill keeps against a dark background, as system status pills do; none when floating. */
     private var ringWidth = 0
     private var ringColor = 0
 
     /** Transparent space above the capsule inside this view. */
     var capsuleTop = 0
+        private set
+
+    /** Height of the capsule; it spans the view's full width. */
+    var capsuleHeight = 0
+        private set
+
+    /** The capsule's fill: black docked, spruce floating. */
+    var capsuleFill = 0
+        private set
+
+    /** The number's colour: [ink], or the tint of the highest milestone reached. */
+    var tint = ink
         private set
 
     init {
@@ -55,16 +73,19 @@ internal class CounterPill(context: Context) : TextView(context) {
         this.cameraGap = gap
         val g = pillGeometry(statusBarHeight, resources.displayMetrics.density)
         capsuleTop = g.top
+        capsuleHeight = g.capsule
         val docked = statusBarHeight != null
-        capsule.setColor(context.getColor(if (docked) R.color.moth_pill_island else R.color.moth_brand_spruce))
+        capsuleFill = context.getColor(if (docked) R.color.moth_pill_island else R.color.moth_brand_spruce)
+        capsule.setColor(capsuleFill)
         ringWidth = if (docked) maxOf(1, dp(1)) else 0
         ringColor = context.getColor(R.color.moth_pill_island_ring)
-        if (pulse?.isRunning != true) capsule.setStroke(ringWidth, ringColor)
+        if (celebration?.isRunning != true) capsule.setStroke(ringWidth, ringColor)
         capsule.cornerRadius = g.capsule / 2f
         background = InsetDrawable(capsule, 0, g.top, 0, g.bottom)
         minHeight = g.top + g.capsule + g.bottom
         minWidth = g.minWidth
         setPadding(g.lead, g.top, g.trail, g.bottom)
+        markSize = g.mark
         mark.setBounds(0, 0, g.mark, g.mark)
         setCompoundDrawablesRelative(mark, null, null, null)
         compoundDrawablePadding = if (gap > 0) 0 else g.lead
@@ -82,38 +103,74 @@ internal class CounterPill(context: Context) : TextView(context) {
         super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), heightMeasureSpec)
     }
 
-    fun showValue(value: String, reducedMotion: Boolean) {
-        if (reducedMotion && pulse?.isRunning == true) emphasize(reducedMotion = true)
+    fun showValue(value: String) {
         if (text.toString() == value) return
-        if (pulse?.isRunning != true) clearEmphasis()
         text = value
         // The spanning pill's width depends on the number; a TextView of fixed width would not measure again.
         if (cameraGap > 0) requestLayout()
     }
 
-    fun emphasize(reducedMotion: Boolean) {
+    /**
+     * Colours the number for the highest milestone reached ([index] on the ladder; -1 below the first, the plain ink).
+     * Not animated, so a restarted counter shows the colour of where it stands without replaying anything.
+     */
+    fun setMilestone(index: Int) {
+        val color = if (index < 0) ink else tierTints[milestoneTier(index).coerceAtMost(tierTints.size - 1)]
+        if (color == tint) return
+        tint = color
+        setTextColor(color)
+    }
+
+    /**
+     * The pill's part of a milestone effect at [tier]: a spring pop, the moth's wings beating and a ring of the tier's
+     * colour fading from the capsule. Nothing with [reducedMotion] or with Android's animations off; the colour from
+     * [setMilestone] stays either way. The pop never widens the pill past its own window, which wraps it exactly: the
+     * width only ever narrows while the height swings both ways, a squash and stretch.
+     */
+    fun celebrate(tier: Int, reducedMotion: Boolean) {
         clearEmphasis()
-        if (reducedMotion || !ValueAnimator.areAnimatorsEnabled()) {
-            setTextColor(accent)
-            return
-        }
-        pulse = ValueAnimator.ofFloat(0f, 1f, 0f).apply {
-            duration = 760
-            val color = ArgbEvaluator()
+        if (reducedMotion || !ValueAnimator.areAnimatorsEnabled() || width == 0) return
+        val t = tier.coerceIn(0, POP_MS.size - 1)
+        pivotX = width / 2f
+        pivotY = capsuleTop + capsuleHeight / 2f
+        val ring = dp(2)
+        celebration = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = POP_MS[t]
+            interpolator = LinearInterpolator()
             addUpdateListener {
-                val amount = it.animatedValue as Float
-                setTextColor(color.evaluate(amount, ink, accent) as Int)
-                capsule.setStroke(dp(2), color.evaluate(amount, accent and 0x00ffffff, accent) as Int)
+                val f = it.animatedFraction
+                val scale = 1f + springPop(f, POP_AMPLITUDE[t])
+                scaleX = minOf(scale, 1f)
+                scaleY = scale
+                foldMark(wingFold(f, WING_BEATS[t]))
+                capsule.setStroke(ring, (tint and 0x00FFFFFF) or (((1f - f) * 230).toInt() shl 24))
             }
+            addListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) { settle() }
+            })
             start()
         }
     }
 
     fun clearEmphasis() {
-        pulse?.cancel()
-        pulse = null
-        setTextColor(ink)
+        celebration?.cancel()
+        celebration = null
+        settle()
+    }
+
+    private fun settle() {
+        scaleX = 1f
+        scaleY = 1f
+        foldMark(0f)
         capsule.setStroke(ringWidth, ringColor)
+    }
+
+    /** Narrows the mark about its centre: [fold] 0 open, 0.5 half its width, as the wings beat. */
+    private fun foldMark(fold: Float) {
+        val inset = (markSize * fold / 2f).toInt()
+        if (mark.bounds.left == inset) return
+        mark.setBounds(inset, 0, markSize - inset, markSize)
+        invalidate()
     }
 
     override fun onDetachedFromWindow() {
@@ -122,6 +179,13 @@ internal class CounterPill(context: Context) : TextView(context) {
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    private companion object {
+        /** Per tier: Flicker, Halo, Dust. */
+        val POP_MS = longArrayOf(620, 760, 820)
+        val POP_AMPLITUDE = floatArrayOf(0.10f, 0.13f, 0.09f)
+        val WING_BEATS = intArrayOf(2, 3, 3)
+    }
 }
 
 /** Pixel sizes of the pill. [top] and [bottom] are the transparent space above and below the capsule. */
@@ -190,6 +254,3 @@ internal fun pillTop(screenHeight: Int, safeTop: Int, safeBottom: Int, pillHeigh
 
 /** Highest allowed top edge when dragging: just below the camera cutout, with no cutout just under the screen edge. */
 internal fun pillTopLimit(cutoutBottom: Int, gap: Int) = cutoutBottom + gap
-
-internal fun crossedReelMilestone(previous: Long?, current: Long): Boolean =
-    previous != null && (previous < 50 && current >= 50 || previous < 100 && current >= 100)

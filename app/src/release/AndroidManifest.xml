@@ -6,4 +6,6 @@
     <!-- Lets setup ask Android once to leave the counter running instead of putting it to sleep. The owner chose this
          for the website tester build; Play policy limits the permission, so revisit it before any Play track. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" tools:ignore="BatteryLife" />
+    <!-- Milestone haptics (MTH-046). Off with Settings > Touch feedback. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 </manifest>

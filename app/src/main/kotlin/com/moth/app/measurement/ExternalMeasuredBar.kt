@@ -20,8 +20,10 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import com.moth.app.R
 import com.moth.app.overlay.CounterPill
-import com.moth.app.overlay.crossedReelMilestone
+import com.moth.app.overlay.crossedMilestone
+import com.moth.app.overlay.milestoneIndexAt
 import com.moth.app.overlay.pillLeft
+import com.moth.app.overlay.playedMilestoneTier
 import com.moth.app.overlay.pillTop
 import com.moth.app.ui.OverlayEdge
 import com.moth.core.FeedId
@@ -69,10 +71,11 @@ internal class ExternalMeasuredBar(
         val reelCount = count?.takeIf { state.feed == FeedId.INSTAGRAM_REELS }
         summary?.let { pill ->
             if (state.paused || reelCount == null) pill.clearEmphasis()
-            pill.showValue(compact, options.reducedMotion)
-            if (reelCount != null && !state.paused && crossedReelMilestone(lastReelCount, reelCount)) {
-                pill.emphasize(options.reducedMotion)
-            }
+            pill.showValue(compact)
+            pill.setMilestone(reelCount?.let(::milestoneIndexAt) ?: -1)
+            val crossed = if (reelCount != null && !state.paused) crossedMilestone(lastReelCount, reelCount) else null
+            // The pill's own part only; this window has no effect layer or haptics while its gates stay closed.
+            if (crossed != null) pill.celebrate(playedMilestoneTier(crossed), options.reducedMotion)
             pill.contentDescription = listOf(service.getString(R.string.observation_bar_label),
                 if (state.paused) paused else countLabel ?: time.orEmpty(),
                 service.getString(R.string.observation_bar_controls)).joinToString(". ")
