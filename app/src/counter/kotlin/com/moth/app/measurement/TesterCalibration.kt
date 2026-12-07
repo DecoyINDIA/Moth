@@ -72,7 +72,7 @@ internal object TesterCalibration {
         if (tallies == null) tallies = AppTallies(pageHeight)
         gates.clear()
         gated.forEach { gates[it] = ReelSurfaceGate(pageHeight) }
-        notification = TesterNotification(service)
+        notification = TesterNotification(service).also { it.hidePaused() }
         // Moth's own Counter screen shows these counts and can reset them; it runs in this same process.
         LiveTally.onReset(::reset)
         LiveTally.onPolicyChanged(::policyChanged)
@@ -109,6 +109,18 @@ internal object TesterCalibration {
         try {
             service.startActivity(Intent(service, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
         } catch (_: RuntimeException) { Log.i(TAG, "could not bring Moth to the front") }
+    }
+
+    /**
+     * MTH-047: a payment or bank app came to the front and the service is about to switch itself off, because payment
+     * apps refuse to pay while it is on. The pill goes, the item on screen is settled as on any leave, and a
+     * notification says how to switch the counter back on. The log line never names the app.
+     */
+    fun pausedForPayment() {
+        if (service == null) return
+        Log.i(TAG, "payment or bank app in front: counter switching itself off until the person switches it back on")
+        leave()
+        notification?.showPaused()
     }
 
     fun stop() {

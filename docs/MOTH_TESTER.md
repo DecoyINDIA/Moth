@@ -357,6 +357,7 @@ Each committed APK adds about 37 MB to the repository history, so commit one onl
 | Counts disappeared | The process or service was stopped. Counts are in memory only by design |
 | Only Android's own shortcut button is visible | That is the system's accessibility shortcut, not Moth's pill. The service is off or crashed, or no watched app is open |
 | Pill sits under the camera cutout or status bar | Drag it down. Its limit is just below the cutout; a tall cutout is the case still to confirm on a real phone |
+| A UPI or bank app will not pay ("Payments blocked due to suspicious activity", "an app is controlling your screen"), or asks to remove Moth | Payment apps refuse to pay while a sideloaded app has accessibility switched on, whatever that app does (Google Pay says so for "unknown or unauthorised" apps; PhonePe, Paytm and banks are reported to do the same). Since MTH-047 Moth switches itself off when a payment or bank app opens and shows "Paused for your payment" to switch it back on afterwards. On an older build, or if a payment app already blocked the phone: (1) Settings → Accessibility → Installed apps → Moth Tester → off; (2) restart the phone (one developer reports Google Pay keeps its block until a restart; not checked by us); (3) pay; (4) if Google Pay still blocks, follow its own steps (it asks you to change the UPI PIN) or call Google Pay support. Then install the MTH-047 build. Payments inside other apps (Amazon Pay, WhatsApp Pay) are not detected: switch Moth off by hand before paying there |
 
 ## 11. Change history
 
@@ -379,6 +380,8 @@ Each committed APK adds about 37 MB to the repository history, so commit one onl
 | MTH-041 | `0b47758`, APK `daafa23` | Light theme is now the default on fresh install (`MothTheme.LIGHT`). Refreshed `dist/Moth-Tester.apk` with the Moth Tester key (`bf5b38a0…bf86d27`), including MTH-035–MTH-041 |
 | MTH-043 | `88faf72`, APK `f84321b` | The counter code moves to `app/src/counter`, shared with the release build. Turning the counter on now shows the "How Moth counts" disclosure first; counts read "estimated" instead of "unverified tester count"; onboarding and About say "Early access". Refreshed `dist/Moth-Tester.apk` from `5f1086e` with the same Moth Tester key (`bf5b38a0…bf86d27`), so it installs over the MTH-041 copy without an uninstall. SHA-256 `6b9ebfa1…bfcda5` |
 
+| MTH-047 | see ledger | Moth switches its accessibility service off when a payment or bank app opens (`PaymentApps`), so UPI apps will pay, and offers to switch it back on from a notification and a "Paused for your payment" card on the Counter tab |
+
 Owner reports that drove these changes:
 
 - MTH-027: the counter did not count reels or Shorts, and the floating bar did not appear.
@@ -392,6 +395,7 @@ Owner reports that drove these changes:
 - MTH-035: still no pill in YouTube Shorts; after switching Instagram → YouTube → Instagram the pill showed in neither app until both were closed and reopened.
 - MTH-039: continuous scrolling in Instagram counted even without watching, but not in X or Facebook; fast scrolls in X and YouTube did not count; counting started late in YouTube and X. The owner decided that skimming should count nowhere: an item counts after at least 1 second, the same in every app.
 - MTH-038: after MTH-037 on a real phone, the docked pill is not in the middle of the status bar and overlaps other status icons, including the network indicator. Seen in a watched app; the pill's centre was about 61% of the screen width. The owner asked for the look of a system pill (a live sports pill centred on the camera, logos left, time right, opening a stats card), on every phone from Android 14.
+- MTH-047: a tester on a Samsung S21 FE could not pay in any UPI app, at least for large amounts; the apps blamed Moth for checking or taking over the screen, and people asked to uninstall it.
 - MTH-029:
   - no counter card or accessibility option was visible after a fresh install
   - the app had too many unnecessary options for "counting the reel, comparing, making a leaderboard, and comparing it with friends"

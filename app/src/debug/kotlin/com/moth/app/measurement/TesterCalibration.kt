@@ -8,4 +8,5 @@ internal object TesterCalibration {
     fun configure(service: AccessibilityService): Boolean = false
     fun record(event: AccessibilityEvent) = Unit
     fun stop() = Unit
+    fun pausedForPayment() = Unit
 }

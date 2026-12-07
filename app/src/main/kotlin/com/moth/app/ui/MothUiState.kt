@@ -104,6 +104,8 @@ data class MothPermissionsUi(
     val notificationPromptBlocked: Boolean = false,
     /** Android's battery optimization is off for Moth. Defaults to true so builds without the counter show no step. */
     val batteryUnrestricted: Boolean = true,
+    /** The counter switched itself off for a payment or bank app (MTH-047) and is still off. */
+    val pausedForPayment: Boolean = false,
     /** Samsung words its settings differently ("Installed apps" rather than "Downloaded apps"). */
     val samsung: Boolean = false,
     /** Watched apps installed on this phone, for the Try it screen. */

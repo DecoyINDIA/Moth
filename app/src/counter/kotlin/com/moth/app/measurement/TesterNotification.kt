@@ -82,6 +82,35 @@ internal class TesterNotification(private val service: AccessibilityService) {
         manager.cancel(ID)
     }
 
+    /**
+     * MTH-047: the counter switched itself off for a payment app. Tapping opens Moth, whose Counter tab offers to switch
+     * it back on. It names no app and outlives the service, which is about to stop; [hidePaused] clears it once the
+     * counter runs again.
+     */
+    fun showPaused() {
+        if (!allowed()) return
+        val open = PendingIntent.getActivity(
+            service, 1, Intent(service, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val text = service.getString(R.string.payment_pause_notification_text)
+        val notification = Notification.Builder(service, CHANNEL)
+            .setSmallIcon(R.drawable.moth_pill_symbol)
+            .setContentTitle(service.getString(R.string.payment_pause_notification_title))
+            .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+            .setLocalOnly(true)
+            .setVisibility(Notification.VISIBILITY_PRIVATE)
+            .build()
+        try { manager.notify(PAUSED_ID, notification) }
+        catch (e: RuntimeException) { Log.w("MothCalibration", "pause notice could not be posted: ${e.javaClass.simpleName}") }
+    }
+
+    fun hidePaused() { manager.cancel(PAUSED_ID) }
+
     private fun allowed(): Boolean =
         manager.areNotificationsEnabled() &&
             manager.getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE &&
@@ -109,6 +138,7 @@ internal class TesterNotification(private val service: AccessibilityService) {
     private companion object {
         const val CHANNEL = "moth_tester_count"
         const val ID = 4201
+        const val PAUSED_ID = 4202
         const val ICON_PX = 96
     }
 }

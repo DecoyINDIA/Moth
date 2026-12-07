@@ -51,6 +51,8 @@ class MothObservationService : AccessibilityService() {
     private var permitRegistration: AutoCloseable? = null
     @Volatile private var permitInvalidated = false
     private var bar: ExternalMeasuredBar? = null
+    /** Set once a payment app has been seen, so the switch-off runs once while Android unbinds the service. */
+    private var steppingAside = false
 
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -87,8 +89,11 @@ class MothObservationService : AccessibilityService() {
         // XML omits event types/flags. Do not subscribe until every independent boundary passes.
         observing = false
         permitInvalidated = false
+        steppingAside = false
         serviceInfo?.let { info -> info.eventTypes = 0; info.flags = 0; serviceInfo = info }
         if (!resources.getBoolean(R.bool.moth_observation_service_enabled)) { disableSelf(); return }
+        // Switched back on after a payment (or by hand): the Counter tab no longer needs to offer it.
+        try { PaymentPause.clear(this) } catch (_: RuntimeException) { /* Storage unavailable: the card stays until next time. */ }
         owner = (application as? ObservationOwnerProvider)?.observationOwner
         val now = Instant.now()
         val permit = currentPermit()
@@ -136,6 +141,10 @@ class MothObservationService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null) return
+        // MTH-047: payment and bank apps refuse to pay while an accessibility service like this one is switched on.
+        // Before anything else, the service switches itself off; the person switches it back on after paying.
+        if (steppingAside) return
+        if (PaymentApps.isPaymentApp(event.packageName, packageName)) { stepAsideForPayment(); return }
         if (!observing) { TesterCalibration.record(event); return }
         if (permitInvalidated) { shutDown(); return }
         if (eligibleProfiles.none { it.permits(currentPermit(), Instant.now()) }) { shutDown(); return }
@@ -250,6 +259,20 @@ class MothObservationService : AccessibilityService() {
     }
 
     private fun hideAndStop() { finish(SessionEndReason.USER_FINISHED); shutDown() }
+
+    /**
+     * A payment or bank app is in front (MTH-047). Payment apps check whether an accessibility service is switched on,
+     * not what it does, so pausing is not enough: the service turns itself off in Android's settings. It notes the
+     * pause (never which app), lets the counter hide its pill and say how to switch it back on, then disables itself.
+     * Android lets no app switch its own accessibility service back on, so the person does that after paying.
+     */
+    private fun stepAsideForPayment() {
+        steppingAside = true
+        try { PaymentPause.mark(this) } catch (_: RuntimeException) { /* The notification still says how to switch back on. */ }
+        try { TesterCalibration.pausedForPayment() } catch (_: RuntimeException) { /* Switching off matters more. */ }
+        finish(SessionEndReason.APP_SWITCH)
+        shutDown()
+    }
 
     private fun openMoth() {
         finish(SessionEndReason.APP_SWITCH)

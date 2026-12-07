@@ -23,6 +23,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.SideEffect
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.moth.app.measurement.PaymentPause
 import com.moth.app.ui.AgeBand
 import com.moth.app.ui.MothAction
 import com.moth.app.ui.MothApp
@@ -113,6 +114,7 @@ class MainActivity : ComponentActivity() {
                 notificationsAllowed = !notificationsApply || notificationsAllowed(),
                 notificationPromptBlocked = notificationDenials >= 2,
                 batteryUnrestricted = !tester || batteryUnrestricted(),
+                pausedForPayment = tester && !on && PaymentPause.isPaused(this),
                 samsung = Build.MANUFACTURER.equals("samsung", ignoreCase = true),
                 watchedInstalled = if (tester) SetupRun.watchedPackages.filter { packageManager.getLaunchIntentForPackage(it) != null } else emptyList(),
                 setup = SetupRun.progress,

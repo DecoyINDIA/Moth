@@ -13,6 +13,8 @@ enum class SetupStep {
     STARTING,
     /** Switched on but not running after the grace period: Android stopped the counter (after an update). */
     STOPPED,
+    /** The counter switched itself off for a payment or bank app (MTH-047): switch it back on, no setup again. */
+    PAUSED_FOR_PAYMENT,
     DISCLOSURE,
     HEADS_UP,
     ALLOW_ONCE,
@@ -52,6 +54,8 @@ data class SetupFacts(
     val batteryUnrestricted: Boolean,
     /** First-run setup shows Counter is on and Try it; the Counter tab shows only what still needs doing. */
     val inOnboarding: Boolean,
+    /** The counter switched itself off for a payment or bank app and has not been switched back on (MTH-047). */
+    val pausedForPayment: Boolean = false,
 )
 
 fun nextSetupStep(f: SetupFacts): SetupStep {
@@ -64,8 +68,11 @@ fun nextSetupStep(f: SetupFacts): SetupStep {
         if (!f.batteryUnrestricted && !f.progress.batterySkipped) return SetupStep.KEEP_RUNNING
         return if (f.inOnboarding) SetupStep.TRY_IT else SetupStep.DONE
     }
+    // It was on until a payment app opened, so the disclosure was agreed and any restricted setting allowed already.
+    // Should Android refuse anyway ("Android said no"), the usual Allow-once path follows without the disclosure again.
+    if (f.pausedForPayment && !f.progress.restrictedSeen) return SetupStep.PAUSED_FOR_PAYMENT
     // Nobody is asked to lower a protection before they know what the counter is for.
-    if (!f.progress.disclosureAgreed) return SetupStep.DISCLOSURE
+    if (!f.progress.disclosureAgreed && !f.pausedForPayment) return SetupStep.DISCLOSURE
     val restricted = f.restrictedLikely || f.progress.restrictedSeen
     if (restricted && !f.progress.appInfoHandled) {
         return if (f.progress.accessReturns == 0) SetupStep.HEADS_UP else SetupStep.ALLOW_ONCE
@@ -85,4 +92,5 @@ internal fun MothUiState.setupFacts(inOnboarding: Boolean) = SetupFacts(
     notificationsAllowed = permissions.notificationsAllowed,
     batteryUnrestricted = permissions.batteryUnrestricted,
     inOnboarding = inOnboarding,
+    pausedForPayment = permissions.pausedForPayment,
 )

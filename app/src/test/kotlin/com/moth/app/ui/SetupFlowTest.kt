@@ -96,4 +96,27 @@ class SetupFlowTest {
         // Counter off on the tab: the same off-screens as first-run setup, starting with the disclosure.
         assertEquals(SetupStep.DISCLOSURE, step(fresh.copy(inOnboarding = false)))
     }
+
+    @Test fun pausedForPaymentOffersOnlyToSwitchBackOn() {
+        // MTH-047: off because a payment app opened. It was on before, so no disclosure or restricted-settings screens,
+        // even after Moth restarted and forgot this run's setup progress.
+        val paused = fresh.copy(inOnboarding = false, pausedForPayment = true)
+        assertEquals(SetupStep.PAUSED_FOR_PAYMENT, step(paused))
+        assertEquals(SetupStep.PAUSED_FOR_PAYMENT, step(paused.copy(restrictedLikely = true)))
+        assertEquals(SetupStep.PAUSED_FOR_PAYMENT, step(paused.copy(progress = SetupProgress(accessReturns = 2))))
+    }
+
+    @Test fun pausedForPaymentGivesWayOnceTheCounterIsOnOrUnderThirteen() {
+        val paused = fresh.copy(inOnboarding = false, pausedForPayment = true)
+        assertEquals(SetupStep.STATUS_BAR, step(paused.copy(switchedOn = true, running = true)))
+        assertEquals(SetupStep.STARTING, step(paused.copy(switchedOn = true, graceOver = false)))
+        assertEquals(SetupStep.AGE, step(paused.copy(thirteenPlus = false)))
+    }
+
+    @Test fun pausedForPaymentButAndroidSaidNoGoesToAllowOnceWithoutTheDisclosure() {
+        val said = SetupProgress(restrictedSeen = true, accessReturns = 1)
+        val paused = fresh.copy(inOnboarding = false, pausedForPayment = true, progress = said)
+        assertEquals(SetupStep.ALLOW_ONCE, step(paused))
+        assertEquals(SetupStep.TURN_ON, step(paused.copy(progress = said.copy(appInfoHandled = true))))
+    }
 }

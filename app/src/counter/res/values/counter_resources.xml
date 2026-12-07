@@ -2,7 +2,7 @@
 <resources>
     <!-- Release and local capture builds. The repository guard permits this override solely under app/src/counter. -->
     <bool name="moth_observation_service_enabled">true</bool>
-    <string name="observation_service_description">Counts the reels, Shorts and posts you scroll past in Instagram, YouTube, Facebook, Threads and X, and shows the total in a small floating counter. Moth reads only which of those apps is open, window class names, list positions and scroll timing. It never reads text, usernames, messages, images or video, and it cannot tap, type or take screenshots. Moth has no internet access: nothing is sent anywhere. Moth is not an accessibility tool.</string>
+    <string name="observation_service_description">Counts the reels, Shorts and posts you scroll past in Instagram, YouTube, Facebook, Threads and X, and shows the total in a small floating counter. Moth reads only which of those apps is open, window class names, list positions and scroll timing. It never reads text, usernames, messages, images or video, and it cannot tap, type or take screenshots. Moth has no internet access: nothing is sent anywhere. Moth switches itself off when you open a payment or bank app, because those apps refuse to pay while it is on; switch it back on afterwards. Moth is not an accessibility tool.</string>
     <string name="observation_service_summary">Counts the reels you scroll. Reads no text.</string>
     <string name="observation_service_intro">Moth counts the reels, Shorts and posts you scroll past, using only which app is open and how the list moves. It never reads text, usernames, messages, images or video, cannot tap or take screenshots, and has no internet access. Moth is not an accessibility tool.</string>
     <string name="tester_reset">Reset count</string>
@@ -16,6 +16,9 @@
     <string name="tester_card_by_app">By app</string>
     <string name="tester_card_empty">Nothing counted yet</string>
     <string name="tester_card_share">%1$s · %2$d%%</string>
+    <!-- MTH-047: shown when the counter switches itself off for a payment or bank app. Never names the app. -->
+    <string name="payment_pause_notification_title">Moth paused while you pay</string>
+    <string name="payment_pause_notification_text">Payment and bank apps refuse to pay while Moth is on, so it switched itself off. When you have paid, tap here to switch it back on.</string>
     <!-- Segment colours of the by-app bar, from the Moth palette, in the order apps first appear in the tally. -->
     <array name="tester_card_app_colors">
         <item>#CE8672</item>

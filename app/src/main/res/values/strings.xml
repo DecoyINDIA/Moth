@@ -79,7 +79,7 @@
     <string name="setup_turn_on_body_other">1. Tap Open settings.\n2. Tap Downloaded apps, then %1$s, and switch on Use %1$s.\n3. Android asks \"Allow %1$s to have full control of your device?\" It asks this for every accessibility service. Moth\'s service is set up so it cannot read what is on screen, tap or take screenshots (see How Moth counts). Tap Allow.\n\nIf Android offers a shortcut for %1$s, you can leave it off.</string>
     <string name="setup_android_said_no">Android said no</string>
     <string name="setup_counter_on_title">The counter is on.</string>
-    <string name="setup_counter_on_body">Moth is counting reels, Shorts and posts. It reads no text and sends nothing anywhere.</string>
+    <string name="setup_counter_on_body">Moth is counting reels, Shorts and posts. It reads no text and sends nothing anywhere.\n\nWhen you open a payment or bank app, such as Google Pay, PhonePe or Paytm, Moth switches itself off, because those apps refuse to pay while it is on. Moth then shows how to switch it back on.</string>
     <string name="setup_status_bar_title">Show the total in the status bar?</string>
     <string name="setup_status_bar_body">Moth can show the running total as a number in the status bar. It needs notification permission. Counting works without it.</string>
     <string name="setup_status_bar_allow">Show the number</string>
@@ -91,7 +91,12 @@
     <string name="setup_try_body">Open Reels or Shorts and swipe. The counter appears after your first swipe in Instagram Reels, after two in YouTube Shorts, and as soon as Facebook, Threads or X opens. An item counts once it has been on screen for a second.</string>
     <string name="setup_open_app">Open %1$s</string>
     <string name="tester_counter_on_title">Reel counter is on</string>
-    <string name="tester_counter_on_body">The floating counter appears over Instagram Reels, YouTube Shorts, Facebook, Threads and X and shows the total. The total also shows as a number in the status bar.</string>
+    <string name="tester_counter_on_body">The floating counter appears over Instagram Reels, YouTube Shorts, Facebook, Threads and X and shows the total. The total also shows as a number in the status bar.\n\nIt switches itself off when you open a payment or bank app, so your payments go through.</string>
+    <!-- MTH-047: the counter switched itself off for a payment or bank app. -->
+    <string name="setup_paused_title">Paused for your payment.</string>
+    <string name="setup_paused_body_samsung">Payment and bank apps, such as Google Pay, PhonePe and Paytm, refuse to pay while an app like %1$s has accessibility switched on. So %1$s switched itself off when you opened one. Android lets no app switch itself back on, so it needs you.\n\n1. Tap Switch back on.\n2. Tap Installed apps, then %1$s.\n3. Switch it on and tap Allow.</string>
+    <string name="setup_paused_body_other">Payment and bank apps, such as Google Pay, PhonePe and Paytm, refuse to pay while an app like %1$s has accessibility switched on. So %1$s switched itself off when you opened one. Android lets no app switch itself back on, so it needs you.\n\n1. Tap Switch back on.\n2. Tap Downloaded apps, then %1$s, and switch on Use %1$s.\n3. Tap Allow.</string>
+    <string name="setup_paused_turn_on">Switch back on</string>
     <string name="refresh_permissions">Check permission status</string>
     <string name="permission_on">Granted</string>
     <string name="permission_off">Not granted</string>

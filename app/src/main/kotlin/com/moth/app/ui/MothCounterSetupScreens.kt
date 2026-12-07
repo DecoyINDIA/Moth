@@ -36,6 +36,16 @@ internal fun CounterSetupStep(state: MothUiState, onboarding: Boolean, onAction:
                 )
                 MothPrimaryButton(openSettings, { onAction(MothAction.TurnOnCounter) })
             }
+            SetupStep.PAUSED_FOR_PAYMENT -> {
+                MothNotice(
+                    stringResource(R.string.setup_paused_title),
+                    stringResource(if (samsung) R.string.setup_paused_body_samsung else R.string.setup_paused_body_other, appName),
+                    Glyph.ACCESSIBILITY, emphasized = true,
+                )
+                MothPrimaryButton(stringResource(R.string.setup_paused_turn_on), { onAction(MothAction.TurnOnCounter) })
+                if (permissions.setup.accessReturns > 0) MothSecondaryButton(stringResource(R.string.setup_android_said_no), { onAction(MothAction.ShowAllowOnce) })
+                if (onboarding) MothSecondaryButton(notNow, onSkipSetup)
+            }
             SetupStep.DISCLOSURE -> {
                 // The Google Play prominent disclosure, unchanged in substance: it comes before any settings page opens.
                 MothNotice(

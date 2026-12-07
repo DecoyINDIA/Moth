@@ -305,7 +305,7 @@ The same three steps in plain words, plus Samsung Auto Blocker (step D), and why
 
 ### The lasting fix
 
-A Play Console internal or closed testing track. Store installs skip steps A, B, C and G entirely, leaving one warning (H): roughly 8 screens from link to first count instead of about 15. Everything in §4 still applies; the restricted-settings screens drop out by themselves because `packageSource` is `STORE`. This needs publishing authorization (AGENTS.md): a decision for the owner, not an implementation task. The owner has a Play developer account but is distributing from the website for now (§7). Before a track: Google restricts both the accessibility service (for an app that is not an accessibility tool) and `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, so check each against Play policy first. This note records the risk; it is not a policy finding.
+A Play Console internal or closed testing track. Store installs skip steps A, B, C and G entirely, leaving one warning (H): roughly 8 screens from link to first count instead of about 15. Everything in §4 still applies; the restricted-settings screens drop out by themselves because `packageSource` is `STORE`. It would not stop payment apps refusing to pay while the counter is on (§8). This needs publishing authorization (AGENTS.md): a decision for the owner, not an implementation task. The owner has a Play developer account but is distributing from the website for now (§7). Before a track: Google restricts both the accessibility service (for an app that is not an accessibility tool) and `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, so check each against Play policy first. This note records the risk; it is not a policy finding.
 
 ## 6. Field test plan for MTH-045
 
@@ -347,3 +347,18 @@ Still open:
 
 - Samsung's own "Sleeping apps" lists: does Android's dialog cover them, or does Samsung need its own line? Decided by the S21 FE test.
 - Whether the skipped state of the optional steps should be stored so it survives a restart (needs a small preference).
+
+## 8. Payment and bank apps (MTH-047, 7 December 2026)
+
+Field report: on the S21 FE from §1, every UPI app refused payments (at least large ones) after Moth was set up, saying an app was checking or taking over the screen. Google Pay India blocks payments when an "unknown or unauthorised" app has accessibility switched on, against remote phone takeover scams; PhonePe, Paytm and banks are reported to behave the same way. They look at what is switched on, not at what it does, so Moth's limits (no screen content, no taps, no screenshots) do not help.
+
+What Moth does:
+
+1. Any accessibility event from a payment or bank app (`PaymentApps`) switches the service off with `disableSelf()` before anything else happens. On the emulator this was 28 ms after the app was started, before its own code ran.
+2. The pill goes, a notification says "Moth paused while you pay", and one private flag records the pause (never which app).
+3. Opening Moth shows **Paused for your payment.** with **Switch back on**. It skips the disclosure and the restricted-settings screens, because the counter was on before. If Android refuses anyway, **Android said no** leads to Allow once as in §4.
+4. Switching the service on brings Moth back (as in §4) and clears the flag and the notification.
+
+Setup now says this up front: the Counter is on screen, Android's service page and the Counter tab mention that Moth switches itself off for payment and bank apps.
+
+Not decided or built: a manual "Pause to pay" button for payments inside other apps (Amazon Pay, WhatsApp Pay), and a way to count without an accessibility service at all.
